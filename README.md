@@ -6,13 +6,13 @@
 
 **237 ATT&CK-mapped rules · 28 product areas · 7 dashboards · searchable web gallery · CI-linted detection-as-code**
 
-[![Lint](https://github.com/<your-username>/open-yaral-detections/actions/workflows/lint.yml/badge.svg)](https://github.com/<your-username>/open-yaral-detections/actions/workflows/lint.yml)
-![Rules](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2F<your-username>%2Fopen-yaral-detections%2Fmain%2Fdocs%2Frules.json&query=%24.stats.rules&label=rules&color=blue)
-![ATT&CK](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2F<your-username>%2Fopen-yaral-detections%2Fmain%2Fdocs%2Frules.json&query=%24.stats.techniques&label=ATT%26CK%20techniques&color=red)
+[![Lint](https://github.com/rizwancyberlock-svg/open-yaral-detections/actions/workflows/lint.yml/badge.svg)](https://github.com/rizwancyberlock-svg/open-yaral-detections/actions/workflows/lint.yml)
+![Rules](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frizwancyberlock-svg%2Fopen-yaral-detections%2Fmain%2Fdocs%2Frules.json&query=%24.stats.rules&label=rules&color=blue)
+![ATT&CK](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frizwancyberlock-svg%2Fopen-yaral-detections%2Fmain%2Fdocs%2Frules.json&query=%24.stats.techniques&label=ATT%26CK%20techniques&color=red)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)
 
-**[🔎 Browse the rule gallery](https://<your-username>.github.io/open-yaral-detections/)** · [Coverage report](docs/COVERAGE.md) · [Dashboards](dashboards/) · [Contribute](CONTRIBUTING.md)
+**[🔎 Browse the rule gallery](https://rizwancyberlock-svg.github.io/open-yaral-detections/)** · [Coverage report](docs/COVERAGE.md) · [Dashboards](dashboards/) · [Contribute](CONTRIBUTING.md)
 
 </div>
 
@@ -26,9 +26,9 @@ This library fixes three problems SOC teams describe again and again:
 
 | Problem | What you get here |
 |---|---|
-| **"We don't know what we actually detect."** | Every rule is mapped to MITRE ATT&CK. CI regenerates a [coverage report](docs/COVERAGE.md), an [ATT&CK Navigator layer](navigator/attack-layer.json) and a [searchable gallery](https://<your-username>.github.io/open-yaral-detections/) on every change. |
-| **"Our alerts are noisy and lack context."** | Every rule documents known false positives, carries a `$risk_score`, and returns analyst-ready `outcome` fields. Pair it with the **[SOC triage playbooks](https://github.com/<your-username>/soc-triage-playbooks)**. |
-| **"Rules break silently / we're locked to one SIEM."** | Detection-as-code with a zero-dependency linter. Need KQL, SPL or AQL? Translate any rule with **[rosetta-siem](https://github.com/<your-username>/rosetta-siem)**. |
+| **"We don't know what we actually detect."** | Every rule is mapped to MITRE ATT&CK. CI regenerates a [coverage report](docs/COVERAGE.md), an [ATT&CK Navigator layer](navigator/attack-layer.json) and a [searchable gallery](https://rizwancyberlock-svg.github.io/open-yaral-detections/) on every change. |
+| **"Our alerts are noisy and lack context."** | Every rule documents known false positives, carries a `$risk_score`, and returns analyst-ready `outcome` fields. Pair it with the **[SOC triage playbooks](https://github.com/rizwancyberlock-svg/soc-triage-playbooks)**. |
+| **"Rules break silently / we're locked to one SIEM."** | Detection-as-code with a zero-dependency linter. Need KQL, SPL or AQL? Translate any rule with **[rosetta-siem](https://github.com/rizwancyberlock-svg/rosetta-siem)**. |
 
 ## Coverage at a glance
 
@@ -92,7 +92,7 @@ tools/yaral_lint.py      # Linter + coverage + gallery generator
 
 ## Quick start
 
-**Deploy a rule:** SecOps → **Detection → Rules & Detections → Rules Editor → New** → paste a `.yaral` file (or click **Copy rule** in the [gallery](https://<your-username>.github.io/open-yaral-detections/)) → **Run Test** over the last 7 days → enable **Live**, then **Alerting** once the volume looks right.
+**Deploy a rule:** SecOps → **Detection → Rules & Detections → Rules Editor → New** → paste a `.yaral` file (or click **Copy rule** in the [gallery](https://rizwancyberlock-svg.github.io/open-yaral-detections/)) → **Run Test** over the last 7 days → enable **Live**, then **Alerting** once the volume looks right.
 
 **Lint & regenerate artifacts:**
 ```bash
@@ -130,8 +130,8 @@ meta:
 | Repo | What it does |
 |---|---|
 | **open-yaral-detections** (you are here) | Detect |
-| [soc-triage-playbooks](https://github.com/<your-username>/soc-triage-playbooks) | Investigate & respond to each alert |
-| [rosetta-siem](https://github.com/<your-username>/rosetta-siem) | Translate rules between YARA-L, KQL, SPL and AQL |
+| [soc-triage-playbooks](https://github.com/rizwancyberlock-svg/soc-triage-playbooks) | Investigate & respond to each alert |
+| [rosetta-siem](https://github.com/rizwancyberlock-svg/rosetta-siem) | Translate rules between YARA-L, KQL, SPL and AQL |
 
 ## Roadmap
 
