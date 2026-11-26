@@ -1,0 +1,29 @@
+rule dam_privilege_grant {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "GRANT of powerful database roles (DBA, sysadmin, db_owner, ALL PRIVILEGES, SUPERUSER)."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "IBM Guardium DAM"
+    data_source = "IBM Guardium syslog (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Privilege Escalation, Persistence"
+    mitre_attack_technique = "T1098"
+    false_positives = "DBA onboarding - should match a ticket."
+    reference = "https://attack.mitre.org/techniques/T1098/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /guardium/ nocase
+    $e.target.resource.attribute.labels["SQL"] = /grant\s.*(\bdba\b|sysadmin|db_owner|all\s+privileges|superuser|securityadmin)/ nocase
+
+  outcome:
+    $risk_score = 75
+    $db_user = $e.principal.user.userid
+    $db_server = $e.target.hostname
+    $db_object = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

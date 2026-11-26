@@ -1,0 +1,29 @@
+rule dam_delete_without_where {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "DELETE FROM a table with no WHERE clause - wipes the whole table."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "IBM Guardium DAM"
+    data_source = "IBM Guardium syslog (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Impact"
+    mitre_attack_technique = "T1485"
+    false_positives = "Staging table clean-up jobs."
+    reference = "https://attack.mitre.org/techniques/T1485/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /guardium/ nocase
+    $e.target.resource.attribute.labels["SQL"] = /^\s*delete\s+from\s+\S+\s*;?\s*$/ nocase
+
+  outcome:
+    $risk_score = 75
+    $db_user = $e.principal.user.userid
+    $db_server = $e.target.hostname
+    $db_object = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

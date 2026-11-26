@@ -1,0 +1,31 @@
+rule lnx_webserver_spawns_shell {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Apache / nginx / PHP-FPM / Tomcat spawned a shell or recon tool - web shell or RCE exploitation."
+    severity = "CRITICAL"
+    status = "stable"
+    platform = "Linux"
+    data_source = "auditd / EDR process telemetry / syslog"
+    mitre_attack_tactic = "Persistence, Execution"
+    mitre_attack_technique = "T1505.003, T1190"
+    false_positives = "Web apps that call system() by design. Baseline by command line."
+    reference = "https://attack.mitre.org/techniques/T1505/003/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.process.file.full_path = /\/(httpd|apache2|nginx|php-fpm[0-9.]*|lighttpd|tomcat[0-9]*)$/ nocase
+    $e.target.process.file.full_path = /\/(bash|sh|dash|zsh|python[0-9.]*|perl|nc|ncat|curl|wget|whoami|id|uname)$/ nocase
+
+  outcome:
+    $risk_score = 90
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

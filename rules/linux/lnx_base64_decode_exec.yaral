@@ -1,0 +1,30 @@
+rule lnx_base64_decode_exec {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Base64-decoded content piped into a shell - obfuscated payload execution."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Linux"
+    data_source = "auditd / EDR process telemetry / syslog"
+    mitre_attack_tactic = "Defense Evasion, Execution"
+    mitre_attack_technique = "T1140, T1059.004"
+    false_positives = "Rare in legitimate automation."
+    reference = "https://attack.mitre.org/techniques/T1140/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /base64\s+(-d|--decode).*\|\s*(ba|z|da)?sh\b/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

@@ -1,0 +1,34 @@
+rule dlp_repeated_violations_user {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Ten or more DLP violations by one user within 24 hours - possible insider exfiltration."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "DLP (Symantec, Forcepoint, Purview, Netskope ...)"
+    data_source = "DLP incident feed (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Exfiltration"
+    mitre_attack_technique = "Multiple"
+    false_positives = "Users in data-heavy roles (finance, HR)."
+    reference = "https://attack.mitre.org/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /dlp|data loss|forcepoint|purview|netskope|digital guardian/ nocase
+    $e.principal.user.userid = $user
+
+  match:
+    $user over 24h
+
+  outcome:
+    $risk_score = max(75)
+    $users = array_distinct($e.principal.user.userid)
+    $hosts = array_distinct($e.principal.hostname)
+    $recipients = array_distinct($e.network.email.to)
+    $files = array_distinct($e.target.file.full_path)
+    $policies = array_distinct($e.security_result.rule_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 10
+}

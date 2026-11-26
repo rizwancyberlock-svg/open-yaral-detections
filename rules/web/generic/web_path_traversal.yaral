@@ -1,0 +1,35 @@
+rule web_path_traversal {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Directory traversal sequences or sensitive file paths in requests (../, encoded variants, /etc/passwd, win.ini)."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Any WAF / reverse proxy / web server"
+    data_source = "WAF / proxy / web server logs (NETWORK_HTTP)"
+    mitre_attack_tactic = "Initial Access, Discovery"
+    mitre_attack_technique = "T1190, T1083"
+    false_positives = "Scanners."
+    reference = "https://attack.mitre.org/techniques/T1190/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.target.url = /(\.\.\/|\.\.\\|%2e%2e(%2f|\/|%5c)|\.\.%2f|%252e%252e|\/etc\/passwd|win\.ini|boot\.ini)/ nocase
+    $e.principal.ip = $src
+
+  match:
+    $src over 15m
+
+  outcome:
+    $risk_score = max(75)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_hosts = array_distinct($e.target.hostname)
+    $urls = array_distinct($e.target.url)
+    $user_agents = array_distinct($e.network.http.user_agent)
+    $response_codes = array_distinct($e.network.http.response_code)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

@@ -1,0 +1,42 @@
+rule auth_bruteforce_then_success {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Ten or more failed logins for one account followed by a successful login for the same account within one hour. Unlike a plain brute-force alert, this fires only when the attack likely worked, which makes it high-signal for the SOC."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Any identity provider (AD, Entra ID, Okta, Google Workspace, VPN)"
+    data_source = "Any log normalized to UDM USER_LOGIN with security_result.action"
+    mitre_attack_tactic = "Credential Access, Initial Access"
+    mitre_attack_technique = "T1110.001, T1078"
+    false_positives = "A user who forgot their password, retried many times and then reset it. Check whether the failures came from the same device/IP as the user's normal activity."
+    reference = "https://attack.mitre.org/techniques/T1110/001/"
+    created = "2026-11-26"
+    version = "1.0"
+
+  events:
+    $fail.metadata.event_type = "USER_LOGIN"
+    $fail.security_result.action = "BLOCK"
+    $fail.target.user.userid = $user
+
+    $success.metadata.event_type = "USER_LOGIN"
+    $success.security_result.action = "ALLOW"
+    $success.target.user.userid = $user
+
+    $fail.metadata.event_timestamp.seconds < $success.metadata.event_timestamp.seconds
+
+    // Ignore computer accounts (end with $)
+    not re.regex($user, `\$$`)
+
+  match:
+    $user over 1h
+
+  outcome:
+    $risk_score = max(85)
+    $failed_attempts = count_distinct($fail.metadata.id)
+    $failure_source_ips = array_distinct($fail.principal.ip)
+    $success_source_ips = array_distinct($success.principal.ip)
+    $products = array_distinct($success.metadata.product_name)
+
+  condition:
+    #fail >= 10 and $success
+}

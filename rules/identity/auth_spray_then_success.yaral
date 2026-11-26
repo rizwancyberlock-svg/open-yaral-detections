@@ -1,0 +1,37 @@
+rule auth_spray_then_success {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A source IP fails against 10+ accounts and then logs in successfully within an hour - a password spray that found a valid password."
+    severity = "CRITICAL"
+    status = "stable"
+    platform = "Any identity provider"
+    data_source = "Any log normalized to UDM USER_LOGIN"
+    mitre_attack_tactic = "Credential Access, Initial Access"
+    mitre_attack_technique = "T1110.003, T1078"
+    false_positives = "Shared NAT egress where an unrelated user logs in after a spray. Validate the successful account immediately."
+    reference = "https://attack.mitre.org/techniques/T1110/003/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $f.metadata.event_type = "USER_LOGIN"
+    $f.security_result.action = "BLOCK"
+    $f.principal.ip = $ip
+    $f.target.user.userid = $sprayed
+    $s.metadata.event_type = "USER_LOGIN"
+    $s.security_result.action = "ALLOW"
+    $s.principal.ip = $ip
+    $f.metadata.event_timestamp.seconds < $s.metadata.event_timestamp.seconds
+
+  match:
+    $ip over 1h
+
+  outcome:
+    $risk_score = max(90)
+    $sprayed_users = array_distinct($f.target.user.userid)
+    $successful_users = array_distinct($s.target.user.userid)
+    $products = array_distinct($s.metadata.product_name)
+
+  condition:
+    #sprayed >= 10 and $s
+}

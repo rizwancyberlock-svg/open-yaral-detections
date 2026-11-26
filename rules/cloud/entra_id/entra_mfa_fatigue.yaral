@@ -1,0 +1,38 @@
+rule entra_mfa_fatigue {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Five or more MFA denials/timeouts for one user within 15 minutes (sign-in error 500121) - MFA push bombing."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Microsoft Entra ID"
+    data_source = "Entra ID audit & sign-in logs"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1621"
+    false_positives = "Users with a broken authenticator. Verify how your parser maps ResultType."
+    reference = "https://attack.mitre.org/techniques/T1621/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.metadata.product_name = /azure ad|entra/ nocase
+    (
+      $e.security_result.description = /500121|strong authentication/ nocase or
+      $e.security_result.summary = /500121|strong authentication/ nocase
+    )
+    $e.target.user.userid = $user
+
+  match:
+    $user over 15m
+
+  outcome:
+    $risk_score = max(75)
+    $target_users = array_distinct($e.target.user.userid)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_hosts = array_distinct($e.target.hostname)
+    $products = array_distinct($e.metadata.product_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 5
+}

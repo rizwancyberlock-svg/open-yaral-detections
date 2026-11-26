@@ -1,0 +1,30 @@
+rule win_cmstp_odbcconf_proxy {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "CMSTP with a custom INF or odbcconf with REGSVR / response files - signed binary proxy execution used for UAC bypass and DLL loading."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1218.003, T1218.008"
+    false_positives = "Very rare in modern environments."
+    reference = "https://attack.mitre.org/techniques/T1218/003/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(cmstp(\.exe)?\s.*\/(s|ni|au)\s.*\.inf|odbcconf(\.exe)?\s.*(\/a\s*\{?\s*regsvr|-f\s.*\.rsp))/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

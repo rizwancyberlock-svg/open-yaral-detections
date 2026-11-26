@@ -1,0 +1,35 @@
+rule edr_multiple_alerts_single_host {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Three or more distinct EDR rules fired on the same host within one hour - likely a real attack chain rather than a single noisy rule."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Any EDR / XDR"
+    data_source = "Any EDR / XDR alert feed"
+    mitre_attack_tactic = "Multiple"
+    mitre_attack_technique = "Multiple"
+    false_positives = "Admin tools triggering several low-fidelity rules."
+    reference = "https://attack.mitre.org/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.security_result.rule_name = $rule
+    $e.security_result.rule_name != ""
+    $e.principal.hostname = $host
+
+  match:
+    $host over 1h
+
+  outcome:
+    $risk_score = max(75)
+    $hosts = array_distinct($e.principal.hostname)
+    $users = array_distinct($e.principal.user.userid)
+    $threats = array_distinct($e.security_result.threat_name)
+    $rule_names = array_distinct($e.security_result.rule_name)
+    $summaries = array_distinct($e.security_result.summary)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #rule >= 3
+}

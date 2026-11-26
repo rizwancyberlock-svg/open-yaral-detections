@@ -1,0 +1,34 @@
+rule umb_cryptomining_domain {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Requests to cryptomining pools/domains."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Cisco Umbrella"
+    data_source = "Cisco Umbrella DNS / proxy logs"
+    mitre_attack_tactic = "Impact"
+    mitre_attack_technique = "T1496"
+    false_positives = "Rare on corporate networks."
+    reference = "https://attack.mitre.org/techniques/T1496/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.product_name = /umbrella/ nocase
+    $e.security_result.category_details = /crypto ?mining/ nocase
+    $e.principal.ip = $src
+
+  match:
+    $src over 1h
+
+  outcome:
+    $risk_score = max(50)
+    $hosts = array_distinct($e.principal.hostname)
+    $source_ips = array_distinct($e.principal.ip)
+    $queries = array_distinct($e.network.dns.questions.name)
+    $categories = array_distinct($e.security_result.category_details)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

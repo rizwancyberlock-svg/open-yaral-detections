@@ -1,0 +1,33 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Lint rules and regenerate artifacts
+        run: |
+          python tools/yaral_lint.py rules --strict \
+            --coverage docs/COVERAGE.md \
+            --navigator navigator/attack-layer.json \
+            --json docs/rules.json
+
+      - name: Fail if generated artifacts are stale
+        run: |
+          git diff --exit-code -- docs/COVERAGE.md navigator/attack-layer.json docs/rules.json || {
+            echo "::error::Generated files are out of date. Run the linter locally and commit the results.";
+            exit 1;
+          }

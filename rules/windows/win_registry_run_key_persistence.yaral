@@ -1,0 +1,31 @@
+rule win_registry_run_key_persistence {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "reg.exe adds a Run/RunOnce/Winlogon value pointing at a script host, LOLBin or user-writable path - autostart persistence."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Persistence"
+    mitre_attack_technique = "T1547.001"
+    false_positives = "Per-user application installers writing to Run keys from AppData. Allowlist known software."
+    reference = "https://attack.mitre.org/techniques/T1547/001/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /reg(\.exe)?\s+add\s.*\\(Software\\Microsoft\\Windows\\CurrentVersion\\(Run|RunOnce|RunServices)|Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon)/ nocase
+    $e.target.process.command_line = /(\\AppData\\|\\Temp\\|\\Users\\Public\\|powershell|mshta|rundll32|wscript|cscript|regsvr32)/ nocase
+
+  outcome:
+    $risk_score = 50
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

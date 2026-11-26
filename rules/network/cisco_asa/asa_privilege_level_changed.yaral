@@ -1,0 +1,29 @@
+rule asa_privilege_level_changed {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A user changed privilege level on the ASA (502103 - e.g. 'enable')."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Cisco ASA / Firepower"
+    data_source = "Cisco ASA / FTD syslog"
+    mitre_attack_tactic = "Privilege Escalation"
+    mitre_attack_technique = "T1078"
+    false_positives = "Normal admin workflow - correlate with source and time."
+    reference = "https://attack.mitre.org/techniques/T1078/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /asa|firepower|ftd/ nocase
+    $e.metadata.product_event_type = /502103$/ nocase
+
+  outcome:
+    $risk_score = 50
+    $target_user = $e.target.user.userid
+    $principal_hostname = $e.principal.hostname
+    $target_hostname = $e.target.hostname
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

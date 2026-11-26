@@ -1,0 +1,35 @@
+rule win_discovery_burst {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Six or more distinct built-in discovery tools (whoami, ipconfig, systeminfo, net, nltest, tasklist ...) executed on one host within 10 minutes - the hands-on-keyboard fingerprint."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Discovery"
+    mitre_attack_technique = "T1082, T1033, T1016, T1057"
+    false_positives = "Inventory agents and admin scripts. Exclude known management tools by parent process."
+    reference = "https://attack.mitre.org/techniques/T1082/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /\\(whoami|ipconfig|systeminfo|net|net1|nltest|tasklist|quser|query|arp|route|netstat|hostname|wmic|nslookup)\.exe$/ nocase
+    $e.target.process.file.full_path = $tool
+    $e.principal.hostname = $host
+
+  match:
+    $host over 10m
+
+  outcome:
+    $risk_score = max(50)
+    $hosts = array_distinct($e.principal.hostname)
+    $users = array_distinct($e.principal.user.userid)
+    $processes = array_distinct($e.target.process.file.full_path)
+    $command_lines = array_distinct($e.target.process.command_line)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #tool >= 6
+}

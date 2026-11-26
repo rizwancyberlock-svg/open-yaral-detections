@@ -1,0 +1,30 @@
+rule win_rdp_enabled_via_registry {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Remote Desktop enabled by setting fDenyTSConnections to 0 from the command line - a common step before interactive lateral movement."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Lateral Movement, Defense Evasion"
+    mitre_attack_technique = "T1021.001, T1112"
+    false_positives = "Helpdesk enabling RDP for remote support. Should normally be done through GPO."
+    reference = "https://attack.mitre.org/techniques/T1021/001/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /reg(\.exe)?\s+add\s.*Terminal Server.*fDenyTSConnections.*\/d\s+0/ nocase
+
+  outcome:
+    $risk_score = 50
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

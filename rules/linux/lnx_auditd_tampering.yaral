@@ -1,0 +1,30 @@
+rule lnx_auditd_tampering {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "auditd stopped, masked or its rules deleted, or audit logs removed - blinding Linux telemetry."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Linux"
+    data_source = "auditd / EDR process telemetry / syslog"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.012"
+    false_positives = "Planned auditd configuration changes."
+    reference = "https://attack.mitre.org/techniques/T1562/012/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(systemctl\s+(stop|disable|mask)\s+auditd|service\s+auditd\s+stop|auditctl\s+(-D|-e\s*0)|pkill\s.*auditd|rm\s.*\/var\/log\/audit\/)/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

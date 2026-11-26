@@ -1,0 +1,29 @@
+rule aws_guardduty_disabled {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "GuardDuty detector deleted/updated, members disassociated or a suppression filter created."
+    severity = "HIGH"
+    status = "stable"
+    platform = "AWS"
+    data_source = "AWS CloudTrail"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.001"
+    false_positives = "Organization restructuring by the security team."
+    reference = "https://attack.mitre.org/techniques/T1562/001/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.vendor_name = /amazon|aws/ nocase
+    $e.metadata.product_event_type = /^(DeleteDetector|UpdateDetector|DisassociateFromMasterAccount|DisassociateFromAdministratorAccount|DeleteMembers|StopMonitoringMembers|CreateFilter)$/ nocase
+
+  outcome:
+    $risk_score = 75
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

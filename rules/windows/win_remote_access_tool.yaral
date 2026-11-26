@@ -1,0 +1,30 @@
+rule win_remote_access_tool {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Execution of a commercial remote access tool (AnyDesk, ScreenConnect, TeamViewer, Atera, Splashtop, RustDesk, NetSupport ...). Heavily abused for persistent hands-on access."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Command and Control"
+    mitre_attack_technique = "T1219"
+    false_positives = "IT-approved RMM tools. Create a reference list of sanctioned tools and hosts."
+    reference = "https://attack.mitre.org/techniques/T1219/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /\\(anydesk|teamviewer|screenconnect\.client(service)?|connectwisecontrol\.client|ateraagent|atera_agent|splashtop\w*|rustdesk|ammyy_admin|aa_v3|rutserv|rfusclient|client32|tvnserver|winvnc|meshagent|simplehelp\w*)\.exe$/ nocase
+
+  outcome:
+    $risk_score = 50
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

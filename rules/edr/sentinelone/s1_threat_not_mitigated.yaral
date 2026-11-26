@@ -1,0 +1,36 @@
+rule s1_threat_not_mitigated {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "SentinelOne threat that was not mitigated (detect-only or mitigation failed)."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "SentinelOne Singularity"
+    data_source = "SentinelOne threats / activities"
+    mitre_attack_tactic = "Multiple"
+    mitre_attack_technique = "Multiple"
+    false_positives = "Detect-only policy groups."
+    reference = "https://attack.mitre.org/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.vendor_name = /sentinel ?one/ nocase
+    $e.security_result.category = "SOFTWARE_MALICIOUS"
+    $e.security_result.action = "ALLOW"
+    $e.principal.hostname = $host
+
+  match:
+    $host over 1h
+
+  outcome:
+    $risk_score = max(75)
+    $hosts = array_distinct($e.principal.hostname)
+    $users = array_distinct($e.principal.user.userid)
+    $threats = array_distinct($e.security_result.threat_name)
+    $rule_names = array_distinct($e.security_result.rule_name)
+    $summaries = array_distinct($e.security_result.summary)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

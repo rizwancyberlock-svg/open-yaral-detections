@@ -1,0 +1,29 @@
+rule aws_mfa_deactivated {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "An MFA device was deactivated or deleted."
+    severity = "HIGH"
+    status = "stable"
+    platform = "AWS"
+    data_source = "AWS CloudTrail"
+    mitre_attack_tactic = "Defense Evasion, Persistence"
+    mitre_attack_technique = "T1556.006"
+    false_positives = "Device replacement - should be followed by a new EnableMFADevice."
+    reference = "https://attack.mitre.org/techniques/T1556/006/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.vendor_name = /amazon|aws/ nocase
+    $e.metadata.product_event_type = /^(DeactivateMFADevice|DeleteVirtualMFADevice)$/ nocase
+
+  outcome:
+    $risk_score = 75
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

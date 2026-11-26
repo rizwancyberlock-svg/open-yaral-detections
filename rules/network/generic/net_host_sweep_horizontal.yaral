@@ -1,0 +1,35 @@
+rule net_host_sweep_horizontal {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "One source connected to 50+ distinct hosts on the same port within 10 minutes - horizontal sweep (e.g. SMB/RDP worm-like spread)."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Any firewall / NDR / flow source"
+    data_source = "Firewall / NDR / flow logs normalized to UDM"
+    mitre_attack_tactic = "Discovery"
+    mitre_attack_technique = "T1046, T1018"
+    false_positives = "Monitoring, backup and patching servers."
+    reference = "https://attack.mitre.org/techniques/T1046/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.principal.ip = $src
+    $e.target.ip = $dst
+    $e.target.port = $port
+
+  match:
+    $src, $port over 10m
+
+  outcome:
+    $risk_score = max(50)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_ips = array_distinct($e.target.ip)
+    $target_ports = array_distinct($e.target.port)
+    $products = array_distinct($e.metadata.product_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #dst >= 50
+}

@@ -1,0 +1,36 @@
+rule dam_off_hours_sensitive_access {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "50+ SELECTs by one DB user between 00:00 and 05:00 UTC."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "IBM Guardium DAM"
+    data_source = "IBM Guardium syslog (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Collection"
+    mitre_attack_technique = "T1213.006"
+    false_positives = "Batch reporting jobs - adjust the hours to your time zone."
+    reference = "https://attack.mitre.org/techniques/T1213/006/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /guardium/ nocase
+    $e.target.resource.attribute.labels["SQL Verb"] = /^SELECT$/ nocase
+    timestamp.get_hour($e.metadata.event_timestamp.seconds, "UTC") < 5
+    $e.principal.user.userid = $user
+
+  match:
+    $user over 1h
+
+  outcome:
+    $risk_score = max(50)
+    $db_users = array_distinct($e.principal.user.userid)
+    $client_ips = array_distinct($e.principal.ip)
+    $db_servers = array_distinct($e.target.hostname)
+    $db_objects = array_distinct($e.target.resource.name)
+    $policy_rules = array_distinct($e.security_result.rule_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 50
+}

@@ -1,0 +1,38 @@
+rule dlp_high_severity_incident {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "DLP incident with high or critical severity."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "DLP (Symantec, Forcepoint, Purview, Netskope ...)"
+    data_source = "DLP incident feed (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Exfiltration"
+    mitre_attack_technique = "Multiple"
+    false_positives = "Tune at the DLP policy level."
+    reference = "https://attack.mitre.org/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /dlp|data loss|forcepoint|purview|netskope|digital guardian/ nocase
+    (
+      $e.security_result.severity = "HIGH" or
+      $e.security_result.severity = "CRITICAL"
+    )
+    $e.principal.user.userid = $user
+
+  match:
+    $user over 1h
+
+  outcome:
+    $risk_score = max(75)
+    $users = array_distinct($e.principal.user.userid)
+    $hosts = array_distinct($e.principal.hostname)
+    $recipients = array_distinct($e.network.email.to)
+    $files = array_distinct($e.target.file.full_path)
+    $policies = array_distinct($e.security_result.rule_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

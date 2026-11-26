@@ -1,0 +1,35 @@
+rule win_lolbin_remote_payload {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Signed Windows binaries abused to fetch or execute remote payloads: regsvr32 scriptlet (Squiblydoo), mshta/rundll32 with URLs or javascript:, certutil -urlcache, and bitsadmin /transfer. These proxy execution through trusted binaries to evade application control."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon EID 1 / Windows Security EID 4688"
+    mitre_attack_tactic = "Defense Evasion, Command and Control"
+    mitre_attack_technique = "T1218.010, T1218.005, T1218.011, T1105"
+    false_positives = "certutil and bitsadmin are occasionally used by legacy deployment scripts. mshta/regsvr32 with an http(s) URL is almost never legitimate."
+    reference = "https://lolbas-project.github.io/"
+    created = "2026-11-26"
+    version = "1.0"
+
+  events:
+    $proc.metadata.event_type = "PROCESS_LAUNCH"
+    (
+      $proc.target.process.command_line = /regsvr32(\.exe)?\s.*\/i:\s*https?:\/\/.*scrobj/ nocase or
+      $proc.target.process.command_line = /mshta(\.exe)?\s+["']?(https?:\/\/|javascript:|vbscript:)/ nocase or
+      $proc.target.process.command_line = /rundll32(\.exe)?\s.*javascript:/ nocase or
+      $proc.target.process.command_line = /certutil(\.exe)?\s.*-(urlcache|verifyctl).*https?:\/\// nocase or
+      $proc.target.process.command_line = /bitsadmin(\.exe)?\s.*\/transfer\s.*https?:\/\// nocase
+    )
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $proc.principal.hostname
+    $principal_user = $proc.principal.user.userid
+    $parent_process = $proc.principal.process.file.full_path
+    $command_line = $proc.target.process.command_line
+
+  condition:
+    $proc
+}

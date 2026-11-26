@@ -1,0 +1,30 @@
+rule lnx_systemd_service_persistence {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A command writes a new unit file into systemd system directories - service-based persistence."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Linux"
+    data_source = "auditd / EDR process telemetry / syslog"
+    mitre_attack_tactic = "Persistence"
+    mitre_attack_technique = "T1543.002"
+    false_positives = "Package managers and configuration management."
+    reference = "https://attack.mitre.org/techniques/T1543/002/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(echo|printf|cat|tee|cp|mv)\s.*\/(etc|lib|usr\/lib)\/systemd\/system\/\S+\.service/ nocase
+
+  outcome:
+    $risk_score = 50
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

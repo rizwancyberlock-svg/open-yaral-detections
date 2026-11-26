@@ -1,0 +1,31 @@
+rule dlp_personal_cloud_upload {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "DLP flagged sensitive content uploaded to a personal cloud storage service."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "DLP (Symantec, Forcepoint, Purview, Netskope ...)"
+    data_source = "DLP incident feed (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Exfiltration"
+    mitre_attack_technique = "T1567.002"
+    false_positives = "Sanctioned business accounts on the same platforms."
+    reference = "https://attack.mitre.org/techniques/T1567/002/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /dlp|data loss|forcepoint|purview|netskope|digital guardian/ nocase
+    (
+      $e.target.hostname = /(drive\.google|dropbox|onedrive\.live|mega\.(nz|io)|box\.com|wetransfer|pcloud|icloud)/ nocase or
+      $e.target.url = /(drive\.google|dropbox|onedrive\.live|mega\.(nz|io)|box\.com|wetransfer|pcloud|icloud)/ nocase
+    )
+
+  outcome:
+    $risk_score = 75
+    $principal_user = $e.principal.user.userid
+    $principal_hostname = $e.principal.hostname
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

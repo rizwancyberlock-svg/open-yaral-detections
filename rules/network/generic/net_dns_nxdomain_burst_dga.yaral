@@ -1,0 +1,35 @@
+rule net_dns_nxdomain_burst_dga {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "100+ distinct non-existent domains (NXDOMAIN) queried by one host within 15 minutes - domain generation algorithm (DGA) malware."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Any firewall / NDR / flow source"
+    data_source = "Firewall / NDR / flow logs normalized to UDM"
+    mitre_attack_tactic = "Command and Control"
+    mitre_attack_technique = "T1568.002"
+    false_positives = "Misconfigured search suffixes; browsers probing intranet names."
+    reference = "https://attack.mitre.org/techniques/T1568/002/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "NETWORK_DNS"
+    $e.network.dns.response_code = 3
+    $e.principal.ip = $src
+    $e.network.dns.questions.name = $q
+
+  match:
+    $src over 15m
+
+  outcome:
+    $risk_score = max(50)
+    $hosts = array_distinct($e.principal.hostname)
+    $source_ips = array_distinct($e.principal.ip)
+    $queries = array_distinct($e.network.dns.questions.name)
+    $categories = array_distinct($e.security_result.category_details)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #q >= 100
+}

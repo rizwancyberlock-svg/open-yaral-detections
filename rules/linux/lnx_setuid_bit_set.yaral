@@ -1,0 +1,30 @@
+rule lnx_setuid_bit_set {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "chmod sets the SUID bit on a file - attackers plant SUID shells for instant root re-entry."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Linux"
+    data_source = "auditd / EDR process telemetry / syslog"
+    mitre_attack_tactic = "Privilege Escalation, Persistence"
+    mitre_attack_technique = "T1548.001"
+    false_positives = "Package installs set SUID through the package manager, not chmod."
+    reference = "https://attack.mitre.org/techniques/T1548/001/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /chmod\s+(u\+s|\+s|[0-7]?4[0-7]{3})\s/ nocase
+
+  outcome:
+    $risk_score = 50
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

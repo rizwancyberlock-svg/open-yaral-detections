@@ -1,0 +1,32 @@
+rule win_audit_policy_tampering {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Windows audit policy cleared or auditing disabled (auditpol /clear, /remove or /set ... disable, or Security EID 4719), blinding the SIEM."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.002"
+    false_positives = "GPO refreshes can generate 4719. Focus on auditpol command lines and changes outside maintenance windows."
+    reference = "https://attack.mitre.org/techniques/T1562/002/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    (
+      $e.target.process.command_line = /auditpol(\.exe)?\s+\/(clear|remove|set\s.*\/(success|failure):disable)/ nocase or
+      $e.metadata.product_event_type = "4719"
+    )
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

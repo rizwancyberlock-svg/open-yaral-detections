@@ -1,0 +1,33 @@
+rule dlp_policy_disabled {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "DLP policy disabled, deleted or switched to monitor-only."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "DLP (Symantec, Forcepoint, Purview, Netskope ...)"
+    data_source = "DLP incident feed (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.001"
+    false_positives = "Policy maintenance by the DLP team."
+    reference = "https://attack.mitre.org/techniques/T1562/001/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /dlp|data loss|forcepoint|purview|netskope|digital guardian/ nocase
+    (
+      $e.metadata.product_event_type = /policy.*(disabled|deleted|removed|monitor)/ nocase or
+      $e.metadata.description = /policy.*(disabled|deleted|removed|monitor)/ nocase
+    )
+
+  outcome:
+    $risk_score = 75
+    $actor = $e.principal.user.userid
+    $target_account = $e.target.user.userid
+    $target_resource = $e.target.resource.name
+    $operation = $e.metadata.product_event_type
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

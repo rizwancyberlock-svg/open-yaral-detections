@@ -1,0 +1,39 @@
+rule net_tor_ports_outbound {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Allowed outbound connections to common Tor relay / SOCKS ports (9001, 9030, 9050, 9150)."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Any firewall / NDR / flow source"
+    data_source = "Firewall / NDR / flow logs normalized to UDM"
+    mitre_attack_tactic = "Command and Control"
+    mitre_attack_technique = "T1090.003"
+    false_positives = "Some games and P2P apps use the same ports."
+    reference = "https://attack.mitre.org/techniques/T1090/003/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    (
+      $e.target.port = 9001 or
+      $e.target.port = 9030 or
+      $e.target.port = 9050 or
+      $e.target.port = 9150
+    )
+    $e.security_result.action = "ALLOW"
+    not net.ip_in_range_cidr($e.target.ip, "10.0.0.0/8")
+    not net.ip_in_range_cidr($e.target.ip, "172.16.0.0/12")
+    not net.ip_in_range_cidr($e.target.ip, "192.168.0.0/16")
+    not net.ip_in_range_cidr($e.target.ip, "127.0.0.0/8")
+
+  outcome:
+    $risk_score = 50
+    $principal_hostname = $e.principal.hostname
+    $target_hostname = $e.target.hostname
+    $target_port = $e.target.port
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

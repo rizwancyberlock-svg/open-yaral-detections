@@ -1,0 +1,33 @@
+rule win_powershell_suspicious_flags {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "PowerShell started hidden, without profile and with execution policy bypass - the flag combination used by almost every malicious launcher."
+    severity = "LOW"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Execution"
+    mitre_attack_technique = "T1059.001"
+    false_positives = "Many management agents use the same flags. Use as a hunting / risk signal rather than a page."
+    reference = "https://attack.mitre.org/techniques/T1059/001/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /\\(powershell|pwsh)\.exe$/ nocase
+    $e.target.process.command_line = /\s-w(indowstyle)?\s+h(idden)?\b/ nocase
+    $e.target.process.command_line = /\s-(nop|noprofile)\b/ nocase
+    $e.target.process.command_line = /\s-(ep|exec|executionpolicy)\s+bypass/ nocase
+
+  outcome:
+    $risk_score = 30
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

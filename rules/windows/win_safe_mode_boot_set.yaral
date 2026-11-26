@@ -1,0 +1,30 @@
+rule win_safe_mode_boot_set {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "bcdedit forces the next boot into Safe Mode - used by ransomware (REvil, Snatch, BlackCat) to encrypt while security tools are not loaded."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Defense Evasion, Impact"
+    mitre_attack_technique = "T1562.009"
+    false_positives = "Rare troubleshooting."
+    reference = "https://attack.mitre.org/techniques/T1562/009/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /bcdedit(\.exe)?\s+\/set\s.*safeboot\s+(minimal|network)/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

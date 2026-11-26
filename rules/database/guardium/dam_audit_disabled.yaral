@@ -1,0 +1,29 @@
+rule dam_audit_disabled {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Native database auditing disabled (audit_trail=none, NOAUDIT, server audit off/dropped, general_log off)."
+    severity = "CRITICAL"
+    status = "experimental"
+    platform = "IBM Guardium DAM"
+    data_source = "IBM Guardium syslog (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.001"
+    false_positives = "Planned audit reconfiguration."
+    reference = "https://attack.mitre.org/techniques/T1562/001/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /guardium/ nocase
+    $e.target.resource.attribute.labels["SQL"] = /(alter\s+system\s+set\s+audit_trail\s*=\s*none|\bnoaudit\b|alter\s+server\s+audit\s+\S+\s+with\s*\(\s*state\s*=\s*off|drop\s+server\s+audit|set\s+global\s+general_log\s*=\s*(0|off))/ nocase
+
+  outcome:
+    $risk_score = 90
+    $db_user = $e.principal.user.userid
+    $db_server = $e.target.hostname
+    $db_object = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

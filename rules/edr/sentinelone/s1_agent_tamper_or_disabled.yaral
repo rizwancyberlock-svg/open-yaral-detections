@@ -1,0 +1,38 @@
+rule s1_agent_tamper_or_disabled {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "SentinelOne agent disabled, uninstalled or anti-tamper turned off."
+    severity = "CRITICAL"
+    status = "experimental"
+    platform = "SentinelOne Singularity"
+    data_source = "SentinelOne threats / activities"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.001"
+    false_positives = "Planned upgrades by IT."
+    reference = "https://attack.mitre.org/techniques/T1562/001/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.vendor_name = /sentinel ?one/ nocase
+    (
+      $e.metadata.product_event_type = /(agent.*(disabled|uninstall)|anti.?tamper.*(off|disabled)|unprotect)/ nocase or
+      $e.metadata.description = /(agent.*(disabled|uninstall)|anti.?tamper.*(off|disabled)|unprotect)/ nocase
+    )
+    $e.principal.hostname = $host
+
+  match:
+    $host over 30m
+
+  outcome:
+    $risk_score = max(90)
+    $hosts = array_distinct($e.principal.hostname)
+    $users = array_distinct($e.principal.user.userid)
+    $threats = array_distinct($e.security_result.threat_name)
+    $rule_names = array_distinct($e.security_result.rule_name)
+    $summaries = array_distinct($e.security_result.summary)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

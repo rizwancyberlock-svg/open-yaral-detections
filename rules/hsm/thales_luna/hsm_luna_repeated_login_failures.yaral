@@ -1,0 +1,34 @@
+rule hsm_luna_repeated_login_failures {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Five or more failed Crypto Officer / partition login attempts against a Thales Luna HSM from the same client within 10 minutes. HSM partitions lock out after a small number of bad PINs, so this is either an attack on key custody or an imminent outage for every application using that partition."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Thales Luna Network HSM"
+    data_source = "Luna HSM audit logs forwarded via syslog and parsed to UDM (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1110.001"
+    false_positives = "A client application deployed with a wrong or rotated partition PIN will fail repeatedly. Still worth an alert: it will lock the partition."
+    reference = "https://attack.mitre.org/techniques/T1110/001/"
+    created = "2026-11-26"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /luna/ nocase
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "BLOCK"
+    $e.target.hostname = $hsm
+    $e.principal.ip = $client_ip
+
+  match:
+    $hsm, $client_ip over 10m
+
+  outcome:
+    $risk_score = max(80)
+    $failures = count($e.metadata.id)
+    $partitions = array_distinct($e.target.resource.name)
+    $roles = array_distinct($e.target.user.userid)
+
+  condition:
+    #e >= 5
+}

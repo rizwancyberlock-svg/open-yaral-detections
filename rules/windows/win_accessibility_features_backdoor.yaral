@@ -1,0 +1,30 @@
+rule win_accessibility_features_backdoor {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A debugger is set for an accessibility binary (sethc, utilman, osk, narrator ...) via Image File Execution Options, giving a SYSTEM shell from the logon screen."
+    severity = "CRITICAL"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Persistence, Privilege Escalation"
+    mitre_attack_technique = "T1546.008"
+    false_positives = "Essentially none in production."
+    reference = "https://attack.mitre.org/techniques/T1546/008/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /Image File Execution Options\\(sethc|utilman|osk|narrator|magnify|displayswitch|atbroker)\.exe.*Debugger/ nocase
+
+  outcome:
+    $risk_score = 90
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

@@ -1,0 +1,30 @@
+rule lnx_private_key_search {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Searching the filesystem for SSH private keys, PEM/PPK files or KeePass databases."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Linux"
+    data_source = "auditd / EDR process telemetry / syslog"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1552.004"
+    false_positives = "Security scanners and audits."
+    reference = "https://attack.mitre.org/techniques/T1552/004/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(find|locate|grep)\s.*(id_rsa|id_ed25519|id_ecdsa|\.pem\b|\.ppk\b|\.kdbx\b|BEGIN\s+(RSA|OPENSSH)\s+PRIVATE)/ nocase
+
+  outcome:
+    $risk_score = 50
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

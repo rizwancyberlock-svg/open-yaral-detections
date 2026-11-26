@@ -1,0 +1,30 @@
+rule win_local_admin_added_cmd {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A user was added to the local Administrators or Remote Desktop Users group from the command line."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Persistence, Privilege Escalation"
+    mitre_attack_technique = "T1098.007"
+    false_positives = "Desktop support granting temporary admin rights - should go through PAM/LAPS."
+    reference = "https://attack.mitre.org/techniques/T1098/007/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(net1?(\.exe)?\s+localgroup\s+"?(administrators|remote desktop users)"?\s.*\/add|add-localgroupmember\s.*-group\s+"?(administrators|remote desktop users))/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

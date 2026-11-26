@@ -1,0 +1,35 @@
+rule web_sqli_attempt {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "SQL injection patterns in the request URL (UNION SELECT, boolean tautologies, time-based sleep/benchmark/waitfor, xp_cmdshell, INTO OUTFILE)."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Any WAF / reverse proxy / web server"
+    data_source = "WAF / proxy / web server logs (NETWORK_HTTP)"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1190"
+    false_positives = "Scanners and security tests. Apps that pass raw SQL in URLs (bad design)."
+    reference = "https://attack.mitre.org/techniques/T1190/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "NETWORK_HTTP"
+    $e.target.url = /(union(\s|%20|\+|\/\*.*\*\/)+(all(\s|%20|\+)+)?select|select.+from.+(information_schema|sysobjects|pg_catalog)|'\s*(or|and)\s*'?\d+'?\s*=\s*'?\d|sleep(\s|%20)*\(\s*\d+\s*\)|benchmark\(|waitfor(\s|%20|\+)+delay|xp_cmdshell|load_file\(|into(\s|%20|\+)+outfile)/ nocase
+    $e.principal.ip = $src
+
+  match:
+    $src over 15m
+
+  outcome:
+    $risk_score = max(75)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_hosts = array_distinct($e.target.hostname)
+    $urls = array_distinct($e.target.url)
+    $user_agents = array_distinct($e.network.http.user_agent)
+    $response_codes = array_distinct($e.network.http.response_code)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

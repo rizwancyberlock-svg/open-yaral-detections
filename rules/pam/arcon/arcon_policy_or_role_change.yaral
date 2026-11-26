@@ -1,0 +1,33 @@
+rule arcon_policy_or_role_change {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "ARCON user/group/role/policy privilege change."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "ARCON PAM"
+    data_source = "ARCON PAM syslog (custom parser)"
+    mitre_attack_tactic = "Privilege Escalation"
+    mitre_attack_technique = "T1098"
+    false_positives = "PAM admins under change control."
+    reference = "https://attack.mitre.org/techniques/T1098/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.vendor_name = /arcon/ nocase
+    (
+      $e.metadata.product_event_type = /(policy|role|group|privilege).*(modif|update|change|assign|creat)/ nocase or
+      $e.metadata.description = /(policy|role|group|privilege).*(modif|update|change|assign|creat)/ nocase
+    )
+
+  outcome:
+    $risk_score = 50
+    $actor = $e.principal.user.userid
+    $target_account = $e.target.user.userid
+    $target_resource = $e.target.resource.name
+    $operation = $e.metadata.product_event_type
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

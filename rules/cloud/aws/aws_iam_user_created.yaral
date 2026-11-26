@@ -1,0 +1,29 @@
+rule aws_iam_user_created {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A new IAM user was created."
+    severity = "LOW"
+    status = "stable"
+    platform = "AWS"
+    data_source = "AWS CloudTrail"
+    mitre_attack_tactic = "Persistence"
+    mitre_attack_technique = "T1136.003"
+    false_positives = "Expected in accounts not yet on SSO."
+    reference = "https://attack.mitre.org/techniques/T1136/003/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.vendor_name = /amazon|aws/ nocase
+    $e.metadata.product_event_type = /^CreateUser$/ nocase
+
+  outcome:
+    $risk_score = 30
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

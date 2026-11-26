@@ -1,0 +1,30 @@
+rule win_defender_tampering_powershell {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Microsoft Defender real-time protection disabled or exclusions added via Set-MpPreference / Add-MpPreference. Ransomware operators do this right before deploying payloads."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.001"
+    false_positives = "Some backup or database vendors document Defender exclusions. Exclusions should be pushed by GPO/Intune, not ad-hoc PowerShell."
+    reference = "https://attack.mitre.org/techniques/T1562/001/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(Set-MpPreference\s.*-(DisableRealtimeMonitoring|DisableBehaviorMonitoring|DisableIOAVProtection|DisableScriptScanning|DisableBlockAtFirstSeen)\s+(\$true|1)|(Add|Set)-MpPreference\s.*-Exclusion(Path|Process|Extension))/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

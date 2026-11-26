@@ -1,0 +1,30 @@
+rule win_secure_delete_wipe {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "SDelete or cipher /w used to securely wipe files or free space - data destruction or anti-forensics."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Impact, Defense Evasion"
+    mitre_attack_technique = "T1485, T1070.004"
+    false_positives = "Decommissioning procedures."
+    reference = "https://attack.mitre.org/techniques/T1485/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(sdelete(64)?(\.exe)?\s.*-(z|c|p|s)\b|cipher(\.exe)?\s+\/w:)/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

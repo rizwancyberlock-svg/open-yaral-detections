@@ -1,0 +1,33 @@
+rule cyberark_master_policy_change {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Master policy or platform settings changed - can disable rotation, dual control or session recording."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "CyberArk PAM"
+    data_source = "CyberArk Vault syslog"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1556"
+    false_positives = "Vault admin changes under change control."
+    reference = "https://attack.mitre.org/techniques/T1556/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.vendor_name = /cyber-?ark/ nocase
+    (
+      $e.metadata.product_event_type = /(master policy|platform).*(update|change|modif|delete)/ nocase or
+      $e.metadata.description = /(master policy|platform).*(update|change|modif|delete)/ nocase
+    )
+
+  outcome:
+    $risk_score = 75
+    $actor = $e.principal.user.userid
+    $target_account = $e.target.user.userid
+    $target_resource = $e.target.resource.name
+    $operation = $e.metadata.product_event_type
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

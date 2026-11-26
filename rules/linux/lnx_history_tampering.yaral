@@ -1,0 +1,30 @@
+rule lnx_history_tampering {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Shell history cleared or disabled (history -c, unset HISTFILE, HISTSIZE=0, linking history to /dev/null)."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Linux"
+    data_source = "auditd / EDR process telemetry / syslog"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1070.003"
+    false_positives = "Privacy-conscious admins. Uncommon on servers."
+    reference = "https://attack.mitre.org/techniques/T1070/003/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(history\s+-c|unset\s+HISTFILE|HISTFILE=\/dev\/null|HISTSIZE=0|ln\s+-sf?\s+\/dev\/null\s+\S*_history|rm\s+(-f\s+)?\S*\.(bash|zsh)_history|shred\s.*_history)/ nocase
+
+  outcome:
+    $risk_score = 50
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

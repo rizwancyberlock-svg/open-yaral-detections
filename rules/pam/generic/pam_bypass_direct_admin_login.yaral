@@ -1,0 +1,35 @@
+rule pam_bypass_direct_admin_login {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Interactive / RDP login with an admin-named account (adm-, -adm, _admin) that did NOT come from a PAM jump host - PAM bypass. REQUIRES a reference list named pam_jump_hosts (CIDR) - create it before enabling."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Any PAM solution"
+    data_source = "Windows / Linux authentication logs"
+    mitre_attack_tactic = "Initial Access, Defense Evasion"
+    mitre_attack_technique = "T1078.002"
+    false_positives = "Break-glass access. Adjust the admin naming regex to your convention."
+    reference = "https://attack.mitre.org/techniques/T1078/002/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "ALLOW"
+    $e.target.user.userid = /(^adm[_.-]|[_.-]adm$|_admin$|^admin[_.-])/ nocase
+    (
+      $e.extensions.auth.mechanism = "INTERACTIVE" or
+      $e.extensions.auth.mechanism = "REMOTE_INTERACTIVE"
+    )
+    not $e.principal.ip in cidr %pam_jump_hosts
+
+  outcome:
+    $risk_score = 75
+    $target_user = $e.target.user.userid
+    $principal_hostname = $e.principal.hostname
+    $target_hostname = $e.target.hostname
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

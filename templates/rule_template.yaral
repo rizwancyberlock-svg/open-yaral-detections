@@ -1,0 +1,32 @@
+rule area_short_descriptive_name {
+  meta:
+    author = "your-github-handle"
+    description = "What this detects, and why an analyst should care."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Windows | Linux | Google Cloud | ..."
+    data_source = "Which log source / event IDs feed this rule"
+    mitre_attack_tactic = "Execution"
+    mitre_attack_technique = "T1059"
+    false_positives = "Known benign causes and how to tune them out."
+    reference = "https://attack.mitre.org/techniques/T1059/"
+    created = "YYYY-MM-DD"
+    version = "0.1"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /something suspicious/ nocase
+
+  // Optional: uncomment for multi-event / threshold rules.
+  // match:
+  //   $e.principal.hostname over 10m
+
+  outcome:
+    $risk_score = 50
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

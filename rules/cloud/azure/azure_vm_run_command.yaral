@@ -1,0 +1,28 @@
+rule azure_vm_run_command {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "VM Run Command invoked - executes scripts as SYSTEM/root on Azure VMs from the control plane."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Microsoft Azure"
+    data_source = "Azure Activity Log / resource logs"
+    mitre_attack_tactic = "Execution"
+    mitre_attack_technique = "T1651"
+    false_positives = "Admin troubleshooting and some automation."
+    reference = "https://attack.mitre.org/techniques/T1651/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.product_event_type = /microsoft\.compute\/virtualmachines\/(runcommand\/action|runcommands\/write)/ nocase
+
+  outcome:
+    $risk_score = 75
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

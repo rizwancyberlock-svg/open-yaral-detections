@@ -1,0 +1,38 @@
+rule hd_ddos_attack_detected {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Haltdos detected a volumetric or application-layer DDoS attack."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Haltdos WAF / Anti-DDoS"
+    data_source = "Haltdos WAF / DDoS syslog (custom parser)"
+    mitre_attack_tactic = "Impact"
+    mitre_attack_technique = "T1498, T1499"
+    false_positives = "Flash crowds (sales, campaigns)."
+    reference = "https://attack.mitre.org/techniques/T1498/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /haltdos/ nocase
+    (
+      $e.metadata.product_event_type = /(ddos|flood|dos attack|syn|http flood)/ nocase or
+      $e.metadata.description = /(ddos|flood|dos attack|syn|http flood)/ nocase
+    )
+    $e.target.hostname = $site
+
+  match:
+    $site over 15m
+
+  outcome:
+    $risk_score = max(75)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_hosts = array_distinct($e.target.hostname)
+    $urls = array_distinct($e.target.url)
+    $user_agents = array_distinct($e.network.http.user_agent)
+    $response_codes = array_distinct($e.network.http.response_code)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

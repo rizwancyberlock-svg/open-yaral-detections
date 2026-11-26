@@ -1,0 +1,30 @@
+rule lnx_shadow_file_access {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Interactive read or copy of /etc/shadow, /etc/gshadow or opasswd - offline password cracking preparation."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Linux"
+    data_source = "auditd / EDR process telemetry / syslog"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1003.008"
+    false_positives = "Backup jobs reading the whole filesystem do not use these command lines."
+    reference = "https://attack.mitre.org/techniques/T1003/008/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(cat|less|more|head|tail|cp|strings|grep|base64|xxd)\s.*\/etc\/(shadow|gshadow|security\/opasswd)/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

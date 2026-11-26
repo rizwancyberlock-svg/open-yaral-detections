@@ -1,0 +1,38 @@
+rule dlp_removable_media_copy {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Sensitive data copied to USB / removable media."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "DLP (Symantec, Forcepoint, Purview, Netskope ...)"
+    data_source = "DLP incident feed (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Exfiltration"
+    mitre_attack_technique = "T1052.001"
+    false_positives = "Approved encrypted USB devices."
+    reference = "https://attack.mitre.org/techniques/T1052/001/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /dlp|data loss|forcepoint|purview|netskope|digital guardian/ nocase
+    (
+      $e.metadata.product_event_type = /(removable|usb|endpoint.?storage)/ nocase or
+      $e.metadata.description = /(removable|usb|endpoint.?storage)/ nocase
+    )
+    $e.principal.user.userid = $user
+
+  match:
+    $user over 1h
+
+  outcome:
+    $risk_score = max(75)
+    $users = array_distinct($e.principal.user.userid)
+    $hosts = array_distinct($e.principal.hostname)
+    $recipients = array_distinct($e.network.email.to)
+    $files = array_distinct($e.target.file.full_path)
+    $policies = array_distinct($e.security_result.rule_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

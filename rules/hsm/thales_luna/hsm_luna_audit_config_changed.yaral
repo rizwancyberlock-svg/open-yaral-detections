@@ -1,0 +1,33 @@
+rule hsm_luna_audit_config_changed {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Luna HSM audit configuration changed or audit logging disabled."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Thales Luna Network HSM"
+    data_source = "Luna HSM audit logs (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.002"
+    false_positives = "Audit tuning by the crypto team."
+    reference = "https://attack.mitre.org/techniques/T1562/002/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /luna/ nocase
+    (
+      $e.metadata.product_event_type = /(audit\s*(config|set|disable)|audit.*(disabled|off))/ nocase or
+      $e.metadata.description = /(audit\s*(config|set|disable)|audit.*(disabled|off))/ nocase
+    )
+
+  outcome:
+    $risk_score = 75
+    $actor = $e.principal.user.userid
+    $target_account = $e.target.user.userid
+    $target_resource = $e.target.resource.name
+    $operation = $e.metadata.product_event_type
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

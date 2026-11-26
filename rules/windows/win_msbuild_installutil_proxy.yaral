@@ -1,0 +1,31 @@
+rule win_msbuild_installutil_proxy {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "MSBuild / InstallUtil / RegAsm / RegSvcs executing a project or assembly from a user-writable folder - application whitelisting bypass."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1127.001, T1218.004, T1218.009"
+    false_positives = "Developers building code in their profile. Rare on non-developer machines."
+    reference = "https://attack.mitre.org/techniques/T1127/001/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /\\(msbuild|installutil|regasm|regsvcs)\.exe$/ nocase
+    $e.target.process.command_line = /(\\AppData\\|\\Temp\\|\\Users\\Public\\|\\ProgramData\\|\\Downloads\\)/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

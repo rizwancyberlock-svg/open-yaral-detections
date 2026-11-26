@@ -1,0 +1,31 @@
+rule gcp_logging_sink_tampering {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A Cloud Logging sink or log bucket was deleted or modified, or a log exclusion was created. This can silently cut off the log feed into your SIEM — the cloud equivalent of clearing the Security event log."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Google Cloud"
+    data_source = "GCP Cloud Audit Logs (Admin Activity) ingested into Google SecOps"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.008"
+    false_positives = "Planned logging architecture changes by the platform team, usually via Terraform service accounts. Allowlist those principals."
+    reference = "https://attack.mitre.org/techniques/T1562/008/"
+    created = "2026-11-26"
+    version = "1.0"
+
+  events:
+    $e.metadata.product_event_type = /^google\.logging\.v2\.ConfigServiceV2\.(DeleteSink|UpdateSink|DeleteBucket|UpdateBucket|CreateExclusion|UpdateExclusion)$/
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 10m
+
+  outcome:
+    $risk_score = max(80)
+    $operations = array_distinct($e.metadata.product_event_type)
+    $target_resources = array_distinct($e.target.resource.name)
+    $source_ips = array_distinct($e.principal.ip)
+
+  condition:
+    $e
+}

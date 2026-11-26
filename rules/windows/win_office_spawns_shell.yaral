@@ -1,0 +1,31 @@
+rule win_office_spawns_shell {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A Microsoft Office application spawned a shell, script host or LOLBin. This is the classic execution chain of a malicious macro or weaponized document delivered by phishing."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon EID 1 / Windows Security EID 4688"
+    mitre_attack_tactic = "Initial Access, Execution"
+    mitre_attack_technique = "T1566.001, T1204.002"
+    false_positives = "Legacy line-of-business macros and some add-ins (e.g. finance/reporting tools) that shell out. Allowlist by command line hash or document path after review."
+    reference = "https://attack.mitre.org/techniques/T1566/001/"
+    created = "2026-11-26"
+    version = "1.0"
+
+  events:
+    $proc.metadata.event_type = "PROCESS_LAUNCH"
+    $proc.principal.process.file.full_path = /\\(winword|excel|powerpnt|outlook|msaccess|mspub|onenote|visio)\.exe$/ nocase
+    $proc.target.process.file.full_path = /\\(cmd|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32|certutil|bitsadmin|msiexec|schtasks)\.exe$/ nocase
+
+  outcome:
+    $risk_score = 80
+    $principal_hostname = $proc.principal.hostname
+    $principal_user = $proc.principal.user.userid
+    $parent_process = $proc.principal.process.file.full_path
+    $child_process = $proc.target.process.file.full_path
+    $command_line = $proc.target.process.command_line
+
+  condition:
+    $proc
+}

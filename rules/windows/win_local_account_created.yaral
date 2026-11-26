@@ -1,0 +1,30 @@
+rule win_local_account_created {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A local user account was created with net user /add - a quick backdoor account."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Persistence"
+    mitre_attack_technique = "T1136.001"
+    false_positives = "Provisioning scripts on build servers."
+    reference = "https://attack.mitre.org/techniques/T1136/001/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /net1?(\.exe)?\s+user\s+.*\/add/ nocase
+
+  outcome:
+    $risk_score = 50
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

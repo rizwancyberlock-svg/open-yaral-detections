@@ -1,0 +1,30 @@
+rule lnx_download_pipe_to_shell {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "curl or wget output piped straight into a shell - remote code execution pattern used by cryptominers, botnets and post-exploitation scripts."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Linux"
+    data_source = "auditd / EDR process telemetry / syslog"
+    mitre_attack_tactic = "Execution"
+    mitre_attack_technique = "T1059.004, T1105"
+    false_positives = "Vendor install one-liners (get.docker.com, rustup, Homebrew). Allowlist trusted domains."
+    reference = "https://attack.mitre.org/techniques/T1059/004/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(curl|wget)\s.*\|\s*(sudo\s+)?(ba|z|da)?sh\b/ nocase
+
+  outcome:
+    $risk_score = 50
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

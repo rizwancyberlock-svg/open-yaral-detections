@@ -1,0 +1,29 @@
+rule fgt_config_change {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "FortiGate configuration changed (logids 0100044545/44546/44547). Unauthorized policy changes can open the perimeter."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Fortinet FortiGate"
+    data_source = "FortiGate syslog (traffic, event, UTM)"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.004"
+    false_positives = "Change-window work by network team."
+    reference = "https://attack.mitre.org/techniques/T1562/004/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /fortigate|fortios/ nocase
+    $e.metadata.product_event_type = /^(0100044545|0100044546|0100044547)$/ nocase
+
+  outcome:
+    $risk_score = 50
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

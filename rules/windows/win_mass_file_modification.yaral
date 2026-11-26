@@ -1,0 +1,37 @@
+rule win_mass_file_modification {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A single process modified or renamed 500+ files on one host within 5 minutes - the behavioural signature of ransomware encryption."
+    severity = "CRITICAL"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Impact"
+    mitre_attack_technique = "T1486"
+    false_positives = "Backup agents, sync clients, compilers, software updates. Exclude by process path."
+    reference = "https://attack.mitre.org/techniques/T1486/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    (
+      $e.metadata.event_type = "FILE_MODIFICATION" or
+      $e.metadata.event_type = "FILE_MOVE"
+    )
+    $e.principal.hostname = $host
+    $e.principal.process.file.full_path = $proc
+
+  match:
+    $host, $proc over 5m
+
+  outcome:
+    $risk_score = max(90)
+    $hosts = array_distinct($e.principal.hostname)
+    $users = array_distinct($e.principal.user.userid)
+    $files = array_distinct($e.target.file.full_path)
+    $processes = array_distinct($e.principal.process.file.full_path)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 500
+}

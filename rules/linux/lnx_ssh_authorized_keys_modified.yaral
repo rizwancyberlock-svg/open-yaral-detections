@@ -1,0 +1,30 @@
+rule lnx_ssh_authorized_keys_modified {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A command appends to or replaces an authorized_keys file - SSH key backdoor for persistent access."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Linux"
+    data_source = "auditd / EDR process telemetry / syslog"
+    mitre_attack_tactic = "Persistence"
+    mitre_attack_technique = "T1098.004"
+    false_positives = "Provisioning tools and cloud-init. Investigate interactive sessions doing this."
+    reference = "https://attack.mitre.org/techniques/T1098/004/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(echo|printf|cat|tee|cp|mv)\s.*\.ssh\/authorized_keys/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

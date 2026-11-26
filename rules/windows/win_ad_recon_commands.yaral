@@ -1,0 +1,30 @@
+rule win_ad_recon_commands {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Active Directory reconnaissance with built-in tools or AdFind - enumerating Domain Admins, domain controllers and trusts. Typical in the first hour of hands-on-keyboard intrusions."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Discovery"
+    mitre_attack_technique = "T1087.002, T1482"
+    false_positives = "Helpdesk and AD admins troubleshooting. Expect noise from IT jump hosts; tune by host."
+    reference = "https://attack.mitre.org/techniques/T1087/002/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(net1?(\.exe)?\s+group\s+"?(domain admins|enterprise admins|domain controllers)"?.*\/do(main)?|nltest(\.exe)?\s+\/(domain_trusts|dclist|all_trusts)|dsquery(\.exe)?\s+(user|group|computer|\*)|adfind(\.exe)?|get-adcomputer\s.*-filter\s+\*)/ nocase
+
+  outcome:
+    $risk_score = 50
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

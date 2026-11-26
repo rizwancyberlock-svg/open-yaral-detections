@@ -1,0 +1,30 @@
+rule win_security_tool_killed {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Attempts to kill or stop security products (Defender, CrowdStrike, SentinelOne, Sophos, ESET ...) via taskkill, sc or Stop-Service."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.001, T1489"
+    false_positives = "Agent upgrades by IT. Usually performed by the vendor installer, not taskkill."
+    reference = "https://attack.mitre.org/techniques/T1562/001/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(taskkill(\.exe)?\s.*\/im\s+"?(msmpeng|mssense|csfalconservice|sentinelagent|cylancesvc|sophos\w*|ekrn|avp|mbam\w*)(\.exe)?|(sc|net)(\.exe)?\s+(stop|delete|config)\s+"?(windefend|sense|wdboot|wdfilter|csagent|csfalconservice|sentinelagent|sophos\S*)|stop-service\s.*(windefend|sense))/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

@@ -1,0 +1,37 @@
+rule dam_db_login_bruteforce {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Ten or more failed database logins from one client to one DB server within 10 minutes."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "IBM Guardium DAM"
+    data_source = "IBM Guardium syslog (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1110.001"
+    false_positives = "Applications deployed with wrong credentials."
+    reference = "https://attack.mitre.org/techniques/T1110/001/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /guardium/ nocase
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "BLOCK"
+    $e.principal.ip = $src
+    $e.target.hostname = $db
+
+  match:
+    $src, $db over 10m
+
+  outcome:
+    $risk_score = max(75)
+    $db_users = array_distinct($e.principal.user.userid)
+    $client_ips = array_distinct($e.principal.ip)
+    $db_servers = array_distinct($e.target.hostname)
+    $db_objects = array_distinct($e.target.resource.name)
+    $policy_rules = array_distinct($e.security_result.rule_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 10
+}

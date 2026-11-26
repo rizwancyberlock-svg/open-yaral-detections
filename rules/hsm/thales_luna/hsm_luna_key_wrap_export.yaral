@@ -1,0 +1,38 @@
+rule hsm_luna_key_wrap_export {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "10+ key wrap / export / clone operations from one client within an hour - key material leaving the HSM boundary."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Thales Luna Network HSM"
+    data_source = "Luna HSM audit logs (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1552.004"
+    false_positives = "Scheduled backup / cloning jobs to backup HSMs."
+    reference = "https://attack.mitre.org/techniques/T1552/004/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /luna/ nocase
+    (
+      $e.metadata.product_event_type = /(c_wrapkey|wrap|export|clone|backup)/ nocase or
+      $e.metadata.description = /(c_wrapkey|wrap|export|clone|backup)/ nocase
+    )
+    $e.principal.ip = $client
+
+  match:
+    $client over 1h
+
+  outcome:
+    $risk_score = max(75)
+    $actors = array_distinct($e.principal.user.userid)
+    $target_accounts = array_distinct($e.target.user.userid)
+    $target_resources = array_distinct($e.target.resource.name)
+    $operations = array_distinct($e.metadata.product_event_type)
+    $source_ips = array_distinct($e.principal.ip)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 10
+}

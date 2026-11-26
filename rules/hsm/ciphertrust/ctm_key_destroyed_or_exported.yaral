@@ -1,0 +1,33 @@
+rule ctm_key_destroyed_or_exported {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Keys destroyed, deleted, revoked or exported in CipherTrust Manager."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Thales CipherTrust Manager"
+    data_source = "CipherTrust Manager audit / syslog"
+    mitre_attack_tactic = "Impact, Credential Access"
+    mitre_attack_technique = "T1485, T1552.004"
+    false_positives = "Key lifecycle automation."
+    reference = "https://attack.mitre.org/techniques/T1485/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /ciphertrust|keysecure/ nocase
+    (
+      $e.metadata.product_event_type = /key.*(destroy|delete|export|revoke)/ nocase or
+      $e.metadata.description = /key.*(destroy|delete|export|revoke)/ nocase
+    )
+
+  outcome:
+    $risk_score = 75
+    $actor = $e.principal.user.userid
+    $target_account = $e.target.user.userid
+    $target_resource = $e.target.resource.name
+    $operation = $e.metadata.product_event_type
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

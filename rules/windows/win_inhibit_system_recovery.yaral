@@ -1,0 +1,35 @@
+rule win_inhibit_system_recovery {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Deletion of Volume Shadow Copies, backup catalogs or disabling of Windows recovery. Almost every ransomware family does this minutes before encryption, so treat it as a pre-encryption tripwire."
+    severity = "CRITICAL"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon EID 1 / Windows Security EID 4688"
+    mitre_attack_tactic = "Impact"
+    mitre_attack_technique = "T1490"
+    false_positives = "Backup software maintenance or disk cleanup scripts run by administrators. These should be rare and scheduled; verify against the backup team's runbook."
+    reference = "https://attack.mitre.org/techniques/T1490/"
+    created = "2026-11-26"
+    version = "1.0"
+
+  events:
+    $proc.metadata.event_type = "PROCESS_LAUNCH"
+    (
+      $proc.target.process.command_line = /vssadmin(\.exe)?\s+(delete\s+shadows|resize\s+shadowstorage)/ nocase or
+      $proc.target.process.command_line = /wmic(\.exe)?\s+shadowcopy\s+delete/ nocase or
+      $proc.target.process.command_line = /bcdedit(\.exe)?.*(recoveryenabled\s+no|bootstatuspolicy\s+ignoreallfailures)/ nocase or
+      $proc.target.process.command_line = /wbadmin(\.exe)?\s+delete\s+(catalog|systemstatebackup|backup)/ nocase or
+      $proc.target.process.command_line = /Win32_ShadowCopy.*(Delete|Remove-CimInstance|Remove-WmiObject)/ nocase
+    )
+
+  outcome:
+    $risk_score = 95
+    $principal_hostname = $proc.principal.hostname
+    $principal_user = $proc.principal.user.userid
+    $parent_process = $proc.principal.process.file.full_path
+    $command_line = $proc.target.process.command_line
+
+  condition:
+    $proc
+}

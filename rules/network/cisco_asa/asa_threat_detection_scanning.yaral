@@ -1,0 +1,35 @@
+rule asa_threat_detection_scanning {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "ASA basic/scanning threat detection fired (733100-733102)."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Cisco ASA / Firepower"
+    data_source = "Cisco ASA / FTD syslog"
+    mitre_attack_tactic = "Discovery"
+    mitre_attack_technique = "T1046"
+    false_positives = "Scanners and bursty applications."
+    reference = "https://attack.mitre.org/techniques/T1046/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /asa|firepower|ftd/ nocase
+    $e.metadata.product_event_type = /(733100|733101|733102)$/ nocase
+    $e.principal.ip = $src
+
+  match:
+    $src over 30m
+
+  outcome:
+    $risk_score = max(50)
+    $hosts = array_distinct($e.principal.hostname)
+    $users = array_distinct($e.principal.user.userid)
+    $threats = array_distinct($e.security_result.threat_name)
+    $rule_names = array_distinct($e.security_result.rule_name)
+    $summaries = array_distinct($e.security_result.summary)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

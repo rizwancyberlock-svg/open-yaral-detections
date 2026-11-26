@@ -1,0 +1,29 @@
+rule dam_os_command_execution {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Database features that execute OS commands or write files (xp_cmdshell, sp_OACreate, COPY ... FROM PROGRAM, DBMS_SCHEDULER executables, UTL_FILE)."
+    severity = "CRITICAL"
+    status = "experimental"
+    platform = "IBM Guardium DAM"
+    data_source = "IBM Guardium syslog (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Execution"
+    mitre_attack_technique = "T1059, T1505.001"
+    false_positives = "Legacy jobs - should be migrated off xp_cmdshell."
+    reference = "https://attack.mitre.org/techniques/T1059/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /guardium/ nocase
+    $e.target.resource.attribute.labels["SQL"] = /(xp_cmdshell|sp_oacreate|copy\s.*from\s+program|dbms_scheduler\.create_job.*executable|sys_exec\(|utl_file\.)/ nocase
+
+  outcome:
+    $risk_score = 90
+    $db_user = $e.principal.user.userid
+    $db_server = $e.target.hostname
+    $db_object = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

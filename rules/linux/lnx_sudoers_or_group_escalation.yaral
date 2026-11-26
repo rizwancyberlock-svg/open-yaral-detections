@@ -1,0 +1,30 @@
+rule lnx_sudoers_or_group_escalation {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "User added to sudo/wheel/root groups or a NOPASSWD rule appended to sudoers from the command line."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Linux"
+    data_source = "auditd / EDR process telemetry / syslog"
+    mitre_attack_tactic = "Privilege Escalation, Persistence"
+    mitre_attack_technique = "T1548.003, T1098"
+    false_positives = "Onboarding by sysadmins - should be done through configuration management."
+    reference = "https://attack.mitre.org/techniques/T1548/003/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(usermod\s+-a?G\s+\S*(sudo|wheel|root|admin)\b|gpasswd\s+-a\s+\S+\s+(sudo|wheel)|NOPASSWD.*>>?\s*\/etc\/sudoers)/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

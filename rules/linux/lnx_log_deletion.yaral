@@ -1,0 +1,30 @@
+rule lnx_log_deletion {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Authentication and system logs deleted, shredded or truncated (auth.log, secure, wtmp, btmp, lastlog)."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Linux"
+    data_source = "auditd / EDR process telemetry / syslog"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1070.002"
+    false_positives = "logrotate does not use these command lines."
+    reference = "https://attack.mitre.org/techniques/T1070/002/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(rm|shred|truncate\s+-s\s*0|cat\s+\/dev\/null\s*>)\s.*\/var\/log\/(auth\.log|secure|syslog|messages|wtmp|btmp|lastlog)/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

@@ -1,0 +1,1052 @@
+{
+  "name": "open-yaral-detections coverage",
+  "versions": {
+    "attack": "16",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Techniques covered by open-yaral-detections YARA-L rules. Score = number of rules.",
+  "techniques": [
+    {
+      "techniqueID": "T1003",
+      "score": 2,
+      "comment": "dam_credential_table_access, mde_credential_theft_alert",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1003.001",
+      "score": 1,
+      "comment": "win_lsass_credential_dump",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1003.002",
+      "score": 1,
+      "comment": "win_sam_hive_dump",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1003.003",
+      "score": 1,
+      "comment": "win_ntds_dit_extraction",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1003.006",
+      "score": 1,
+      "comment": "win_dcsync_tooling",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1003.008",
+      "score": 1,
+      "comment": "lnx_shadow_file_access",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1016",
+      "score": 1,
+      "comment": "win_discovery_burst",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1018",
+      "score": 1,
+      "comment": "net_host_sweep_horizontal",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1021.001",
+      "score": 3,
+      "comment": "net_rdp_from_internet, win_rdp_bruteforce, win_rdp_enabled_via_registry",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1021.002",
+      "score": 1,
+      "comment": "win_psexec_remote_execution",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1033",
+      "score": 1,
+      "comment": "win_discovery_burst",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1036",
+      "score": 1,
+      "comment": "lnx_execution_from_tmp",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1036.005",
+      "score": 1,
+      "comment": "win_execution_from_suspicious_folder",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1041",
+      "score": 1,
+      "comment": "net_large_outbound_transfer",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1046",
+      "score": 3,
+      "comment": "asa_threat_detection_scanning, net_host_sweep_horizontal, net_port_scan_vertical",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1047",
+      "score": 2,
+      "comment": "win_wmi_spawns_shell, win_wmic_remote_process_create",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1048",
+      "score": 2,
+      "comment": "net_large_outbound_transfer, net_smb_to_internet",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1048.003",
+      "score": 1,
+      "comment": "net_dns_tunneling_long_subdomain",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1052.001",
+      "score": 1,
+      "comment": "dlp_removable_media_copy",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1053.003",
+      "score": 1,
+      "comment": "lnx_cron_persistence",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1053.005",
+      "score": 1,
+      "comment": "win_schtasks_suspicious_create",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1057",
+      "score": 1,
+      "comment": "win_discovery_burst",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1059",
+      "score": 2,
+      "comment": "dam_os_command_execution, web_command_injection",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1059.001",
+      "score": 3,
+      "comment": "win_powershell_download_cradle, win_powershell_encoded_command, win_powershell_suspicious_flags",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1059.003",
+      "score": 1,
+      "comment": "win_sqlserver_spawns_shell",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1059.004",
+      "score": 4,
+      "comment": "lnx_base64_decode_exec, lnx_download_pipe_to_shell, lnx_execution_from_tmp, lnx_reverse_shell",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1059.007",
+      "score": 1,
+      "comment": "web_xss_attempt",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1069.002",
+      "score": 1,
+      "comment": "win_bloodhound_collection",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1070",
+      "score": 2,
+      "comment": "aws_cloudwatch_logs_deleted, win_usn_journal_deletion",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1070.001",
+      "score": 1,
+      "comment": "win_security_log_cleared",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1070.002",
+      "score": 1,
+      "comment": "lnx_log_deletion",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1070.003",
+      "score": 1,
+      "comment": "lnx_history_tampering",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1070.004",
+      "score": 1,
+      "comment": "win_secure_delete_wipe",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1071",
+      "score": 2,
+      "comment": "fgt_botnet_c2_detected, lnx_reverse_shell",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1071.001",
+      "score": 1,
+      "comment": "umb_c2_or_malware_blocked",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1071.004",
+      "score": 3,
+      "comment": "net_dns_to_external_resolver, net_dns_tunneling_long_subdomain, umb_c2_or_malware_blocked",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1072",
+      "score": 1,
+      "comment": "cs_rtr_session_started",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1078",
+      "score": 7,
+      "comment": "arcon_offhours_privileged_session, asa_privilege_level_changed, auth_bruteforce_then_success, auth_login_multiple_countries, auth_spray_then_success, dam_service_account_interactive_tool, fgt_admin_login_from_internet",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1078.001",
+      "score": 1,
+      "comment": "auth_builtin_admin_login",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1078.002",
+      "score": 2,
+      "comment": "auth_service_account_interactive_login, pam_bypass_direct_admin_login",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1078.003",
+      "score": 2,
+      "comment": "auth_builtin_admin_login, cyberark_builtin_admin_login",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1078.004",
+      "score": 2,
+      "comment": "aws_root_account_usage, entra_high_risk_signin",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1082",
+      "score": 1,
+      "comment": "win_discovery_burst",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1083",
+      "score": 1,
+      "comment": "web_path_traversal",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1087.002",
+      "score": 2,
+      "comment": "win_ad_recon_commands, win_bloodhound_collection",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1090",
+      "score": 2,
+      "comment": "umb_proxy_anonymizer, win_tunneling_tool",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1090.003",
+      "score": 1,
+      "comment": "net_tor_ports_outbound",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098",
+      "score": 6,
+      "comment": "arcon_policy_or_role_change, aws_login_profile_changed, ctm_admin_user_created, cyberark_safe_permission_change, dam_privilege_grant, lnx_sudoers_or_group_escalation",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098.001",
+      "score": 3,
+      "comment": "aws_iam_access_key_created, entra_sp_credentials_added, gcp_service_account_key_created",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098.002",
+      "score": 1,
+      "comment": "m365_mailbox_permission_granted",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098.003",
+      "score": 5,
+      "comment": "aws_iam_policy_attached, aws_role_trust_policy_updated, azure_role_assignment_created, entra_directory_role_assigned, gcp_iam_policy_changed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098.004",
+      "score": 1,
+      "comment": "lnx_ssh_authorized_keys_modified",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098.005",
+      "score": 1,
+      "comment": "entra_mfa_method_changed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098.007",
+      "score": 2,
+      "comment": "win_local_admin_added_cmd, win_privileged_group_member_added",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1105",
+      "score": 3,
+      "comment": "lnx_download_pipe_to_shell, win_lolbin_remote_payload, win_powershell_download_cradle",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1110",
+      "score": 9,
+      "comment": "arcon_login_failures, asa_vpn_auth_failures, aws_console_login_failures, ctm_admin_login_failures, cyberark_vault_login_failures, f5_bigip_admin_login_failures, fgt_sslvpn_bruteforce, fweb_admin_login_failures, web_auth_bruteforce_401",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1110.001",
+      "score": 6,
+      "comment": "auth_bruteforce_then_success, dam_db_login_bruteforce, fgt_admin_login_bruteforce, hsm_luna_repeated_login_failures, lnx_ssh_bruteforce, win_rdp_bruteforce",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1110.003",
+      "score": 3,
+      "comment": "auth_password_spray_single_source, auth_spray_then_success, win_account_lockout_burst",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1110.004",
+      "score": 2,
+      "comment": "fweb_bot_or_credential_stuffing, hd_bot_attack",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1112",
+      "score": 1,
+      "comment": "win_rdp_enabled_via_registry",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1114.002",
+      "score": 1,
+      "comment": "m365_ediscovery_search",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1114.003",
+      "score": 1,
+      "comment": "m365_inbox_or_transport_rule",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1127.001",
+      "score": 1,
+      "comment": "win_msbuild_installutil_proxy",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1133",
+      "score": 4,
+      "comment": "fgt_admin_login_from_internet, fgt_sslvpn_bruteforce, net_admin_ports_from_internet, net_rdp_from_internet",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1136",
+      "score": 2,
+      "comment": "ctm_admin_user_created, dam_db_account_created",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1136.001",
+      "score": 2,
+      "comment": "win_hidden_account_created, win_local_account_created",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1136.003",
+      "score": 2,
+      "comment": "aws_iam_user_created, entra_guest_invited",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1140",
+      "score": 2,
+      "comment": "lnx_base64_decode_exec, win_certutil_decode",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1187",
+      "score": 1,
+      "comment": "net_smb_to_internet",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1190",
+      "score": 18,
+      "comment": "azwaf_block_spike, azwaf_detection_mode_match, f5_asm_attack_passed_transparent, f5_asm_high_severity_violation, f5_bigip_management_exploit, fgt_ips_critical_attack, fgt_sslvpn_exploit_attempt, fweb_high_severity_attack, hd_waf_attack_spike, lnx_webserver_spawns_shell, web_command_injection, web_log4shell_jndi, web_path_traversal, web_sqli_attempt, web_ssrf_cloud_metadata, web_waf_block_spike, web_xss_attempt, win_webserver_spawns_shell",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1204",
+      "score": 1,
+      "comment": "fgt_av_malware_detected",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1204.002",
+      "score": 2,
+      "comment": "win_execution_from_suspicious_folder, win_office_spawns_shell",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1213.006",
+      "score": 2,
+      "comment": "dam_bulk_data_access_single_user, dam_off_hours_sensitive_access",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1218.003",
+      "score": 1,
+      "comment": "win_cmstp_odbcconf_proxy",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1218.004",
+      "score": 1,
+      "comment": "win_msbuild_installutil_proxy",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1218.005",
+      "score": 1,
+      "comment": "win_lolbin_remote_payload",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1218.008",
+      "score": 1,
+      "comment": "win_cmstp_odbcconf_proxy",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1218.009",
+      "score": 1,
+      "comment": "win_msbuild_installutil_proxy",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1218.010",
+      "score": 1,
+      "comment": "win_lolbin_remote_payload",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1218.011",
+      "score": 1,
+      "comment": "win_lolbin_remote_payload",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1219",
+      "score": 1,
+      "comment": "win_remote_access_tool",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1482",
+      "score": 1,
+      "comment": "win_ad_recon_commands",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1484.002",
+      "score": 1,
+      "comment": "entra_federation_settings_changed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1485",
+      "score": 9,
+      "comment": "aws_kms_key_deletion, azure_mass_resource_deletion, azure_resource_lock_deleted, ctm_key_destroyed_or_exported, dam_delete_without_where, dam_destructive_ddl, hsm_luna_partition_created_or_deleted, hsm_luna_zeroize_or_factory_reset, win_secure_delete_wipe",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1486",
+      "score": 2,
+      "comment": "mde_ransomware_alert, win_mass_file_modification",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1489",
+      "score": 1,
+      "comment": "win_security_tool_killed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1490",
+      "score": 1,
+      "comment": "win_inhibit_system_recovery",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1496",
+      "score": 3,
+      "comment": "aws_ec2_mass_instance_launch, lnx_crypto_miner, umb_cryptomining_domain",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1498",
+      "score": 1,
+      "comment": "hd_ddos_attack_detected",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1499",
+      "score": 1,
+      "comment": "hd_ddos_attack_detected",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1505.001",
+      "score": 2,
+      "comment": "dam_os_command_execution, win_sqlserver_spawns_shell",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1505.003",
+      "score": 3,
+      "comment": "lnx_webserver_spawns_shell, web_webshell_access, win_webserver_spawns_shell",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1526",
+      "score": 1,
+      "comment": "aws_access_denied_enumeration",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1528",
+      "score": 1,
+      "comment": "entra_app_consent_granted",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1530",
+      "score": 4,
+      "comment": "aws_s3_bucket_policy_changed, aws_s3_public_access_block_removed, gcp_bucket_iam_changed, m365_mass_file_download",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1531",
+      "score": 1,
+      "comment": "entra_bulk_user_deletion",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1537",
+      "score": 1,
+      "comment": "aws_snapshot_or_ami_shared",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1539",
+      "score": 1,
+      "comment": "win_browser_credential_theft",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1543.002",
+      "score": 1,
+      "comment": "lnx_systemd_service_persistence",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1543.003",
+      "score": 1,
+      "comment": "win_service_created_suspicious_path",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1546.008",
+      "score": 1,
+      "comment": "win_accessibility_features_backdoor",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1547.001",
+      "score": 1,
+      "comment": "win_registry_run_key_persistence",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1547.006",
+      "score": 1,
+      "comment": "lnx_kernel_module_from_tmp",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1548.001",
+      "score": 1,
+      "comment": "lnx_setuid_bit_set",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1548.003",
+      "score": 1,
+      "comment": "lnx_sudoers_or_group_escalation",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1550.001",
+      "score": 1,
+      "comment": "gcp_service_account_impersonation",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1550.002",
+      "score": 1,
+      "comment": "win_new_credentials_logon",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1552",
+      "score": 2,
+      "comment": "azure_storage_keys_listed, dam_credential_table_access",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1552.004",
+      "score": 3,
+      "comment": "ctm_key_destroyed_or_exported, hsm_luna_key_wrap_export, lnx_private_key_search",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1552.005",
+      "score": 1,
+      "comment": "web_ssrf_cloud_metadata",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1555",
+      "score": 2,
+      "comment": "arcon_bulk_password_view, cyberark_bulk_password_retrieval",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1555.003",
+      "score": 1,
+      "comment": "win_browser_credential_theft",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1555.006",
+      "score": 2,
+      "comment": "aws_secrets_mass_retrieval, azure_keyvault_mass_secret_access",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1556",
+      "score": 2,
+      "comment": "aws_password_policy_weakened, cyberark_master_policy_change",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1556.006",
+      "score": 2,
+      "comment": "aws_mfa_deactivated, entra_mfa_method_changed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1556.009",
+      "score": 1,
+      "comment": "entra_conditional_access_changed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1558.003",
+      "score": 1,
+      "comment": "win_kerberoasting_tooling",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1558.004",
+      "score": 1,
+      "comment": "win_kerberoasting_tooling",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1560.001",
+      "score": 1,
+      "comment": "win_archive_with_password",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1562",
+      "score": 3,
+      "comment": "azure_resource_lock_deleted, cyberark_psm_recording_disabled, gcp_org_policy_changed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1562.001",
+      "score": 10,
+      "comment": "aws_guardduty_disabled, cs_sensor_tampering, dam_audit_disabled, dlp_policy_disabled, lnx_firewall_or_selinux_disabled, mde_tamper_protection_alert, s1_agent_tamper_or_disabled, win_defender_tampering_powershell, win_powershell_amsi_bypass, win_security_tool_killed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1562.002",
+      "score": 2,
+      "comment": "hsm_luna_audit_config_changed, win_audit_policy_tampering",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1562.004",
+      "score": 4,
+      "comment": "asa_config_change, fgt_config_change, lnx_firewall_or_selinux_disabled, win_firewall_disabled",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1562.007",
+      "score": 4,
+      "comment": "aws_security_group_ingress_change, azure_nsg_rule_modified, gcp_firewall_rule_modified, gcp_vpc_sc_perimeter_changed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1562.008",
+      "score": 8,
+      "comment": "aws_cloudtrail_tampering, aws_cloudwatch_logs_deleted, aws_config_recorder_stopped, aws_vpc_flow_logs_deleted, azure_diagnostic_setting_deleted, ctm_logging_disabled, gcp_logging_sink_tampering, m365_audit_config_changed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1562.009",
+      "score": 1,
+      "comment": "win_safe_mode_boot_set",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1562.012",
+      "score": 1,
+      "comment": "lnx_auditd_tampering",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1564.002",
+      "score": 1,
+      "comment": "win_hidden_account_created",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1564.008",
+      "score": 1,
+      "comment": "m365_inbox_or_transport_rule",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1566.001",
+      "score": 1,
+      "comment": "win_office_spawns_shell",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1566.002",
+      "score": 1,
+      "comment": "umb_phishing_blocked",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1567",
+      "score": 1,
+      "comment": "m365_anonymous_link_created",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1567.002",
+      "score": 2,
+      "comment": "dlp_personal_cloud_upload, win_rclone_exfiltration",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1568",
+      "score": 1,
+      "comment": "umb_newly_seen_domains_burst",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1568.002",
+      "score": 1,
+      "comment": "net_dns_nxdomain_burst_dga",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1569.002",
+      "score": 1,
+      "comment": "win_psexec_remote_execution",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1570",
+      "score": 1,
+      "comment": "edr_same_threat_multiple_hosts",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1572",
+      "score": 3,
+      "comment": "net_dns_to_external_resolver, umb_proxy_anonymizer, win_tunneling_tool",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1574.006",
+      "score": 1,
+      "comment": "lnx_ld_preload_hijack",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1580",
+      "score": 1,
+      "comment": "aws_access_denied_enumeration",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1595",
+      "score": 2,
+      "comment": "azwaf_bad_bot, hd_bot_attack",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1595.001",
+      "score": 1,
+      "comment": "net_denied_spike_single_source",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1595.002",
+      "score": 1,
+      "comment": "web_scanner_user_agent",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1611",
+      "score": 1,
+      "comment": "lnx_privileged_container",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1621",
+      "score": 1,
+      "comment": "entra_mfa_fatigue",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1651",
+      "score": 2,
+      "comment": "aws_ssm_remote_command, azure_vm_run_command",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1666",
+      "score": 1,
+      "comment": "aws_leave_organization",
+      "enabled": true,
+      "showSubtechniques": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#c6dbef",
+      "#08519c"
+    ],
+    "minValue": 0,
+    "maxValue": 18
+  },
+  "legendItems": [],
+  "showTacticRowBackground": true,
+  "selectSubtechniquesWithParent": false
+}

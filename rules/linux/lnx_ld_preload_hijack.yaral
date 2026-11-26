@@ -1,0 +1,30 @@
+rule lnx_ld_preload_hijack {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Writes to /etc/ld.so.preload or LD_PRELOAD pointing at temp folders - userland rootkit and credential-stealing technique."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Linux"
+    data_source = "auditd / EDR process telemetry / syslog"
+    mitre_attack_tactic = "Persistence, Privilege Escalation"
+    mitre_attack_technique = "T1574.006"
+    false_positives = "Some APM agents use LD_PRELOAD from /opt, not /tmp."
+    reference = "https://attack.mitre.org/techniques/T1574/006/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(\/etc\/ld\.so\.preload|LD_PRELOAD=\S*\/(tmp|dev\/shm|var\/tmp)\/)/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

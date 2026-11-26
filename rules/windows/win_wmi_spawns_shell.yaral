@@ -1,0 +1,31 @@
+rule win_wmi_spawns_shell {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "WmiPrvSE.exe spawned a shell or script host, indicating remote WMI execution (Impacket wmiexec, CrackMapExec, etc.)."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Execution, Lateral Movement"
+    mitre_attack_technique = "T1047"
+    false_positives = "SCCM / monitoring agents that execute via WMI. Baseline by command line."
+    reference = "https://attack.mitre.org/techniques/T1047/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.principal.process.file.full_path = /\\wmiprvse\.exe$/ nocase
+    $e.target.process.file.full_path = /\\(cmd|powershell|pwsh|mshta|rundll32|regsvr32|wscript|cscript)\.exe$/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

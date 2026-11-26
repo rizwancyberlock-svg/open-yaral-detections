@@ -1,0 +1,28 @@
+rule azure_storage_keys_listed {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Storage account access keys listed - full data-plane access to the account."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Microsoft Azure"
+    data_source = "Azure Activity Log / resource logs"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1552"
+    false_positives = "Legacy tools (Storage Explorer with key auth)."
+    reference = "https://attack.mitre.org/techniques/T1552/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.product_event_type = /microsoft\.storage\/storageaccounts\/listkeys\/action/ nocase
+
+  outcome:
+    $risk_score = 50
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

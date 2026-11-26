@@ -1,0 +1,38 @@
+rule cs_sensor_tampering {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Falcon reported sensor tampering / uninstall attempts on a host."
+    severity = "CRITICAL"
+    status = "experimental"
+    platform = "CrowdStrike Falcon"
+    data_source = "CrowdStrike Falcon detections / alerts"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.001"
+    false_positives = "Authorized sensor maintenance with a maintenance token."
+    reference = "https://attack.mitre.org/techniques/T1562/001/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.vendor_name = /crowdstrike/ nocase
+    (
+      $e.security_result.summary = /tamper|uninstall|sensor.*(disabled|unload)/ nocase or
+      $e.metadata.description = /tamper|uninstall|sensor.*(disabled|unload)/ nocase
+    )
+    $e.principal.hostname = $host
+
+  match:
+    $host over 30m
+
+  outcome:
+    $risk_score = max(90)
+    $hosts = array_distinct($e.principal.hostname)
+    $users = array_distinct($e.principal.user.userid)
+    $threats = array_distinct($e.security_result.threat_name)
+    $rule_names = array_distinct($e.security_result.rule_name)
+    $summaries = array_distinct($e.security_result.summary)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

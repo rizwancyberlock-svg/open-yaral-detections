@@ -1,0 +1,29 @@
+rule asa_config_change {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Commands executed / configuration changed on the ASA (111008, 111010)."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Cisco ASA / Firepower"
+    data_source = "Cisco ASA / FTD syslog"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.004"
+    false_positives = "Network team change windows."
+    reference = "https://attack.mitre.org/techniques/T1562/004/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /asa|firepower|ftd/ nocase
+    $e.metadata.product_event_type = /(111008|111010)$/ nocase
+
+  outcome:
+    $risk_score = 50
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

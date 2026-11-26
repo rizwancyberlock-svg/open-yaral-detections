@@ -1,0 +1,34 @@
+rule net_dns_tunneling_long_subdomain {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "50+ DNS queries with a 40+ character label from one host within 15 minutes - DNS tunneling (iodine, dnscat2, Cobalt Strike DNS beacons)."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Any firewall / NDR / flow source"
+    data_source = "Firewall / NDR / flow logs normalized to UDM"
+    mitre_attack_tactic = "Command and Control, Exfiltration"
+    mitre_attack_technique = "T1071.004, T1048.003"
+    false_positives = "Some CDNs and security vendors (e.g. AV reputation lookups) use long hashed labels - allowlist their domains."
+    reference = "https://attack.mitre.org/techniques/T1071/004/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "NETWORK_DNS"
+    $e.network.dns.questions.name = /^[a-z0-9_-]{40,}\./ nocase
+    $e.principal.ip = $src
+
+  match:
+    $src over 15m
+
+  outcome:
+    $risk_score = max(75)
+    $hosts = array_distinct($e.principal.hostname)
+    $source_ips = array_distinct($e.principal.ip)
+    $queries = array_distinct($e.network.dns.questions.name)
+    $categories = array_distinct($e.security_result.category_details)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 50
+}

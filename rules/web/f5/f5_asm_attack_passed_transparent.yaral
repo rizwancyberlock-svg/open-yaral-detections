@@ -1,0 +1,37 @@
+rule f5_asm_attack_passed_transparent {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "ASM detected an attack signature but passed the request (policy in transparent / staging mode) - the attack reached the application."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "F5 BIG-IP (ASM / Advanced WAF)"
+    data_source = "F5 BIG-IP ASM / Advanced WAF syslog"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1190"
+    false_positives = "Policies intentionally in staging. Track until enforcement."
+    reference = "https://attack.mitre.org/techniques/T1190/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /asm|big-?ip|advanced waf/ nocase
+    $e.security_result.action = "ALLOW"
+    $e.security_result.rule_name != ""
+    $e.principal.ip = $src
+
+  match:
+    $src over 15m
+
+  outcome:
+    $risk_score = max(75)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_hosts = array_distinct($e.target.hostname)
+    $urls = array_distinct($e.target.url)
+    $user_agents = array_distinct($e.network.http.user_agent)
+    $response_codes = array_distinct($e.network.http.response_code)
+    $event_count = count($e.metadata.id)
+    $signatures = array_distinct($e.security_result.rule_name)
+
+  condition:
+    $e
+}

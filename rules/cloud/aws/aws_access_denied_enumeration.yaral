@@ -1,0 +1,35 @@
+rule aws_access_denied_enumeration {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "One principal hit access-denied on 10+ different API operations within 10 minutes - permission enumeration (Pacu, enumerate-iam) with stolen keys."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "AWS"
+    data_source = "AWS CloudTrail"
+    mitre_attack_tactic = "Discovery"
+    mitre_attack_technique = "T1580, T1526"
+    false_positives = "Misconfigured applications. Requires errorCode to be mapped to security_result.action = BLOCK."
+    reference = "https://attack.mitre.org/techniques/T1580/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.vendor_name = /amazon|aws/ nocase
+    $e.security_result.action = "BLOCK"
+    $e.principal.user.userid = $actor
+    $e.metadata.product_event_type = $op
+
+  match:
+    $actor over 10m
+
+  outcome:
+    $risk_score = max(50)
+    $actors = array_distinct($e.principal.user.userid)
+    $operations = array_distinct($e.metadata.product_event_type)
+    $target_resources = array_distinct($e.target.resource.name)
+    $source_ips = array_distinct($e.principal.ip)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #op >= 10
+}

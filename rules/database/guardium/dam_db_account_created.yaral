@@ -1,0 +1,29 @@
+rule dam_db_account_created {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A database user, login or role was created."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "IBM Guardium DAM"
+    data_source = "IBM Guardium syslog (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Persistence"
+    mitre_attack_technique = "T1136"
+    false_positives = "DBA provisioning."
+    reference = "https://attack.mitre.org/techniques/T1136/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /guardium/ nocase
+    $e.target.resource.attribute.labels["SQL"] = /^\s*create\s+(user|login|role)\s/ nocase
+
+  outcome:
+    $risk_score = 50
+    $db_user = $e.principal.user.userid
+    $db_server = $e.target.hostname
+    $db_object = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

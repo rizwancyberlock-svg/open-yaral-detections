@@ -1,0 +1,30 @@
+rule lnx_crypto_miner {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Cryptocurrency miner binaries or arguments (xmrig, stratum+tcp, --donate-level, mining pools)."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Linux"
+    data_source = "auditd / EDR process telemetry / syslog"
+    mitre_attack_tactic = "Impact"
+    mitre_attack_technique = "T1496"
+    false_positives = "None on corporate servers."
+    reference = "https://attack.mitre.org/techniques/T1496/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(xmrig|xmr-stak|minerd|cpuminer|nbminer|t-rex|stratum\+(tcp|ssl):\/\/|--donate-level|nicehash)/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

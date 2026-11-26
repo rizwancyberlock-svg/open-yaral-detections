@@ -1,0 +1,35 @@
+rule aws_console_login_failures {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Ten or more failed AWS console logins from one source IP within 30 minutes."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "AWS"
+    data_source = "AWS CloudTrail"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1110"
+    false_positives = "Users with stale password managers."
+    reference = "https://attack.mitre.org/techniques/T1110/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.vendor_name = /amazon|aws/ nocase
+    $e.metadata.product_event_type = /^ConsoleLogin$/ nocase
+    $e.security_result.action = "BLOCK"
+    $e.principal.ip = $ip
+
+  match:
+    $ip over 30m
+
+  outcome:
+    $risk_score = max(50)
+    $actors = array_distinct($e.principal.user.userid)
+    $operations = array_distinct($e.metadata.product_event_type)
+    $target_resources = array_distinct($e.target.resource.name)
+    $source_ips = array_distinct($e.principal.ip)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 10
+}

@@ -1,0 +1,28 @@
+rule m365_mailbox_permission_granted {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "FullAccess / SendAs / folder permissions granted on a mailbox."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Microsoft 365"
+    data_source = "Microsoft 365 Management Activity (Unified Audit Log)"
+    mitre_attack_tactic = "Persistence, Collection"
+    mitre_attack_technique = "T1098.002"
+    false_positives = "Delegation for executives and shared mailboxes."
+    reference = "https://attack.mitre.org/techniques/T1098/002/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.product_event_type = /^(Add-MailboxPermission|Add-RecipientPermission|Add-MailboxFolderPermission)$/ nocase
+
+  outcome:
+    $risk_score = 50
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

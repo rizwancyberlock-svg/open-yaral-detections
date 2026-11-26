@@ -1,0 +1,30 @@
+rule win_privileged_group_member_added {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A member was added to a highly privileged Active Directory or local group (Domain/Enterprise/Schema Admins, Administrators, Backup/Account Operators, DnsAdmins). Attackers do this to persist and escalate after initial compromise."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Windows / Active Directory"
+    data_source = "Windows Security EID 4728, 4732, 4756 (Domain Controllers and member servers)"
+    mitre_attack_tactic = "Persistence, Privilege Escalation"
+    mitre_attack_technique = "T1098.007"
+    false_positives = "Sanctioned changes by the identity team. Correlate with the IAM / PAM ticketing system; consider suppressing changes made by your PAM service account."
+    reference = "https://attack.mitre.org/techniques/T1098/007/"
+    created = "2026-11-26"
+    version = "1.0"
+
+  events:
+    $e.metadata.vendor_name = "Microsoft"
+    $e.metadata.product_event_type = /^(4728|4732|4756)$/
+    $e.target.group.group_display_name = /^(Domain Admins|Enterprise Admins|Schema Admins|Administrators|Backup Operators|Account Operators|Server Operators|DnsAdmins|Group Policy Creator Owners)$/ nocase
+
+  outcome:
+    $risk_score = 75
+    $actor = $e.principal.user.userid
+    $group = $e.target.group.group_display_name
+    $added_member = $e.target.user.userid
+    $domain_controller = $e.principal.hostname
+
+  condition:
+    $e
+}

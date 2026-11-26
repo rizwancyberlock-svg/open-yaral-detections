@@ -1,0 +1,30 @@
+rule win_execution_from_suspicious_folder {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "An executable launched from a folder legitimate software almost never runs from (Recycle Bin, Users\\Public, PerfLogs, Windows\\Fonts, Windows\\Debug, Windows\\Tasks)."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Execution, Defense Evasion"
+    mitre_attack_technique = "T1204.002, T1036.005"
+    false_positives = "Rare. Some poorly written installers use Users\\Public."
+    reference = "https://attack.mitre.org/techniques/T1204/002/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /(\\\$Recycle\.Bin\\|\\Users\\Public\\|\\PerfLogs\\|\\Windows\\Fonts\\|\\Windows\\Debug\\|\\Windows\\Tasks\\)[^\\]+\.exe$/ nocase
+
+  outcome:
+    $risk_score = 50
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

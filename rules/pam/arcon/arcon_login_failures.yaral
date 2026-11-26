@@ -1,0 +1,35 @@
+rule arcon_login_failures {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Five or more failed ARCON PAM logins from one source within 15 minutes."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "ARCON PAM"
+    data_source = "ARCON PAM syslog (custom parser)"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1110"
+    false_positives = "Typos and expired OTPs."
+    reference = "https://attack.mitre.org/techniques/T1110/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.vendor_name = /arcon/ nocase
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "BLOCK"
+    $e.principal.ip = $src
+
+  match:
+    $src over 15m
+
+  outcome:
+    $risk_score = max(75)
+    $target_users = array_distinct($e.target.user.userid)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_hosts = array_distinct($e.target.hostname)
+    $products = array_distinct($e.metadata.product_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 5
+}

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YARA-L Detection Gallery</title>
+<meta name="description" content="Searchable gallery of open-source YARA-L 2.0 detection rules for Google Security Operations, mapped to MITRE ATT&CK.">
+<style>
+  :root {
+    --bg: #f7f8fa; --surface: #ffffff; --surface-2: #eef1f5; --text: #15181d; --muted: #5b6472;
+    --border: #dde2e9; --accent: #1a5fd0; --accent-soft: #e3ecfb;
+    --crit: #b4232c; --high: #c75c12; --med: #9a7b00; --low: #2f7d4f; --info: #5b6472;
+    --code-bg: #0f1520; --code-text: #d7e1ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1117; --surface: #151b24; --surface-2: #1c2430; --text: #e6ebf2; --muted: #9aa5b4;
+      --border: #2a3442; --accent: #6ea3ff; --accent-soft: #1b2a44;
+      --crit: #ff6b73; --high: #ff9a4d; --med: #e8c547; --low: #5fd08f; --info: #9aa5b4;
+      --code-bg: #0a0e14; --code-text: #d7e1ee;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1117; --surface: #151b24; --surface-2: #1c2430; --text: #e6ebf2; --muted: #9aa5b4;
+    --border: #2a3442; --accent: #6ea3ff; --accent-soft: #1b2a44;
+    --crit: #ff6b73; --high: #ff9a4d; --med: #e8c547; --low: #5fd08f; --info: #9aa5b4;
+    --code-bg: #0a0e14; --code-text: #d7e1ee;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  header { padding: 40px 16px 24px; max-width: 1200px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.02em; }
+  .lede { margin: 0; color: var(--muted); max-width: 720px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; min-width: 120px; }
+  .stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  main { max-width: 1200px; margin: 0 auto; padding: 0 16px 64px; }
+  .controls { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  input[type=search] { flex: 1 1 280px; padding: 10px 12px; font: inherit; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  select { padding: 9px 10px; font: inherit; color: var(--text); background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px; max-width: 100%; }
+  .count { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; margin-top: 16px; }
+  @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 8px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+  .card:hover, .card:focus-visible { border-color: var(--accent); outline: none; }
+  .name { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13.5px; font-weight: 600; word-break: break-word; }
+  .desc { color: var(--muted); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+  .sev { font-weight: 600; }
+  .sev-CRITICAL { color: var(--crit); } .sev-HIGH { color: var(--high); } .sev-MEDIUM { color: var(--med); }
+  .sev-LOW { color: var(--low); } .sev-INFO { color: var(--info); }
+  .tag.exp { background: var(--accent-soft); color: var(--accent); }
+  dialog { width: min(920px, calc(100vw - 24px)); max-height: calc(100vh - 32px); border: 1px solid var(--border);
+    border-radius: 14px; padding: 0; background: var(--surface); color: var(--text); }
+  dialog::backdrop { background: rgba(0,0,0,.5); }
+  .dlg-head { padding: 18px 20px 8px; display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; }
+  .dlg-body { padding: 0 20px 20px; }
+  .dlg-body p { margin: 6px 0; }
+  .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-top: 12px; }
+  pre { background: var(--code-bg); color: var(--code-text); padding: 14px; border-radius: 10px; overflow: auto;
+    font: 12.5px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; max-height: 50vh; }
+  button.btn { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); cursor: pointer; }
+  button.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 16px; }
+  .empty { padding: 48px 0; text-align: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛡️ YARA-L Detection Gallery</h1>
+  <p class="lede">Open-source detection rules for Google Security Operations (Chronicle), mapped to MITRE ATT&amp;CK. Covers endpoint, identity, cloud, network, WAF, EDR, DAM, DLP, PAM and HSM. Search, filter, and copy a rule straight into the SecOps Rules Editor.</p>
+  <div class="stats" id="stats"></div>
+</header>
+<main>
+  <div class="controls">
+    <div class="row">
+      <input type="search" id="q" placeholder="Search rules, techniques (T1059), vendors, keywords…" aria-label="Search rules">
+      <select id="area" aria-label="Area"><option value="">All areas</option></select>
+      <select id="sev" aria-label="Severity"><option value="">All severities</option></select>
+      <select id="tactic" aria-label="Tactic"><option value="">All tactics</option></select>
+      <select id="status" aria-label="Status"><option value="">Any status</option><option>stable</option><option>experimental</option></select>
+    </div>
+    <div class="count" id="count"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+<dialog id="dlg">
+  <div class="dlg-head">
+    <div><div class="name" id="d-name"></div><div class="tags" id="d-tags" style="margin-top:8px"></div></div>
+    <button class="btn" id="d-close" aria-label="Close">✕</button>
+  </div>
+  <div class="dlg-body">
+    <div class="label">Description</div><p id="d-desc"></p>
+    <div class="label">Known false positives</div><p id="d-fp"></p>
+    <div class="label">Rule</div><pre id="d-src"></pre>
+    <div class="actions">
+      <button class="btn primary" id="d-copy">Copy rule</button>
+      <a class="btn" id="d-link" target="_blank" rel="noopener" style="text-decoration:none">View on GitHub</a>
+    </div>
+  </div>
+</dialog>
+<footer>Built by Rizwan Ahmed · MIT licensed · <a id="repo-link" href="#">Contribute a rule</a></footer>
+<script>
+const REPO = "https://github.com/<your-username>/open-yaral-detections";
+const SEV_ORDER = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"];
+const $ = (id) => document.getElementById(id);
+let RULES = [];
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function topArea(a) { return a.split("/")[0]; }
+function readParams() { try { return new URLSearchParams(location.hash.slice(1)); } catch { return new URLSearchParams(); } }
+
+function fillSelect(el, values) {
+  for (const v of values) { const o = document.createElement("option"); o.value = o.textContent = v; el.appendChild(o); }
+}
+
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  const area = $("area").value, sev = $("sev").value, tac = $("tactic").value, st = $("status").value;
+  const list = RULES.filter(r =>
+    (!area || r.area === area || topArea(r.area) === area) &&
+    (!sev || r.severity === sev) && (!st || r.status === st) &&
+    (!tac || r.tactics.includes(tac)) &&
+    (!q || (r.name + " " + r.description + " " + r.platform + " " + r.techniques.join(" ") + " " + r.area).toLowerCase().includes(q)));
+  $("count").textContent = `${list.length} of ${RULES.length} rules`;
+  $("grid").innerHTML = list.length ? list.map((r, i) => `
+    <button class="card" data-name="${esc(r.name)}">
+      <div class="name">${esc(r.name)}</div>
+      <div class="desc">${esc(r.description)}</div>
+      <div class="tags">
+        <span class="tag sev sev-${esc(r.severity)}">${esc(r.severity)}</span>
+        <span class="tag">${esc(r.area)}</span>
+        ${r.status === "experimental" ? '<span class="tag exp">experimental</span>' : ""}
+        ${r.techniques.slice(0, 3).map(t => `<span class="tag">${esc(t)}</span>`).join("")}
+      </div>
+    </button>`).join("") : '<div class="empty">No rules match. Try a broader search.</div>';
+  try { history.replaceState(null, "", "#" + new URLSearchParams({ q, area, sev, tac, st }).toString()); } catch {}
+}
+
+function openRule(name) {
+  const r = RULES.find(x => x.name === name); if (!r) return;
+  $("d-name").textContent = r.name;
+  $("d-tags").innerHTML = `<span class="tag sev sev-${esc(r.severity)}">${esc(r.severity)}</span><span class="tag">${esc(r.platform)}</span><span class="tag">${esc(r.status)}</span>` +
+    r.techniques.map(t => t === "Multiple" ? "" : `<a class="tag" target="_blank" rel="noopener" href="https://attack.mitre.org/techniques/${t.replace(".", "/")}/">${esc(t)}</a>`).join("");
+  $("d-desc").textContent = r.description;
+  $("d-fp").textContent = r.false_positives;
+  $("d-src").textContent = r.source;
+  $("d-link").href = `${REPO}/blob/main/${r.path}`;
+  $("d-copy").textContent = "Copy rule";
+  $("dlg").showModal();
+}
+
+$("grid").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openRule(c.dataset.name); });
+$("d-close").addEventListener("click", () => $("dlg").close());
+$("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").close(); });
+$("d-copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("d-src").textContent); $("d-copy").textContent = "Copied ✓"; }
+  catch { $("d-copy").textContent = "Select the text to copy"; }
+});
+for (const id of ["q", "area", "sev", "tactic", "status"]) $(id).addEventListener("input", render);
+$("repo-link").href = REPO;
+
+fetch("rules.json").then(r => r.json()).then(data => {
+  RULES = data.rules.filter(r => r.status !== "deprecated");
+  const s = data.stats;
+  $("stats").innerHTML = [["Rules", s.rules], ["ATT&CK techniques", s.techniques], ["Product areas", s.areas], ["Stable", s.stable]]
+    .map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
+  const areas = new Set();
+  RULES.forEach(r => { areas.add(topArea(r.area)); areas.add(r.area); });
+  fillSelect($("area"), [...areas].sort());
+  fillSelect($("sev"), SEV_ORDER.filter(x => RULES.some(r => r.severity === x)));
+  fillSelect($("tactic"), [...new Set(RULES.flatMap(r => r.tactics))].filter(t => t !== "Multiple").sort());
+  const p = readParams();
+  $("q").value = p.get("q") || ""; $("area").value = p.get("area") || ""; $("sev").value = p.get("sev") || "";
+  $("tactic").value = p.get("tac") || ""; $("status").value = p.get("st") || "";
+  render();
+}).catch(() => { $("grid").innerHTML = '<div class="empty">Could not load rules.json.</div>'; });
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+rule fgt_ips_critical_attack {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "FortiGate IPS detected high/critical severity exploitation attempts from one source."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Fortinet FortiGate"
+    data_source = "FortiGate syslog (traffic, event, UTM)"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1190"
+    false_positives = "Vulnerability scanners - exclude scanner IPs."
+    reference = "https://attack.mitre.org/techniques/T1190/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /fortigate|fortios/ nocase
+    (
+      $e.metadata.product_event_type = /ips|attack/ nocase or
+      $e.metadata.description = /ips|attack/ nocase
+    )
+    (
+      $e.security_result.severity = "HIGH" or
+      $e.security_result.severity = "CRITICAL"
+    )
+    $e.principal.ip = $src
+
+  match:
+    $src over 30m
+
+  outcome:
+    $risk_score = max(75)
+    $hosts = array_distinct($e.principal.hostname)
+    $users = array_distinct($e.principal.user.userid)
+    $threats = array_distinct($e.security_result.threat_name)
+    $rule_names = array_distinct($e.security_result.rule_name)
+    $summaries = array_distinct($e.security_result.summary)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

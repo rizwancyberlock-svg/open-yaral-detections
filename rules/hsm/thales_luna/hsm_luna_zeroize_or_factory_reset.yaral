@@ -1,0 +1,33 @@
+rule hsm_luna_zeroize_or_factory_reset {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "HSM zeroize, factory reset or re-initialization - destroys ALL key material on the appliance."
+    severity = "CRITICAL"
+    status = "experimental"
+    platform = "Thales Luna Network HSM"
+    data_source = "Luna HSM audit logs (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Impact"
+    mitre_attack_technique = "T1485"
+    false_positives = "Decommissioning only."
+    reference = "https://attack.mitre.org/techniques/T1485/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /luna/ nocase
+    (
+      $e.metadata.product_event_type = /(zeroize|factory\s*reset|hsm\s+init|hsm\s+factoryreset)/ nocase or
+      $e.metadata.description = /(zeroize|factory\s*reset|hsm\s+init|hsm\s+factoryreset)/ nocase
+    )
+
+  outcome:
+    $risk_score = 90
+    $actor = $e.principal.user.userid
+    $target_account = $e.target.user.userid
+    $target_resource = $e.target.resource.name
+    $operation = $e.metadata.product_event_type
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

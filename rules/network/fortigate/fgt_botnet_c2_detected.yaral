@@ -1,0 +1,35 @@
+rule fgt_botnet_c2_detected {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "FortiGate detected botnet / C2 communication from an internal host."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Fortinet FortiGate"
+    data_source = "FortiGate syslog (traffic, event, UTM)"
+    mitre_attack_tactic = "Command and Control"
+    mitre_attack_technique = "T1071"
+    false_positives = "Sinkholed domains contacted by security tools."
+    reference = "https://attack.mitre.org/techniques/T1071/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.product_name = /fortigate|fortios/ nocase
+    $e.security_result.category = "NETWORK_COMMAND_AND_CONTROL"
+    $e.principal.ip = $src
+
+  match:
+    $src over 30m
+
+  outcome:
+    $risk_score = max(75)
+    $hosts = array_distinct($e.principal.hostname)
+    $users = array_distinct($e.principal.user.userid)
+    $threats = array_distinct($e.security_result.threat_name)
+    $rule_names = array_distinct($e.security_result.rule_name)
+    $summaries = array_distinct($e.security_result.summary)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

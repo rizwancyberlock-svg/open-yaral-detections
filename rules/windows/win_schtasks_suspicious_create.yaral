@@ -1,0 +1,34 @@
+rule win_schtasks_suspicious_create {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "schtasks.exe /create where the task action runs a script host or LOLBin, or a binary from a user-writable location (AppData, Temp, Public, ProgramData). Common persistence mechanism for commodity malware and intrusion sets alike."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon EID 1 / Windows Security EID 4688"
+    mitre_attack_tactic = "Persistence, Execution"
+    mitre_attack_technique = "T1053.005"
+    false_positives = "Software updaters (browsers, chat clients) installed per-user frequently register tasks from AppData. Allowlist by task name / image path after review."
+    reference = "https://attack.mitre.org/techniques/T1053/005/"
+    created = "2026-11-26"
+    version = "1.0"
+
+  events:
+    $proc.metadata.event_type = "PROCESS_LAUNCH"
+    $proc.target.process.file.full_path = /\\schtasks\.exe$/ nocase
+    $proc.target.process.command_line = /\s\/create\s/ nocase
+    (
+      $proc.target.process.command_line = /(powershell|pwsh|mshta|wscript|cscript|rundll32|regsvr32|certutil|bitsadmin)(\.exe)?/ nocase or
+      $proc.target.process.command_line = /\\(AppData|Temp|Users\\Public|ProgramData|Windows\\Temp)\\/ nocase
+    )
+
+  outcome:
+    $risk_score = 55
+    $principal_hostname = $proc.principal.hostname
+    $principal_user = $proc.principal.user.userid
+    $parent_process = $proc.principal.process.file.full_path
+    $command_line = $proc.target.process.command_line
+
+  condition:
+    $proc
+}

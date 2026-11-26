@@ -1,0 +1,38 @@
+rule fgt_sslvpn_bruteforce {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Ten or more FortiGate SSL-VPN login failures from one source within 15 minutes."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Fortinet FortiGate"
+    data_source = "FortiGate syslog (traffic, event, UTM)"
+    mitre_attack_tactic = "Credential Access, Initial Access"
+    mitre_attack_technique = "T1110, T1133"
+    false_positives = "Users with expired passwords. Verify that ssl-login-fail (logid 0101039426) is mapped by your parser."
+    reference = "https://attack.mitre.org/techniques/T1110/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /fortigate|fortios/ nocase
+    $e.security_result.action = "BLOCK"
+    (
+      $e.metadata.product_event_type = /ssl-login-fail|0101039426/ nocase or
+      $e.metadata.description = /ssl-login-fail|0101039426/ nocase
+    )
+    $e.principal.ip = $src
+
+  match:
+    $src over 15m
+
+  outcome:
+    $risk_score = max(75)
+    $target_users = array_distinct($e.target.user.userid)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_hosts = array_distinct($e.target.hostname)
+    $products = array_distinct($e.metadata.product_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 10
+}

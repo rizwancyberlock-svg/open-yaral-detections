@@ -1,0 +1,33 @@
+rule dam_bulk_data_access_single_user {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A single database user issues an unusually high number of SELECT statements against monitored objects within 15 minutes, as reported by IBM Guardium DAM. Indicates bulk collection / staging before exfiltration, or a compromised application account being used interactively."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Databases monitored by IBM Guardium"
+    data_source = "IBM Guardium syslog / SIEM integration parsed to UDM (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Collection"
+    mitre_attack_technique = "T1213.006"
+    false_positives = "Reporting / ETL / backup service accounts. Scope the rule to interactive DB users or add service accounts to an exclusion list. Threshold (500) must be tuned per environment."
+    reference = "https://attack.mitre.org/techniques/T1213/"
+    created = "2026-11-26"
+    version = "0.1"
+
+  events:
+    $q.metadata.product_name = /guardium/ nocase
+    $q.target.resource.attribute.labels["SQL Verb"] = /^SELECT$/ nocase
+    $q.principal.user.userid = $db_user
+    $q.target.hostname = $db_server
+
+  match:
+    $db_user, $db_server over 15m
+
+  outcome:
+    $risk_score = max(70)
+    $query_count = count($q.metadata.id)
+    $objects_touched = array_distinct($q.target.resource.name)
+    $client_ips = array_distinct($q.principal.ip)
+
+  condition:
+    #q > 500
+}

@@ -1,0 +1,33 @@
+rule net_smb_to_internet {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Outbound SMB (445) to a public IP - NTLM hash leakage (forced authentication) or data exfiltration. Should be blocked at the perimeter."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Any firewall / NDR / flow source"
+    data_source = "Firewall / NDR / flow logs normalized to UDM"
+    mitre_attack_tactic = "Exfiltration, Credential Access"
+    mitre_attack_technique = "T1048, T1187"
+    false_positives = "Azure Files over 445 - add its ranges to an exclusion."
+    reference = "https://attack.mitre.org/techniques/T1048/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.target.port = 445
+    not net.ip_in_range_cidr($e.target.ip, "10.0.0.0/8")
+    not net.ip_in_range_cidr($e.target.ip, "172.16.0.0/12")
+    not net.ip_in_range_cidr($e.target.ip, "192.168.0.0/16")
+    not net.ip_in_range_cidr($e.target.ip, "127.0.0.0/8")
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $target_hostname = $e.target.hostname
+    $target_port = $e.target.port
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

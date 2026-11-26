@@ -1,0 +1,33 @@
+rule aws_root_account_usage {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Activity by the AWS account root user. Root should be locked away with hardware MFA and almost never used."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "AWS"
+    data_source = "AWS CloudTrail"
+    mitre_attack_tactic = "Privilege Escalation, Initial Access"
+    mitre_attack_technique = "T1078.004"
+    false_positives = "Billing / account-level tasks that require root. Verify the userIdentity.type mapping in your parser."
+    reference = "https://attack.mitre.org/techniques/T1078/004/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.vendor_name = /amazon|aws/ nocase
+    (
+      $e.principal.user.userid = /^root$/ nocase or
+      $e.principal.user.user_display_name = /^root$/ nocase or
+      $e.principal.user.product_object_id = /:root$/ nocase
+    )
+
+  outcome:
+    $risk_score = 75
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

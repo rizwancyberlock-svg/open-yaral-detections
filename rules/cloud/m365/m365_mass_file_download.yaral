@@ -1,0 +1,33 @@
+rule m365_mass_file_download {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "One user downloaded 300+ files from SharePoint / OneDrive within 30 minutes."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Microsoft 365"
+    data_source = "Microsoft 365 Management Activity (Unified Audit Log)"
+    mitre_attack_tactic = "Collection, Exfiltration"
+    mitre_attack_technique = "T1530"
+    false_positives = "Sync clients after device rebuild, migrations."
+    reference = "https://attack.mitre.org/techniques/T1530/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.product_event_type = /^(FileDownloaded|FileSyncDownloadedFull)$/ nocase
+    $e.principal.user.userid = $user
+
+  match:
+    $user over 30m
+
+  outcome:
+    $risk_score = max(75)
+    $actors = array_distinct($e.principal.user.userid)
+    $operations = array_distinct($e.metadata.product_event_type)
+    $target_resources = array_distinct($e.target.resource.name)
+    $source_ips = array_distinct($e.principal.ip)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 300
+}

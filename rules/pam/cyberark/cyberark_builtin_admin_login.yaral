@@ -1,0 +1,34 @@
+rule cyberark_builtin_admin_login {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Login with CyberArk built-in super-users (Administrator, Master) - break-glass accounts."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "CyberArk PAM"
+    data_source = "CyberArk Vault syslog"
+    mitre_attack_tactic = "Privilege Escalation"
+    mitre_attack_technique = "T1078.003"
+    false_positives = "Documented break-glass procedures."
+    reference = "https://attack.mitre.org/techniques/T1078/003/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.vendor_name = /cyber-?ark/ nocase
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "ALLOW"
+    (
+      $e.target.user.userid = /^(administrator|master)$/ nocase or
+      $e.principal.user.userid = /^(administrator|master)$/ nocase
+    )
+
+  outcome:
+    $risk_score = 75
+    $target_user = $e.target.user.userid
+    $principal_hostname = $e.principal.hostname
+    $target_hostname = $e.target.hostname
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

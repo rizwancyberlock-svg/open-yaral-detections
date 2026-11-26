@@ -1,0 +1,40 @@
+rule win_security_log_cleared {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Windows event logs were cleared, either observed natively (Security EID 1102 / System EID 104) or via wevtutil / Clear-EventLog on the command line. Attackers clear logs to destroy evidence after hands-on-keyboard activity."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Windows"
+    data_source = "Windows Security & System event logs, EDR process telemetry"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1070.001"
+    false_positives = "Golden-image preparation, lab resets, or admins clearing logs during troubleshooting. Should never happen on servers in production without a change ticket."
+    reference = "https://attack.mitre.org/techniques/T1070/001/"
+    created = "2026-11-26"
+    version = "1.0"
+
+  events:
+    (
+      (
+        $e.metadata.event_type = "PROCESS_LAUNCH" and
+        (
+          $e.target.process.command_line = /wevtutil(\.exe)?\s+(cl|clear-log)\s/ nocase or
+          $e.target.process.command_line = /(Clear-EventLog|Remove-EventLog|\[System\.Diagnostics\.Eventing\.Reader\.EventLogSession\].*ClearLog)/ nocase
+        )
+      ) or
+      (
+        $e.metadata.vendor_name = "Microsoft" and
+        $e.metadata.product_event_type = /^(1102|104)$/
+      )
+    )
+
+  outcome:
+    $risk_score = 80
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $product_event_type = $e.metadata.product_event_type
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

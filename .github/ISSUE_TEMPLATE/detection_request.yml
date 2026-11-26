@@ -1,0 +1,25 @@
+name: Detection request
+description: Suggest a new detection rule
+labels: ["detection-request"]
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What behavior should be detected?
+      placeholder: e.g. "Kerberoasting — many TGS requests with RC4 encryption from one account"
+    validations:
+      required: true
+  - type: input
+    id: attack
+    attributes:
+      label: MITRE ATT&CK technique
+      placeholder: T1558.003
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log source(s) and example events
+      description: Redact anything sensitive.
+  - type: textarea
+    id: fp
+    attributes:
+      label: Known false positives

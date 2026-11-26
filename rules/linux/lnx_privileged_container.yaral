@@ -1,0 +1,30 @@
+rule lnx_privileged_container {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A container started privileged, with the host root filesystem mounted, host PID namespace or the Docker socket - container escape primitives."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Linux"
+    data_source = "auditd / EDR process telemetry / syslog"
+    mitre_attack_tactic = "Privilege Escalation"
+    mitre_attack_technique = "T1611"
+    false_positives = "Some infrastructure agents (monitoring, CNI) legitimately run privileged. Allowlist images."
+    reference = "https://attack.mitre.org/techniques/T1611/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(docker|podman|nerdctl)\s+run\s.*(--privileged|-v\s+\/:\/|--pid[= ]host|\/var\/run\/docker\.sock)/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

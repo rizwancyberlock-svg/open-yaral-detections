@@ -1,0 +1,29 @@
+rule aws_iam_access_key_created {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A new IAM access key was created - long-lived credentials are the most common persistence mechanism in AWS breaches."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "AWS"
+    data_source = "AWS CloudTrail"
+    mitre_attack_tactic = "Persistence"
+    mitre_attack_technique = "T1098.001"
+    false_positives = "CI/CD bootstrap. Prefer IAM roles / IAM Identity Center and alert on every exception."
+    reference = "https://attack.mitre.org/techniques/T1098/001/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.vendor_name = /amazon|aws/ nocase
+    $e.metadata.product_event_type = /^CreateAccessKey$/ nocase
+
+  outcome:
+    $risk_score = 50
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

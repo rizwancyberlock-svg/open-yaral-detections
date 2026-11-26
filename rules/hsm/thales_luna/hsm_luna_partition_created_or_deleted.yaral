@@ -1,0 +1,33 @@
+rule hsm_luna_partition_created_or_deleted {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Luna HSM partition created, deleted, initialized or cleared - deleting a partition destroys its keys irreversibly."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Thales Luna Network HSM"
+    data_source = "Luna HSM audit logs (see docs/FIELD_MAPPING.md)"
+    mitre_attack_tactic = "Impact, Persistence"
+    mitre_attack_technique = "T1485"
+    false_positives = "Planned HSM provisioning."
+    reference = "https://attack.mitre.org/techniques/T1485/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /luna/ nocase
+    (
+      $e.metadata.product_event_type = /partition\s*(create|delete|init|clear)/ nocase or
+      $e.metadata.description = /partition\s*(create|delete|init|clear)/ nocase
+    )
+
+  outcome:
+    $risk_score = 75
+    $actor = $e.principal.user.userid
+    $target_account = $e.target.user.userid
+    $target_resource = $e.target.resource.name
+    $operation = $e.metadata.product_event_type
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

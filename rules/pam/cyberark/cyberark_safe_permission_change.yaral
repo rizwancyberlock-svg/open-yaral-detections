@@ -1,0 +1,33 @@
+rule cyberark_safe_permission_change {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Safe members / owners added or updated - grants access to privileged credentials."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "CyberArk PAM"
+    data_source = "CyberArk Vault syslog"
+    mitre_attack_tactic = "Privilege Escalation, Persistence"
+    mitre_attack_technique = "T1098"
+    false_positives = "Vault admins onboarding teams."
+    reference = "https://attack.mitre.org/techniques/T1098/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.vendor_name = /cyber-?ark/ nocase
+    (
+      $e.metadata.product_event_type = /(add safe member|update safe member|add owner|update owner|add member)/ nocase or
+      $e.metadata.description = /(add safe member|update safe member|add owner|update owner|add member)/ nocase
+    )
+
+  outcome:
+    $risk_score = 50
+    $actor = $e.principal.user.userid
+    $target_account = $e.target.user.userid
+    $target_resource = $e.target.resource.name
+    $operation = $e.metadata.product_event_type
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

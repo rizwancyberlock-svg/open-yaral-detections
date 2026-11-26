@@ -1,0 +1,31 @@
+rule entra_high_risk_signin {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A successful sign-in flagged high risk by Entra ID Protection."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Microsoft Entra ID"
+    data_source = "Entra ID audit & sign-in logs"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1078.004"
+    false_positives = "Travel and new devices. Verify the risk field mapping in your parser."
+    reference = "https://attack.mitre.org/techniques/T1078/004/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "ALLOW"
+    $e.metadata.product_name = /azure ad|entra/ nocase
+    $e.security_result.severity = "HIGH"
+
+  outcome:
+    $risk_score = 75
+    $target_user = $e.target.user.userid
+    $principal_hostname = $e.principal.hostname
+    $target_hostname = $e.target.hostname
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

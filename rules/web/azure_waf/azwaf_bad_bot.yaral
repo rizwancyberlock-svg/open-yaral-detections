@@ -1,0 +1,35 @@
+rule azwaf_bad_bot {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Azure WAF Bot Manager rule set matched a known bad bot."
+    severity = "LOW"
+    status = "stable"
+    platform = "Azure Application Gateway / Front Door WAF"
+    data_source = "Application Gateway / Front Door WAF logs"
+    mitre_attack_tactic = "Reconnaissance"
+    mitre_attack_technique = "T1595"
+    false_positives = "Misclassified monitoring services."
+    reference = "https://attack.mitre.org/techniques/T1595/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.product_name = /application gateway|front ?door|azure waf/ nocase
+    $e.security_result.rule_name = /bot/ nocase
+    $e.principal.ip = $src
+
+  match:
+    $src over 1h
+
+  outcome:
+    $risk_score = max(30)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_hosts = array_distinct($e.target.hostname)
+    $urls = array_distinct($e.target.url)
+    $user_agents = array_distinct($e.network.http.user_agent)
+    $response_codes = array_distinct($e.network.http.response_code)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

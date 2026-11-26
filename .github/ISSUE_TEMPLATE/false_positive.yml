@@ -1,0 +1,21 @@
+name: False positive / tuning report
+description: A rule fired on benign activity
+labels: ["false-positive"]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Rule name
+    validations:
+      required: true
+  - type: textarea
+    id: activity
+    attributes:
+      label: What benign activity triggered it?
+      description: Software, process tree, command line pattern (redacted).
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested tuning
