@@ -1,0 +1,35 @@
+rule azure_authorization_failure_enumeration {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "One caller receives authorization failures on 10+ distinct operations within an hour - a compromised identity probing its permissions (AzureHound, ROADtools, MicroBurst)."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Microsoft Azure"
+    data_source = "Azure Activity Log / resource logs"
+    mitre_attack_tactic = "Discovery"
+    mitre_attack_technique = "T1526, T1580"
+    false_positives = "Pipelines with insufficient permissions - steady and repetitive."
+    reference = "https://attack.mitre.org/techniques/T1526/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.vendor_name = /microsoft/ nocase
+    $e.security_result.action = "BLOCK"
+    $e.principal.user.userid = $actor
+    $e.metadata.product_event_type = $op
+
+  match:
+    $actor over 1h
+
+  outcome:
+    $risk_score = max(50)
+    $actors = array_distinct($e.principal.user.userid)
+    $operations = array_distinct($e.metadata.product_event_type)
+    $target_resources = array_distinct($e.target.resource.name)
+    $source_ips = array_distinct($e.principal.ip)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #op >= 10
+}

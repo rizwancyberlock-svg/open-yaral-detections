@@ -1,0 +1,38 @@
+rule mdca_high_severity_alert {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "High severity Defender for Cloud Apps alert (impossible travel, mass download, ransomware activity, suspicious inbox manipulation, OAuth app anomalies...)."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Microsoft Defender for Cloud Apps"
+    data_source = "Defender for Cloud Apps activity log (Microsoft Graph / Defender XDR integration)"
+    mitre_attack_tactic = "Multiple"
+    mitre_attack_technique = "Multiple"
+    false_positives = "Tune policies inside Defender for Cloud Apps."
+    reference = "https://attack.mitre.org/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /cloud app/ nocase
+    (
+      $e.security_result.severity = "HIGH" or
+      $e.security_result.severity = "CRITICAL"
+    )
+    $e.principal.user.userid = $user
+
+  match:
+    $user over 1h
+
+  outcome:
+    $risk_score = max(75)
+    $hosts = array_distinct($e.principal.hostname)
+    $users = array_distinct($e.principal.user.userid)
+    $threats = array_distinct($e.security_result.threat_name)
+    $rule_names = array_distinct($e.security_result.rule_name)
+    $summaries = array_distinct($e.security_result.summary)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

@@ -1,0 +1,32 @@
+rule azure_sql_destructive_or_privilege_statement {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "DROP/TRUNCATE TABLE, DELETE without WHERE, privileged role grants or xp_cmdshell in Azure SQL audit logs."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Azure SQL Database"
+    data_source = "Azure SQL auditing (SQLSecurityAuditEvents) via Azure diagnostic settings"
+    mitre_attack_tactic = "Impact, Privilege Escalation"
+    mitre_attack_technique = "T1485, T1565.001, T1098"
+    false_positives = "Schema deployments from release pipelines."
+    reference = "https://attack.mitre.org/techniques/T1485/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /azure sql|sql database/ nocase
+    (
+      $e.target.process.command_line = /\b(drop|truncate)\s+table\b|^\s*delete\s+from\s+\S+\s*;?\s*$|(alter\s+(server\s+)?role|sp_addsrvrolemember|sp_addrolemember).*\b(sysadmin|db_owner|securityadmin)\b|xp_cmdshell/ nocase or
+      $e.target.resource.attribute.labels["statement"] = /\b(drop|truncate)\s+table\b|^\s*delete\s+from\s+\S+\s*;?\s*$|(alter\s+(server\s+)?role|sp_addsrvrolemember|sp_addrolemember).*\b(sysadmin|db_owner|securityadmin)\b|xp_cmdshell/ nocase
+    )
+
+  outcome:
+    $risk_score = 75
+    $db_user = $e.principal.user.userid
+    $db_server = $e.target.hostname
+    $db_object = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

@@ -1,0 +1,31 @@
+rule win_lsass_handle_opened {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A process outside the usual security/system set opened a handle to LSASS (Sysmon event 10 / EDR process-access telemetry). Mimikatz, nanodump and custom loaders all need this."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1003.001"
+    false_positives = "Third-party AV/EDR, password managers and backup agents - allowlist by full path."
+    reference = "https://attack.mitre.org/techniques/T1003/001/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.event_type = "PROCESS_OPEN"
+    $e.target.process.file.full_path = /\\lsass\.exe$/ nocase
+    not $e.principal.process.file.full_path = /\\(MsMpEng|MsSense|SenseIR|csrss|wininit|services|svchost|lsm|wmiprvse|taskmgr|procexp64|MRT|vmtoolsd|CSFalconService|SentinelAgent)\.exe$/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

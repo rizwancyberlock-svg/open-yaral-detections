@@ -1,0 +1,36 @@
+rule azure_sql_failed_login_burst {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "20+ failed authentications against Azure SQL from one client within an hour (SQL auditing)."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Azure SQL Database"
+    data_source = "Azure SQL auditing (SQLSecurityAuditEvents) via Azure diagnostic settings"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1110"
+    false_positives = "Applications deployed with a wrong connection string."
+    reference = "https://attack.mitre.org/techniques/T1110/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /azure sql|sql database/ nocase
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "BLOCK"
+    $e.principal.ip = $src
+
+  match:
+    $src over 1h
+
+  outcome:
+    $risk_score = max(50)
+    $db_users = array_distinct($e.principal.user.userid)
+    $client_ips = array_distinct($e.principal.ip)
+    $db_servers = array_distinct($e.target.hostname)
+    $db_objects = array_distinct($e.target.resource.name)
+    $policy_rules = array_distinct($e.security_result.rule_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 20
+}

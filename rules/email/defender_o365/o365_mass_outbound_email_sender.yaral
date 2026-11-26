@@ -1,0 +1,32 @@
+rule o365_mass_outbound_email_sender {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "One internal mailbox sends to 200+ recipients within an hour. A compromised mailbox used for phishing/spam, or insider mass mailing."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Microsoft Defender for Office 365 / Exchange Online"
+    data_source = "Defender for Office 365 / Microsoft 365 Defender email events via the Microsoft Graph / Defender XDR integration"
+    mitre_attack_tactic = "Exfiltration, Impact"
+    mitre_attack_technique = "T1534, T1048"
+    false_positives = "Marketing, HR and newsletter mailboxes - exclude them."
+    reference = "https://attack.mitre.org/techniques/T1534/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.event_type = "EMAIL_TRANSACTION"
+    $e.network.direction = "OUTBOUND"
+    $e.network.email.from = $sender
+    $e.network.email.to = $rcpt
+
+  match:
+    $sender over 1h
+
+  outcome:
+    $risk_score = max(50)
+    $subjects = array_distinct($e.network.email.subject)
+    $sample_recipients = array_distinct($e.network.email.to)
+
+  condition:
+    #rcpt >= 200
+}

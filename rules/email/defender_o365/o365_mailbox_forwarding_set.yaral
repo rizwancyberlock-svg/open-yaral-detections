@@ -1,0 +1,33 @@
+rule o365_mailbox_forwarding_set {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Set-Mailbox with ForwardingSmtpAddress/ForwardingAddress, or a transport rule that redirects or BCCs mail. Mailbox-level forwarding copies every message silently and is invisible to the user."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Microsoft Defender for Office 365 / Exchange Online"
+    data_source = "Defender for Office 365 / Microsoft 365 Defender email events via the Microsoft Graph / Defender XDR integration"
+    mitre_attack_tactic = "Collection, Exfiltration"
+    mitre_attack_technique = "T1114.003"
+    false_positives = "Admins forwarding a leaver's mailbox to their manager. External destinations are the concern."
+    reference = "https://attack.mitre.org/techniques/T1114/003/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.product_event_type = /^(Set-Mailbox|New-TransportRule|Set-TransportRule)$/ nocase
+    (
+      $e.target.resource.attribute.labels["Parameters"] = /(ForwardingSmtpAddress|ForwardingAddress|RedirectMessageTo|BlindCopyTo)/ nocase or
+      $e.security_result.description = /(ForwardingSmtpAddress|ForwardingAddress|RedirectMessageTo|BlindCopyTo)/ nocase or
+      $e.metadata.description = /(ForwardingSmtpAddress|ForwardingAddress|RedirectMessageTo|BlindCopyTo)/ nocase
+    )
+
+  outcome:
+    $risk_score = 75
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

@@ -1,0 +1,37 @@
+rule win_gpo_modified {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Directory Service change (5136) on a groupPolicyContainer object - attackers push ransomware or disable defenses domain-wide through GPOs."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Defense Evasion, Privilege Escalation"
+    mitre_attack_technique = "T1484.001"
+    false_positives = "Normal GPO administration. Requires 'Audit Directory Service Changes' on DCs."
+    reference = "https://attack.mitre.org/techniques/T1484/001/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_event_type = "5136"
+    (
+      $e.target.resource.attribute.labels["ObjectClass"] = "groupPolicyContainer" or
+      $e.metadata.description = /groupPolicyContainer/ nocase
+    )
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 10m
+
+  outcome:
+    $risk_score = max(50)
+    $target_users = array_distinct($e.target.user.userid)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_hosts = array_distinct($e.target.hostname)
+    $products = array_distinct($e.metadata.product_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

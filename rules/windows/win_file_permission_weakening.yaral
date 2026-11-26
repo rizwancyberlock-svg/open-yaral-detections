@@ -1,0 +1,30 @@
+rule win_file_permission_weakening {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "icacls granting Everyone/Users full control, takeown on system folders, or attrib +h +s hiding files."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1222.001, T1564.001"
+    false_positives = "Some installers use icacls."
+    reference = "https://attack.mitre.org/techniques/T1222/001/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /(icacls(\.exe)?\s.*\/grant\s.*(everyone|\*s-1-1-0|users):\(?(oi\)\(ci\))?f|takeown(\.exe)?\s.*(\/r|c:\\windows|c:\\programdata)|attrib(\.exe)?\s.*\+h.*\+s|attrib(\.exe)?\s.*\+s.*\+h)/ nocase
+
+  outcome:
+    $risk_score = 50
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

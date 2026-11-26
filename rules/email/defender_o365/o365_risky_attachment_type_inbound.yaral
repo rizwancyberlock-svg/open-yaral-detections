@@ -1,0 +1,32 @@
+rule o365_risky_attachment_type_inbound {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Delivered inbound email with container, shortcut, script or HTML-smuggling attachment types (iso, img, vhd, lnk, hta, js, vbs, one, html, svg, xll, msi). Initial-access brokers rely on these even before the file is known-bad."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Microsoft Defender for Office 365 / Exchange Online"
+    data_source = "Defender for Office 365 / Microsoft 365 Defender email events via the Microsoft Graph / Defender XDR integration"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1566.001, T1027.006"
+    false_positives = "Vendors sending HTML invoices or SVG signatures. Tune per sender domain."
+    reference = "https://attack.mitre.org/techniques/T1566/001/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.event_type = "EMAIL_TRANSACTION"
+    $e.about.file.full_path = /\.(iso|img|vhdx?|lnk|hta|jse?|vbe?|wsf|one|onepkg|chm|html?|svg|xll|msi|scr|cpl)$/ nocase
+    $e.security_result.action != "BLOCK"
+    $e.network.email.from = $sender
+
+  match:
+    $sender over 1h
+
+  outcome:
+    $risk_score = max(50)
+    $recipients = array_distinct($e.network.email.to)
+    $files = array_distinct($e.about.file.full_path)
+
+  condition:
+    $e
+}

@@ -1,0 +1,32 @@
+rule azure_storage_public_access_changed {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Storage account or blob container configuration written. Review for allowBlobPublicAccess=true, container publicAccess Blob/Container, or network defaultAction Allow."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Microsoft Azure"
+    data_source = "Azure Activity Log / resource logs"
+    mitre_attack_tactic = "Exfiltration, Defense Evasion"
+    mitre_attack_technique = "T1530, T1562.007"
+    false_positives = "Routine storage changes - pair with Azure Policy 'public access should be disallowed'."
+    reference = "https://attack.mitre.org/techniques/T1530/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.product_event_type = /microsoft\.storage\/storageaccounts\/(write|blobservices\/containers\/write)/ nocase
+    (
+      $e.target.resource.attribute.labels["requestbody"] = /(allowBlobPublicAccess.{0,3}true|publicAccess.{0,4}(Blob|Container)|defaultAction.{0,4}Allow)/ nocase or
+      $e.metadata.description = /(allowBlobPublicAccess.{0,3}true|publicAccess.{0,4}(Blob|Container)|defaultAction.{0,4}Allow)/ nocase
+    )
+
+  outcome:
+    $risk_score = 75
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

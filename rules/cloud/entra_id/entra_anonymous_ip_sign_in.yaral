@@ -1,0 +1,37 @@
+rule entra_anonymous_ip_sign_in {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Entra ID Protection flagged a sign-in from an anonymized IP (Tor exit node or anonymizing VPN)."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Microsoft Entra ID"
+    data_source = "Entra ID audit & sign-in logs"
+    mitre_attack_tactic = "Initial Access, Command and Control"
+    mitre_attack_technique = "T1078.004, T1090.003"
+    false_positives = "Privacy-conscious users - block anonymizers with Conditional Access if policy allows."
+    reference = "https://attack.mitre.org/techniques/T1078/004/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /identity protection|entra|azure ad/ nocase
+    (
+      $e.security_result.rule_name = /anonymizedIPAddress|anonymous ip/ nocase or
+      $e.security_result.summary = /anonymous ip/ nocase
+    )
+    $e.principal.user.userid = $user
+
+  match:
+    $user over 1h
+
+  outcome:
+    $risk_score = max(50)
+    $target_users = array_distinct($e.target.user.userid)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_hosts = array_distinct($e.target.hostname)
+    $products = array_distinct($e.metadata.product_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

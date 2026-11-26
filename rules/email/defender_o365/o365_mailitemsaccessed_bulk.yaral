@@ -1,0 +1,33 @@
+rule o365_mailitemsaccessed_bulk {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "1,000+ MailItemsAccessed events for one mailbox within an hour (Purview Audit Premium). The only reliable signal of mailbox data theft through Graph or EWS."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Microsoft Defender for Office 365 / Exchange Online"
+    data_source = "Defender for Office 365 / Microsoft 365 Defender email events via the Microsoft Graph / Defender XDR integration"
+    mitre_attack_tactic = "Collection"
+    mitre_attack_technique = "T1114.002"
+    false_positives = "New device sync and archiving apps."
+    reference = "https://attack.mitre.org/techniques/T1114/002/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_event_type = /^MailItemsAccessed$/ nocase
+    $e.principal.user.userid = $user
+
+  match:
+    $user over 1h
+
+  outcome:
+    $risk_score = max(50)
+    $actors = array_distinct($e.principal.user.userid)
+    $operations = array_distinct($e.metadata.product_event_type)
+    $target_resources = array_distinct($e.target.resource.name)
+    $source_ips = array_distinct($e.principal.ip)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 1000
+}

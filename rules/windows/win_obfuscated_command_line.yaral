@@ -1,0 +1,31 @@
+rule win_obfuscated_command_line {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "PowerShell or cmd command lines with heavy obfuscation - char-code concatenation, -bxor, invoke-expression via variables, gcm aliasing, environment-variable slicing or very long Base64 blobs."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Defense Evasion, Execution"
+    mitre_attack_technique = "T1027, T1059.001, T1059.003"
+    false_positives = "Some deployment tools ship encoded scripts. Review the parent process."
+    reference = "https://attack.mitre.org/techniques/T1027/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /\\(powershell|pwsh|cmd)\.exe$/ nocase
+    $e.target.process.command_line = /((\[char\]\s*\d{2,3}\s*\+?\s*){5,}|-bxor|&\s*\(\s*gcm|\.\s*\(\s*gcm|\$env:comspec\[|invoke-obfuscation|[A-Za-z0-9+\/=]{300,}|(\^[a-z]){6,})/ nocase
+
+  outcome:
+    $risk_score = 50
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

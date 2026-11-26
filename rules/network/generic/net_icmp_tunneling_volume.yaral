@@ -1,0 +1,39 @@
+rule net_icmp_tunneling_volume {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "1,000+ ICMP packets from one internal host to one external host within an hour - ICMP tunnels (icmpsh, ptunnel) carry real data."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Any firewall / NDR / flow source"
+    data_source = "Firewall / NDR / flow logs normalized to UDM"
+    mitre_attack_tactic = "Command and Control, Exfiltration"
+    mitre_attack_technique = "T1095, T1048"
+    false_positives = "Monitoring that pings external targets continuously."
+    reference = "https://attack.mitre.org/techniques/T1095/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.network.ip_protocol = "ICMP"
+    not net.ip_in_range_cidr($e.target.ip, "10.0.0.0/8")
+    not net.ip_in_range_cidr($e.target.ip, "172.16.0.0/12")
+    not net.ip_in_range_cidr($e.target.ip, "192.168.0.0/16")
+    not net.ip_in_range_cidr($e.target.ip, "127.0.0.0/8")
+    $e.principal.ip = $src
+    $e.target.ip = $dst
+
+  match:
+    $src, $dst over 1h
+
+  outcome:
+    $risk_score = max(50)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_ips = array_distinct($e.target.ip)
+    $target_ports = array_distinct($e.target.port)
+    $products = array_distinct($e.metadata.product_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 1000
+}

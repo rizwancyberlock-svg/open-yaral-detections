@@ -1,0 +1,32 @@
+rule m365_sharing_with_personal_domain {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "SharePoint/OneDrive sharing invitations to free-mail domains (gmail, outlook.com, yahoo, proton...). One of the most common insider exfiltration paths."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Microsoft 365"
+    data_source = "Microsoft 365 Management Activity (Unified Audit Log)"
+    mitre_attack_tactic = "Exfiltration"
+    mitre_attack_technique = "T1567, T1537"
+    false_positives = "Contractors using personal addresses - prefer guest accounts."
+    reference = "https://attack.mitre.org/techniques/T1567/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_event_type = /^(SharingInvitationCreated|AddedToSecureLink|SharingSet)$/ nocase
+    (
+      $e.target.user.email_addresses = /@(gmail|outlook|hotmail|live|yahoo|icloud|proton(mail)?|aol|gmx|yandex|zoho)\./ nocase or
+      $e.target.user.userid = /@(gmail|outlook|hotmail|live|yahoo|icloud|proton(mail)?|aol|gmx|yandex|zoho)\./ nocase
+    )
+
+  outcome:
+    $risk_score = 50
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

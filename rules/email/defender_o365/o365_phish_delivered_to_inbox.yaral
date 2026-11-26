@@ -1,0 +1,34 @@
+rule o365_phish_delivered_to_inbox {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Defender for Office 365 classified an inbound message as phishing but it was still delivered. Blocked phish is noise; delivered phish is an incident."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Microsoft Defender for Office 365 / Exchange Online"
+    data_source = "Defender for Office 365 / Microsoft 365 Defender email events via the Microsoft Graph / Defender XDR integration"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1566.001, T1566.002"
+    false_positives = "Tenant or user allow-list overrides. Remove the allow entry rather than tuning the rule."
+    reference = "https://attack.mitre.org/techniques/T1566/001/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.event_type = "EMAIL_TRANSACTION"
+    $e.metadata.product_name = /defender|office 365|exchange online protection/ nocase
+    $e.security_result.category = "MAIL_PHISHING"
+    $e.security_result.action = "ALLOW"
+    $e.network.email.from = $sender
+
+  match:
+    $sender over 1h
+
+  outcome:
+    $risk_score = max(75)
+    $recipients = array_distinct($e.network.email.to)
+    $subjects = array_distinct($e.network.email.subject)
+    $sender_ips = array_distinct($e.principal.ip)
+
+  condition:
+    $e
+}

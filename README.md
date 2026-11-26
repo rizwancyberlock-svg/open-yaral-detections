@@ -4,7 +4,7 @@
 
 ### The largest open-source YARA-L 2.0 detection library for Google Security Operations
 
-**237 ATT&CK-mapped rules · 28 product areas · 7 dashboards · searchable web gallery · CI-linted detection-as-code**
+**298 ATT&CK-mapped rules · 33 product areas · 7 dashboards · searchable web gallery · CI-linted detection-as-code**
 
 [![Lint](https://github.com/rizwancyberlock-svg/open-yaral-detections/actions/workflows/lint.yml/badge.svg)](https://github.com/rizwancyberlock-svg/open-yaral-detections/actions/workflows/lint.yml)
 ![Rules](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frizwancyberlock-svg%2Fopen-yaral-detections%2Fmain%2Fdocs%2Frules.json&query=%24.stats.rules&label=rules&color=blue)
@@ -34,21 +34,24 @@ This library fixes three problems SOC teams describe again and again:
 
 | Area | Products | Rules |
 |---|---|---:|
-| 🪟 **Windows** | Sysmon, Security EventLog, any EDR process telemetry | 50 |
+| 🪟 **Windows** | Sysmon, Security EventLog, any EDR process / file / registry telemetry | 66 |
 | 🐧 **Linux** | auditd, EDR, syslog | 21 |
+| 🔑 **Identity (vendor-neutral)** | Any IdP normalized to `USER_LOGIN` | 9 |
+| 🪪 **Entra ID** | Entra audit & sign-ins, ID Protection | 15 |
+| 📧 **Microsoft 365 & Defender for Office 365** | Exchange Online, SharePoint/OneDrive, Teams, Purview DLP, MDO email | 17 |
+| 🛡️ **Microsoft Defender** | Defender for Cloud Apps, Defender for Cloud, Defender for Identity, Defender XDR | 9 |
+| ☁️ **Azure** | Activity Log, Azure DevOps | 22 |
 | ☁️ **AWS** | CloudTrail | 24 |
-| ☁️ **Azure / Entra ID / M365** | Activity Log, Entra audit & sign-ins, Unified Audit Log | 24 |
 | ☁️ **Google Cloud** | Cloud Audit Logs | 8 |
-| 🔑 **Identity (vendor-neutral)** | Any IdP normalized to `USER_LOGIN` | 6 |
-| 🔥 **Firewalls & DNS** | FortiGate, Cisco ASA/FTD, Cisco Umbrella, generic NGFW/flow | 28 |
-| 🧬 **EDR / XDR** | CrowdStrike Falcon, SentinelOne, Microsoft Defender XDR | 13 |
+| 🔥 **Firewalls & DNS** | FortiGate, Cisco ASA/FTD, Cisco Umbrella, generic NGFW/flow | 32 |
+| 🧬 **EDR / XDR** | CrowdStrike Falcon, SentinelOne, Microsoft Defender for Endpoint | 13 |
 | 🌐 **WAF / Web** | F5 BIG-IP ASM, FortiWeb, Haltdos, Azure App Gateway/Front Door WAF, generic | 23 |
-| 🗄️ **Database Activity Monitoring** | IBM Guardium | 12 |
+| 🗄️ **Databases** | IBM Guardium DAM, Azure SQL auditing | 14 |
 | 📤 **DLP** | Symantec, Forcepoint, Purview, Netskope, Digital Guardian | 8 |
 | 🧰 **PAM** | CyberArk, ARCON, generic | 11 |
 | 🔐 **HSM / Key Management** | Thales Luna, Thales CipherTrust Manager | 9 |
 
-Status: **175 stable** (standard UDM fields from Google-maintained parsers) · **62 experimental** (depend on vendor/custom parser mappings - see [FIELD_MAPPING](docs/FIELD_MAPPING.md)).
+Status: **211 stable** (standard UDM fields from Google-maintained parsers) · **87 experimental** (depend on vendor/custom parser mappings - see [FIELD_MAPPING](docs/FIELD_MAPPING.md)).
 
 ### Highlights
 
@@ -63,6 +66,10 @@ Status: **175 stable** (standard UDM fields from Google-maintained parsers) · *
 | `hsm_luna_zeroize_or_factory_reset` | Destruction of all key material on an HSM | CRITICAL |
 | `cyberark_bulk_password_retrieval` | Vault harvesting of privileged credentials | HIGH |
 | `net_dns_tunneling_long_subdomain` | DNS tunneling / Cobalt Strike DNS beacons | HIGH |
+| `win_new_account_then_privileged_group` | Account created and made admin within the hour (multi-event correlation) | HIGH |
+| `azure_access_keys_harvesting` | Keys listed across many Azure services - bypasses Entra ID entirely | HIGH |
+| `o365_phish_delivered_to_inbox` | Phish that Defender saw but still delivered | HIGH |
+| `mdi_domain_compromise_alert` | DCSync, forged tickets, DCShadow from Defender for Identity | CRITICAL |
 
 ## Dashboards
 
@@ -75,10 +82,13 @@ SOC Executive Overview · Identity Threats · Endpoint & EDR · Network & Perime
 rules/
 ├── windows/  linux/  identity/
 ├── cloud/        aws/ azure/ entra_id/ m365/ gcp/
+├── email/        defender_o365/
+├── cloudapps/    mdca/
+├── defender/     cloud/ identity/
 ├── network/      generic/ fortigate/ cisco_asa/ cisco_umbrella/
 ├── edr/          crowdstrike/ sentinelone/ defender_xdr/ generic/
 ├── web/          generic/ f5/ fortiweb/ haltdos/ azure_waf/
-├── database/     guardium/
+├── database/     guardium/ azure_sql/
 ├── dlp/
 ├── pam/          cyberark/ arcon/ generic/
 └── hsm/          thales_luna/ ciphertrust/
@@ -129,7 +139,8 @@ meta:
 
 | Repo | What it does |
 |---|---|
-| **open-yaral-detections** (you are here) | Detect |
+| **open-yaral-detections** (you are here) | Detect in Google SecOps |
+| [sentinel-kql-detections](https://github.com/rizwancyberlock-svg/sentinel-kql-detections) | Detect in Microsoft Sentinel (191 validated KQL rules) |
 | [soc-triage-playbooks](https://github.com/rizwancyberlock-svg/soc-triage-playbooks) | Investigate & respond to each alert |
 | [rosetta-siem](https://github.com/rizwancyberlock-svg/rosetta-siem) | Translate rules between YARA-L, KQL, SPL and AQL |
 

@@ -1,0 +1,36 @@
+rule net_traffic_to_restricted_countries {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Allowed outbound connections to countries outside your business footprint, using UDM IP geolocation enrichment. Edit the country list to your policy."
+    severity = "LOW"
+    status = "stable"
+    platform = "Any firewall / NDR / flow source"
+    data_source = "Firewall / NDR / flow logs normalized to UDM"
+    mitre_attack_tactic = "Command and Control, Exfiltration"
+    mitre_attack_technique = "T1071"
+    false_positives = "Geolocation errors on anycast/CDN addresses."
+    reference = "https://attack.mitre.org/techniques/T1071/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "NETWORK_CONNECTION"
+    $e.security_result.action = "ALLOW"
+    $e.target.ip_geo_artifact.location.country_or_region = /^(north korea|iran|syria|cuba)$/ nocase
+    $e.principal.ip = $src
+
+  match:
+    $src over 1h
+
+  outcome:
+    $risk_score = max(30)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_ips = array_distinct($e.target.ip)
+    $target_ports = array_distinct($e.target.port)
+    $products = array_distinct($e.metadata.product_name)
+    $event_count = count($e.metadata.id)
+    $countries = array_distinct($e.target.ip_geo_artifact.location.country_or_region)
+
+  condition:
+    $e
+}

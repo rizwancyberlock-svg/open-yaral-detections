@@ -1,0 +1,37 @@
+rule win_lateral_network_logon_burst {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "One account performs successful network logons to 10+ different hosts within an hour - harvested credentials being used for lateral movement or ransomware deployment."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Lateral Movement"
+    mitre_attack_technique = "T1021.002, T1078"
+    false_positives = "Scanners, backup and management service accounts."
+    reference = "https://attack.mitre.org/techniques/T1021/002/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "ALLOW"
+    $e.extensions.auth.mechanism = "NETWORK"
+    $e.target.user.userid = $user
+    not $e.target.user.userid = /\$$/
+    $e.target.hostname = $host
+
+  match:
+    $user over 1h
+
+  outcome:
+    $risk_score = max(50)
+    $target_users = array_distinct($e.target.user.userid)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_hosts = array_distinct($e.target.hostname)
+    $products = array_distinct($e.metadata.product_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #host >= 10
+}

@@ -1,0 +1,38 @@
+rule mdi_domain_compromise_alert {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Defender for Identity alerts that mean domain compromise - DCSync, forged/Golden tickets, Kerberoasting, pass-the-hash/ticket, DCShadow, NTLM relay, honeytoken use, skeleton key."
+    severity = "CRITICAL"
+    status = "experimental"
+    platform = "Microsoft Defender for Identity"
+    data_source = "Defender for Identity alerts (Microsoft Graph security API)"
+    mitre_attack_tactic = "Credential Access, Lateral Movement"
+    mitre_attack_technique = "T1003.006, T1558, T1550"
+    false_positives = "Authorized penetration tests only."
+    reference = "https://attack.mitre.org/techniques/T1003/006/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /defender for identity|advanced threat protection/ nocase
+    (
+      $e.security_result.summary = /(dcsync|replication|golden ticket|forged|kerberoast|pass-the-hash|pass-the-ticket|dcshadow|ntlm relay|honeytoken|skeleton key|encryption downgrade)/ nocase or
+      $e.security_result.rule_name = /(dcsync|replication|golden ticket|forged|kerberoast|pass-the-hash|pass-the-ticket|dcshadow|ntlm relay|honeytoken|skeleton key|encryption downgrade)/ nocase
+    )
+    $e.principal.hostname = $host
+
+  match:
+    $host over 1h
+
+  outcome:
+    $risk_score = max(90)
+    $hosts = array_distinct($e.principal.hostname)
+    $users = array_distinct($e.principal.user.userid)
+    $threats = array_distinct($e.security_result.threat_name)
+    $rule_names = array_distinct($e.security_result.rule_name)
+    $summaries = array_distinct($e.security_result.summary)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

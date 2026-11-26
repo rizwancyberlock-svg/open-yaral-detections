@@ -1,0 +1,33 @@
+rule win_vulnerable_driver_loaded {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Load of a driver commonly abused for 'bring your own vulnerable driver' EDR killing (RTCore64, gdrv, dbutil_2_3, aswArPot, Zemana, iqvw64e, mhyprot2, kprocesshacker, WinRing0, truesight...)."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Privilege Escalation, Defense Evasion"
+    mitre_attack_technique = "T1068, T1562.001, T1014"
+    false_positives = "Hardware tuning utilities. Enable the Microsoft vulnerable driver blocklist / HVCI."
+    reference = "https://attack.mitre.org/techniques/T1068/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.target.file.full_path = /\\(rtcore(32|64)|gdrv|dbutil_2_3|dbutildrv2|aswarpot|aswvmm|zam64|zamguard64|iqvw64e|mhyprot2|kprocesshacker|procexp152|atszio64|winring0x64|ene|hw64|truesight|wfshbr64)\.sys$/ nocase
+    $e.principal.hostname = $host
+
+  match:
+    $host over 1h
+
+  outcome:
+    $risk_score = max(75)
+    $hosts = array_distinct($e.principal.hostname)
+    $users = array_distinct($e.principal.user.userid)
+    $files = array_distinct($e.target.file.full_path)
+    $processes = array_distinct($e.principal.process.file.full_path)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

@@ -1,0 +1,38 @@
+rule mdc_high_severity_workload_alert {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "High severity Defender for Cloud alert (Servers, Containers/Kubernetes, Storage, Key Vault, SQL, App Service, Resource Manager). Covers container breakout and cloud workload implants detected by Microsoft's analytics."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Microsoft Defender for Cloud"
+    data_source = "Defender for Cloud alerts and Azure Activity"
+    mitre_attack_tactic = "Execution, Privilege Escalation"
+    mitre_attack_technique = "T1610, T1611, T1078.004"
+    false_positives = "Tune in Defender for Cloud."
+    reference = "https://attack.mitre.org/techniques/T1610/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /defender for cloud|azure security center|azure defender/ nocase
+    (
+      $e.security_result.severity = "HIGH" or
+      $e.security_result.severity = "CRITICAL"
+    )
+    $e.target.resource.name = $resource
+
+  match:
+    $resource over 1h
+
+  outcome:
+    $risk_score = max(75)
+    $hosts = array_distinct($e.principal.hostname)
+    $users = array_distinct($e.principal.user.userid)
+    $threats = array_distinct($e.security_result.threat_name)
+    $rule_names = array_distinct($e.security_result.rule_name)
+    $summaries = array_distinct($e.security_result.summary)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

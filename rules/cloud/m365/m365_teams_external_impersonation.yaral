@@ -1,0 +1,30 @@
+rule m365_teams_external_impersonation {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A Teams chat started by an external tenant user whose display name poses as help desk, IT support, security or Microsoft. The opening move of Teams-based phishing and ransomware 'help desk' callbacks."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Microsoft 365"
+    data_source = "Microsoft 365 Management Activity (Unified Audit Log)"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1566.003, T1656"
+    false_positives = "Genuine vendor support over Teams federation. Restrict external access to allow-listed domains."
+    reference = "https://attack.mitre.org/techniques/T1566/003/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_event_type = /^(ChatCreated|MessageSent|MessageCreatedHasLink)$/ nocase
+    $e.metadata.product_name = /teams/ nocase
+    $e.principal.user.user_display_name = /(help ?desk|it support|service desk|security|microsoft|technical support|administrator)/ nocase
+
+  outcome:
+    $risk_score = 75
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

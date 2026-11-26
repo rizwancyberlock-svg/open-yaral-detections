@@ -1,0 +1,34 @@
+rule mdca_mass_download {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "One account downloads 200+ files from any connected SaaS app (SharePoint, Box, Salesforce, Google Workspace...) within an hour."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Microsoft Defender for Cloud Apps"
+    data_source = "Defender for Cloud Apps activity log (Microsoft Graph / Defender XDR integration)"
+    mitre_attack_tactic = "Collection, Exfiltration"
+    mitre_attack_technique = "T1530, T1567"
+    false_positives = "Sync clients on new devices and reporting exports."
+    reference = "https://attack.mitre.org/techniques/T1530/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /cloud app/ nocase
+    $e.metadata.product_event_type = /(FileDownloaded|Download|Export)/ nocase
+    $e.principal.user.userid = $user
+
+  match:
+    $user over 1h
+
+  outcome:
+    $risk_score = max(50)
+    $actors = array_distinct($e.principal.user.userid)
+    $operations = array_distinct($e.metadata.product_event_type)
+    $target_resources = array_distinct($e.target.resource.name)
+    $source_ips = array_distinct($e.principal.ip)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 200
+}

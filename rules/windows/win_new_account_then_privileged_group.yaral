@@ -1,0 +1,35 @@
+rule win_new_account_then_privileged_group {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "An account is created (4720) and then added to a privileged group (4728/4732/4756) within an hour. Legitimate onboarding rarely grants admin on day one; attackers do it in minutes."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Persistence, Privilege Escalation"
+    mitre_attack_technique = "T1136.002, T1098.007"
+    false_positives = "Lab automation - confirm with the change record."
+    reference = "https://attack.mitre.org/techniques/T1136/002/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $create.metadata.product_event_type = "4720"
+    $create.target.user.userid = $account
+    $add.metadata.product_event_type = /^(4728|4732|4756)$/
+    $add.target.user.userid = $account
+    $add.target.group.group_display_name = /^(Domain Admins|Enterprise Admins|Schema Admins|Administrators|Account Operators|Backup Operators|Server Operators|DnsAdmins)$/ nocase
+    $create.metadata.event_timestamp.seconds <= $add.metadata.event_timestamp.seconds
+
+  match:
+    $account over 1h
+
+  outcome:
+    $risk_score = max(75)
+    $groups = array_distinct($add.target.group.group_display_name)
+    $created_by = array_distinct($create.principal.user.userid)
+    $added_by = array_distinct($add.principal.user.userid)
+
+  condition:
+    $create and $add
+}

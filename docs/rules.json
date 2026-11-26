@@ -1,10 +1,10 @@
 {
  "stats": {
-  "rules": 237,
-  "stable": 175,
-  "experimental": 62,
-  "techniques": 147,
-  "areas": 28
+  "rules": 298,
+  "stable": 211,
+  "experimental": 87,
+  "techniques": 173,
+  "areas": 33
  },
  "rules": [
   {
@@ -424,6 +424,137 @@
    "source": "rule aws_vpc_flow_logs_deleted {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"VPC Flow Logs deleted - removes network visibility.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"AWS\"\n    data_source = \"AWS CloudTrail\"\n    mitre_attack_tactic = \"Defense Evasion\"\n    mitre_attack_technique = \"T1562.008\"\n    false_positives = \"Rare; logging changes go through the platform team.\"\n    reference = \"https://attack.mitre.org/techniques/T1562/008/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.vendor_name = /amazon|aws/ nocase\n    $e.metadata.product_event_type = /^DeleteFlowLogs$/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "azure_access_keys_harvesting",
+   "path": "rules/cloud/azure/azure_access_keys_harvesting.yaral",
+   "area": "cloud/azure",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Microsoft Azure",
+   "description": "One caller lists or regenerates keys / connection strings on 3+ resources within an hour across Storage, Event Hubs, Service Bus, Redis, Cosmos DB, Cognitive Services / Azure OpenAI, Search, IoT Hub, Batch, SignalR and API Management. Keys bypass Entra ID and Conditional Access entirely.",
+   "false_positives": "Deployment pipelines reading keys. Moving them to managed identities silences the rule.",
+   "tactics": [
+    "Credential Access"
+   ],
+   "techniques": [
+    "T1552",
+    "T1528"
+   ],
+   "source": "rule azure_access_keys_harvesting {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"One caller lists or regenerates keys / connection strings on 3+ resources within an hour across Storage, Event Hubs, Service Bus, Redis, Cosmos DB, Cognitive Services / Azure OpenAI, Search, IoT Hub, Batch, SignalR and API Management. Keys bypass Entra ID and Conditional Access entirely.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Credential Access\"\n    mitre_attack_technique = \"T1552, T1528\"\n    false_positives = \"Deployment pipelines reading keys. Moving them to managed identities silences the rule.\"\n    reference = \"https://attack.mitre.org/techniques/T1552/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /\\/(listkeys|regeneratekey|listconnectionstrings|listsecrets|listaccountsas|listservicesas|listadminkeys|listquerykeys)\\/action$/ nocase\n    $e.principal.user.userid = $actor\n    $e.target.resource.name = $resource\n\n  match:\n    $actor over 1h\n\n  outcome:\n    $risk_score = max(75)\n    $actors = array_distinct($e.principal.user.userid)\n    $operations = array_distinct($e.metadata.product_event_type)\n    $target_resources = array_distinct($e.target.resource.name)\n    $source_ips = array_distinct($e.principal.ip)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #resource >= 3\n}\n"
+  },
+  {
+   "name": "azure_acr_credentials",
+   "path": "rules/cloud/azure/azure_acr_credentials.yaral",
+   "area": "cloud/azure",
+   "severity": "MEDIUM",
+   "status": "stable",
+   "platform": "Microsoft Azure",
+   "description": "Container registry admin credentials listed/regenerated or a repository token created. Registry write access lets an attacker poison images production pulls.",
+   "false_positives": "Legacy CI using the admin user.",
+   "tactics": [
+    "Credential Access",
+    "Persistence"
+   ],
+   "techniques": [
+    "T1552",
+    "T1525"
+   ],
+   "source": "rule azure_acr_credentials {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Container registry admin credentials listed/regenerated or a repository token created. Registry write access lets an attacker poison images production pulls.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Credential Access, Persistence\"\n    mitre_attack_technique = \"T1552, T1525\"\n    false_positives = \"Legacy CI using the admin user.\"\n    reference = \"https://attack.mitre.org/techniques/T1552/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.containerregistry\\/registries\\/(listcredentials|regeneratecredential|generatecredentials)\\/action|microsoft\\.containerregistry\\/registries\\/tokens\\/write/ nocase\n\n  outcome:\n    $risk_score = 50\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "azure_aks_admin_credentials",
+   "path": "rules/cloud/azure/azure_aks_admin_credentials.yaral",
+   "area": "cloud/azure",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Microsoft Azure",
+   "description": "AKS listClusterAdminCredential returns a static cluster-admin kubeconfig that bypasses Entra ID RBAC.",
+   "false_positives": "Incident work by platform engineers. Disable local accounts on Entra-integrated clusters.",
+   "tactics": [
+    "Credential Access",
+    "Privilege Escalation"
+   ],
+   "techniques": [
+    "T1552",
+    "T1609"
+   ],
+   "source": "rule azure_aks_admin_credentials {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"AKS listClusterAdminCredential returns a static cluster-admin kubeconfig that bypasses Entra ID RBAC.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Credential Access, Privilege Escalation\"\n    mitre_attack_technique = \"T1552, T1609\"\n    false_positives = \"Incident work by platform engineers. Disable local accounts on Entra-integrated clusters.\"\n    reference = \"https://attack.mitre.org/techniques/T1552/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.containerservice\\/managedclusters\\/listclusteradmincredential\\/action/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "azure_authorization_failure_enumeration",
+   "path": "rules/cloud/azure/azure_authorization_failure_enumeration.yaral",
+   "area": "cloud/azure",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Microsoft Azure",
+   "description": "One caller receives authorization failures on 10+ distinct operations within an hour - a compromised identity probing its permissions (AzureHound, ROADtools, MicroBurst).",
+   "false_positives": "Pipelines with insufficient permissions - steady and repetitive.",
+   "tactics": [
+    "Discovery"
+   ],
+   "techniques": [
+    "T1526",
+    "T1580"
+   ],
+   "source": "rule azure_authorization_failure_enumeration {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"One caller receives authorization failures on 10+ distinct operations within an hour - a compromised identity probing its permissions (AzureHound, ROADtools, MicroBurst).\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Discovery\"\n    mitre_attack_technique = \"T1526, T1580\"\n    false_positives = \"Pipelines with insufficient permissions - steady and repetitive.\"\n    reference = \"https://attack.mitre.org/techniques/T1526/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.vendor_name = /microsoft/ nocase\n    $e.security_result.action = \"BLOCK\"\n    $e.principal.user.userid = $actor\n    $e.metadata.product_event_type = $op\n\n  match:\n    $actor over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $actors = array_distinct($e.principal.user.userid)\n    $operations = array_distinct($e.metadata.product_event_type)\n    $target_resources = array_distinct($e.target.resource.name)\n    $source_ips = array_distinct($e.principal.ip)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #op >= 10\n}\n"
+  },
+  {
+   "name": "azure_automation_or_logicapp_changed",
+   "path": "rules/cloud/azure/azure_automation_or_logicapp_changed.yaral",
+   "area": "cloud/azure",
+   "severity": "MEDIUM",
+   "status": "stable",
+   "platform": "Microsoft Azure",
+   "description": "Automation runbooks/webhooks, Logic App workflows or Function code changed by a user. These run with (often privileged) managed identities - a stealthy cloud execution and persistence path.",
+   "false_positives": "Developers editing in the portal. Production changes should come from pipelines.",
+   "tactics": [
+    "Persistence",
+    "Execution"
+   ],
+   "techniques": [
+    "T1648",
+    "T1651"
+   ],
+   "source": "rule azure_automation_or_logicapp_changed {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Automation runbooks/webhooks, Logic App workflows or Function code changed by a user. These run with (often privileged) managed identities - a stealthy cloud execution and persistence path.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Persistence, Execution\"\n    mitre_attack_technique = \"T1648, T1651\"\n    false_positives = \"Developers editing in the portal. Production changes should come from pipelines.\"\n    reference = \"https://attack.mitre.org/techniques/T1648/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.automation\\/automationaccounts\\/(runbooks\\/(write|draft\\/write|publish\\/action)|webhooks\\/write)|microsoft\\.logic\\/workflows\\/write|microsoft\\.web\\/sites\\/(functions|extensions)\\/write/ nocase\n    $e.principal.user.userid = /@/\n\n  outcome:\n    $risk_score = 50\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "azure_database_or_disk_export",
+   "path": "rules/cloud/azure/azure_database_or_disk_export.yaral",
+   "area": "cloud/azure",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Microsoft Azure",
+   "description": "SQL database export or managed disk / snapshot opened for SAS download (beginGetAccess). Either gives a full offline copy of the data.",
+   "false_positives": "Migrations and DR tests - should have a ticket.",
+   "tactics": [
+    "Exfiltration",
+    "Collection"
+   ],
+   "techniques": [
+    "T1537",
+    "T1530"
+   ],
+   "source": "rule azure_database_or_disk_export {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"SQL database export or managed disk / snapshot opened for SAS download (beginGetAccess). Either gives a full offline copy of the data.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Exfiltration, Collection\"\n    mitre_attack_technique = \"T1537, T1530\"\n    false_positives = \"Migrations and DR tests - should have a ticket.\"\n    reference = \"https://attack.mitre.org/techniques/T1537/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.sql\\/servers\\/databases\\/export\\/action|microsoft\\.compute\\/(disks|snapshots)\\/begingetaccess\\/action/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "azure_devops_pipeline_or_secret_change",
+   "path": "rules/cloud/azure/azure_devops_pipeline_or_secret_change.yaral",
+   "area": "cloud/azure",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Microsoft Azure",
+   "description": "Azure DevOps pipelines modified, service connections created/updated, variable groups changed or branch policies bypassed - CI/CD supply-chain and secret-theft paths.",
+   "false_positives": "Normal DevOps work. Policy bypass and new service connections deserve the closest look.",
+   "tactics": [
+    "Persistence",
+    "Credential Access"
+   ],
+   "techniques": [
+    "T1195.002",
+    "T1552.001"
+   ],
+   "source": "rule azure_devops_pipeline_or_secret_change {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Azure DevOps pipelines modified, service connections created/updated, variable groups changed or branch policies bypassed - CI/CD supply-chain and secret-theft paths.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Persistence, Credential Access\"\n    mitre_attack_technique = \"T1195.002, T1552.001\"\n    false_positives = \"Normal DevOps work. Policy bypass and new service connections deserve the closest look.\"\n    reference = \"https://attack.mitre.org/techniques/T1195/002/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_event_type = /^(Pipelines\\.PipelineModified|Pipelines\\.PipelineCreated|Library\\.ServiceConnectionCreated|Library\\.ServiceConnectionModified|Library\\.VariableGroupModified|Library\\.VariableGroupCreated|Git\\.RefUpdatePoliciesBypassed|Policy\\.PolicyConfigRemoved)$/ nocase\n\n  outcome:\n    $risk_score = 50\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
    "name": "azure_diagnostic_setting_deleted",
    "path": "rules/cloud/azure/azure_diagnostic_setting_deleted.yaral",
    "area": "cloud/azure",
@@ -441,6 +572,60 @@
    "source": "rule azure_diagnostic_setting_deleted {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"A diagnostic setting was deleted - stops logs flowing to the SIEM / Log Analytics.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Defense Evasion\"\n    mitre_attack_technique = \"T1562.008\"\n    false_positives = \"Logging re-architecture.\"\n    reference = \"https://attack.mitre.org/techniques/T1562/008/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.insights\\/diagnosticsettings\\/delete/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "azure_elevate_access",
+   "path": "rules/cloud/azure/azure_elevate_access.yaral",
+   "area": "cloud/azure",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Microsoft Azure",
+   "description": "A Global Administrator elevated to User Access Administrator at the tenant root (Microsoft.Authorization/elevateAccess/action) - control over every subscription in one click.",
+   "false_positives": "Break-glass recovery. Remove the root assignment afterwards.",
+   "tactics": [
+    "Privilege Escalation"
+   ],
+   "techniques": [
+    "T1098.003",
+    "T1078.004"
+   ],
+   "source": "rule azure_elevate_access {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"A Global Administrator elevated to User Access Administrator at the tenant root (Microsoft.Authorization/elevateAccess/action) - control over every subscription in one click.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Privilege Escalation\"\n    mitre_attack_technique = \"T1098.003, T1078.004\"\n    false_positives = \"Break-glass recovery. Remove the root assignment afterwards.\"\n    reference = \"https://attack.mitre.org/techniques/T1098/003/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.authorization\\/elevateaccess\\/action/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "azure_gpu_or_mass_vm_creation",
+   "path": "rules/cloud/azure/azure_gpu_or_mass_vm_creation.yaral",
+   "area": "cloud/azure",
+   "severity": "MEDIUM",
+   "status": "stable",
+   "platform": "Microsoft Azure",
+   "description": "One caller creates 10+ virtual machines within an hour - cryptojacking with stolen cloud credentials.",
+   "false_positives": "Scale sets and AI/ML teams.",
+   "tactics": [
+    "Impact"
+   ],
+   "techniques": [
+    "T1496"
+   ],
+   "source": "rule azure_gpu_or_mass_vm_creation {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"One caller creates 10+ virtual machines within an hour - cryptojacking with stolen cloud credentials.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Impact\"\n    mitre_attack_technique = \"T1496\"\n    false_positives = \"Scale sets and AI/ML teams.\"\n    reference = \"https://attack.mitre.org/techniques/T1496/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.compute\\/virtualmachines\\/write/ nocase\n    $e.principal.user.userid = $actor\n    $e.target.resource.name = $vm\n\n  match:\n    $actor over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $actors = array_distinct($e.principal.user.userid)\n    $operations = array_distinct($e.metadata.product_event_type)\n    $target_resources = array_distinct($e.target.resource.name)\n    $source_ips = array_distinct($e.principal.ip)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #vm >= 10\n}\n"
+  },
+  {
+   "name": "azure_keyvault_deleted_or_policy_changed",
+   "path": "rules/cloud/azure/azure_keyvault_deleted_or_policy_changed.yaral",
+   "area": "cloud/azure",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Microsoft Azure",
+   "description": "Key Vault deleted, purged, or its access policies changed. Purging destroys keys irreversibly; access-policy changes grant someone every secret.",
+   "false_positives": "IaC changes to vault configuration.",
+   "tactics": [
+    "Impact",
+    "Persistence"
+   ],
+   "techniques": [
+    "T1485",
+    "T1098"
+   ],
+   "source": "rule azure_keyvault_deleted_or_policy_changed {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Key Vault deleted, purged, or its access policies changed. Purging destroys keys irreversibly; access-policy changes grant someone every secret.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Impact, Persistence\"\n    mitre_attack_technique = \"T1485, T1098\"\n    false_positives = \"IaC changes to vault configuration.\"\n    reference = \"https://attack.mitre.org/techniques/T1485/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.keyvault\\/(vaults\\/delete|locations\\/deletedvaults\\/purge\\/action|vaults\\/accesspolicies\\/write)/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
    "name": "azure_keyvault_mass_secret_access",
    "path": "rules/cloud/azure/azure_keyvault_mass_secret_access.yaral",
    "area": "cloud/azure",
@@ -456,6 +641,23 @@
     "T1555.006"
    ],
    "source": "rule azure_keyvault_mass_secret_access {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"One identity read Key Vault secrets/keys/certificates 50+ times within 10 minutes.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Credential Access\"\n    mitre_attack_technique = \"T1555.006\"\n    false_positives = \"Applications without secret caching.\"\n    reference = \"https://attack.mitre.org/techniques/T1555/006/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /^(SecretGet|SecretList|KeyGet|CertificateGet)$/ nocase\n    $e.principal.user.userid = $actor\n\n  match:\n    $actor over 10m\n\n  outcome:\n    $risk_score = max(75)\n    $actors = array_distinct($e.principal.user.userid)\n    $operations = array_distinct($e.metadata.product_event_type)\n    $target_resources = array_distinct($e.target.resource.name)\n    $source_ips = array_distinct($e.principal.ip)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #e >= 50\n}\n"
+  },
+  {
+   "name": "azure_managed_identity_federated_credential",
+   "path": "rules/cloud/azure/azure_managed_identity_federated_credential.yaral",
+   "area": "cloud/azure",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Microsoft Azure",
+   "description": "Federated identity credential added to a user-assigned managed identity - lets an external OIDC issuer obtain tokens as that identity with all its RBAC. A secretless backdoor.",
+   "false_positives": "Teams adopting GitHub / Kubernetes workload identity. Verify the issuer is yours.",
+   "tactics": [
+    "Persistence"
+   ],
+   "techniques": [
+    "T1098.001"
+   ],
+   "source": "rule azure_managed_identity_federated_credential {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Federated identity credential added to a user-assigned managed identity - lets an external OIDC issuer obtain tokens as that identity with all its RBAC. A secretless backdoor.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Persistence\"\n    mitre_attack_technique = \"T1098.001\"\n    false_positives = \"Teams adopting GitHub / Kubernetes workload identity. Verify the issuer is yours.\"\n    reference = \"https://attack.mitre.org/techniques/T1098/001/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.managedidentity\\/userassignedidentities\\/federatedidentitycredentials\\/write/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "azure_mass_resource_deletion",
@@ -529,6 +731,24 @@
    "source": "rule azure_role_assignment_created {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"An Azure RBAC role assignment was created. Review Owner / Contributor / User Access Administrator grants at subscription scope.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Privilege Escalation, Persistence\"\n    mitre_attack_technique = \"T1098.003\"\n    false_positives = \"IaC pipelines and PIM activations.\"\n    reference = \"https://attack.mitre.org/techniques/T1098/003/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.authorization\\/roleassignments\\/write/ nocase\n\n  outcome:\n    $risk_score = 50\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "azure_sql_firewall_or_audit_weakened",
+   "path": "rules/cloud/azure/azure_sql_firewall_or_audit_weakened.yaral",
+   "area": "cloud/azure",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Microsoft Azure",
+   "description": "Azure SQL firewall rules written, or auditing / Defender for SQL / TDE settings changed. Review for 0.0.0.0-255.255.255.255 rules and 'Disabled' states.",
+   "false_positives": "Approved IaC changes.",
+   "tactics": [
+    "Defense Evasion"
+   ],
+   "techniques": [
+    "T1562.007",
+    "T1562.008"
+   ],
+   "source": "rule azure_sql_firewall_or_audit_weakened {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Azure SQL firewall rules written, or auditing / Defender for SQL / TDE settings changed. Review for 0.0.0.0-255.255.255.255 rules and 'Disabled' states.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Defense Evasion\"\n    mitre_attack_technique = \"T1562.007, T1562.008\"\n    false_positives = \"Approved IaC changes.\"\n    reference = \"https://attack.mitre.org/techniques/T1562/007/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.sql\\/servers\\/(firewallrules\\/write|auditingsettings\\/write|securityalertpolicies\\/write|databases\\/auditingsettings\\/write|databases\\/transparentdataencryption\\/write)/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
    "name": "azure_storage_keys_listed",
    "path": "rules/cloud/azure/azure_storage_keys_listed.yaral",
    "area": "cloud/azure",
@@ -544,6 +764,25 @@
     "T1552"
    ],
    "source": "rule azure_storage_keys_listed {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Storage account access keys listed - full data-plane access to the account.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Credential Access\"\n    mitre_attack_technique = \"T1552\"\n    false_positives = \"Legacy tools (Storage Explorer with key auth).\"\n    reference = \"https://attack.mitre.org/techniques/T1552/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.storage\\/storageaccounts\\/listkeys\\/action/ nocase\n\n  outcome:\n    $risk_score = 50\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "azure_storage_public_access_changed",
+   "path": "rules/cloud/azure/azure_storage_public_access_changed.yaral",
+   "area": "cloud/azure",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Microsoft Azure",
+   "description": "Storage account or blob container configuration written. Review for allowBlobPublicAccess=true, container publicAccess Blob/Container, or network defaultAction Allow.",
+   "false_positives": "Routine storage changes - pair with Azure Policy 'public access should be disallowed'.",
+   "tactics": [
+    "Exfiltration",
+    "Defense Evasion"
+   ],
+   "techniques": [
+    "T1530",
+    "T1562.007"
+   ],
+   "source": "rule azure_storage_public_access_changed {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Storage account or blob container configuration written. Review for allowBlobPublicAccess=true, container publicAccess Blob/Container, or network defaultAction Allow.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Exfiltration, Defense Evasion\"\n    mitre_attack_technique = \"T1530, T1562.007\"\n    false_positives = \"Routine storage changes - pair with Azure Policy 'public access should be disallowed'.\"\n    reference = \"https://attack.mitre.org/techniques/T1530/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.storage\\/storageaccounts\\/(write|blobservices\\/containers\\/write)/ nocase\n    (\n      $e.target.resource.attribute.labels[\"requestbody\"] = /(allowBlobPublicAccess.{0,3}true|publicAccess.{0,4}(Blob|Container)|defaultAction.{0,4}Allow)/ nocase or\n      $e.metadata.description = /(allowBlobPublicAccess.{0,3}true|publicAccess.{0,4}(Blob|Container)|defaultAction.{0,4}Allow)/ nocase\n    )\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "azure_vm_run_command",
@@ -563,6 +802,42 @@
    "source": "rule azure_vm_run_command {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"VM Run Command invoked - executes scripts as SYSTEM/root on Azure VMs from the control plane.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Execution\"\n    mitre_attack_technique = \"T1651\"\n    false_positives = \"Admin troubleshooting and some automation.\"\n    reference = \"https://attack.mitre.org/techniques/T1651/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.compute\\/virtualmachines\\/(runcommand\\/action|runcommands\\/write)/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "azure_webapp_publishing_credentials",
+   "path": "rules/cloud/azure/azure_webapp_publishing_credentials.yaral",
+   "area": "cloud/azure",
+   "severity": "MEDIUM",
+   "status": "stable",
+   "platform": "Microsoft Azure",
+   "description": "App Service / Function publishing profile, app settings or function keys read - app settings routinely contain connection strings and API keys.",
+   "false_positives": "Developers deploying from an IDE.",
+   "tactics": [
+    "Credential Access"
+   ],
+   "techniques": [
+    "T1552.001"
+   ],
+   "source": "rule azure_webapp_publishing_credentials {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"App Service / Function publishing profile, app settings or function keys read - app settings routinely contain connection strings and API keys.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Credential Access\"\n    mitre_attack_technique = \"T1552.001\"\n    false_positives = \"Developers deploying from an IDE.\"\n    reference = \"https://attack.mitre.org/techniques/T1552/001/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.web\\/sites\\/(slots\\/)?(publishxml|config\\/list|host\\/listkeys|functions\\/listkeys)\\/action/ nocase\n\n  outcome:\n    $risk_score = 50\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "entra_anonymous_ip_sign_in",
+   "path": "rules/cloud/entra_id/entra_anonymous_ip_sign_in.yaral",
+   "area": "cloud/entra_id",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Microsoft Entra ID",
+   "description": "Entra ID Protection flagged a sign-in from an anonymized IP (Tor exit node or anonymizing VPN).",
+   "false_positives": "Privacy-conscious users - block anonymizers with Conditional Access if policy allows.",
+   "tactics": [
+    "Initial Access",
+    "Command and Control"
+   ],
+   "techniques": [
+    "T1078.004",
+    "T1090.003"
+   ],
+   "source": "rule entra_anonymous_ip_sign_in {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Entra ID Protection flagged a sign-in from an anonymized IP (Tor exit node or anonymizing VPN).\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Microsoft Entra ID\"\n    data_source = \"Entra ID audit & sign-in logs\"\n    mitre_attack_tactic = \"Initial Access, Command and Control\"\n    mitre_attack_technique = \"T1078.004, T1090.003\"\n    false_positives = \"Privacy-conscious users - block anonymizers with Conditional Access if policy allows.\"\n    reference = \"https://attack.mitre.org/techniques/T1078/004/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_name = /identity protection|entra|azure ad/ nocase\n    (\n      $e.security_result.rule_name = /anonymizedIPAddress|anonymous ip/ nocase or\n      $e.security_result.summary = /anonymous ip/ nocase\n    )\n    $e.principal.user.userid = $user\n\n  match:\n    $user over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $target_users = array_distinct($e.target.user.userid)\n    $source_ips = array_distinct($e.principal.ip)\n    $target_hosts = array_distinct($e.target.hostname)\n    $products = array_distinct($e.metadata.product_name)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    $e\n}\n"
+  },
+  {
    "name": "entra_app_consent_granted",
    "path": "rules/cloud/entra_id/entra_app_consent_granted.yaral",
    "area": "cloud/entra_id",
@@ -579,6 +854,25 @@
     "T1528"
    ],
    "source": "rule entra_app_consent_granted {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"A user or admin consented to an application - illicit consent grants give attackers persistent mailbox / file access without a password.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Entra ID\"\n    data_source = \"Entra ID audit & sign-in logs\"\n    mitre_attack_tactic = \"Credential Access, Persistence\"\n    mitre_attack_technique = \"T1528\"\n    false_positives = \"Legitimate SaaS onboarding. Restrict user consent in tenant settings.\"\n    reference = \"https://attack.mitre.org/techniques/T1528/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /^Consent to application$/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "entra_app_only_permission_granted",
+   "path": "rules/cloud/entra_id/entra_app_only_permission_granted.yaral",
+   "area": "cloud/entra_id",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Microsoft Entra ID",
+   "description": "An application (app-only) permission was granted to a service principal. App-only Graph permissions like Mail.Read apply to the entire tenant without a user.",
+   "false_positives": "Onboarding of sanctioned integrations - keep an allowlist of app IDs.",
+   "tactics": [
+    "Persistence",
+    "Privilege Escalation"
+   ],
+   "techniques": [
+    "T1098.003",
+    "T1528"
+   ],
+   "source": "rule entra_app_only_permission_granted {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"An application (app-only) permission was granted to a service principal. App-only Graph permissions like Mail.Read apply to the entire tenant without a user.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Entra ID\"\n    data_source = \"Entra ID audit & sign-in logs\"\n    mitre_attack_tactic = \"Persistence, Privilege Escalation\"\n    mitre_attack_technique = \"T1098.003, T1528\"\n    false_positives = \"Onboarding of sanctioned integrations - keep an allowlist of app IDs.\"\n    reference = \"https://attack.mitre.org/techniques/T1098/003/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /^Add app role assignment to service principal$/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "entra_bulk_user_deletion",
@@ -632,6 +926,23 @@
     "T1098.003"
    ],
    "source": "rule entra_directory_role_assigned {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"A directory role (e.g. Global Administrator) was assigned directly or as PIM-eligible.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Entra ID\"\n    data_source = \"Entra ID audit & sign-in logs\"\n    mitre_attack_tactic = \"Privilege Escalation, Persistence\"\n    mitre_attack_technique = \"T1098.003\"\n    false_positives = \"Identity team onboarding. Permanent assignments should be rare when PIM is used.\"\n    reference = \"https://attack.mitre.org/techniques/T1098/003/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /^Add (eligible )?member to role/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "entra_federated_credential_added",
+   "path": "rules/cloud/entra_id/entra_federated_credential_added.yaral",
+   "area": "cloud/entra_id",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Microsoft Entra ID",
+   "description": "A federated identity credential was added to an app registration (workload identity federation) - lets an external OIDC issuer mint tokens for the app. A secretless backdoor.",
+   "false_positives": "DevOps teams adopting GitHub Actions OIDC - verify the issuer and subject.",
+   "tactics": [
+    "Persistence"
+   ],
+   "techniques": [
+    "T1098.001"
+   ],
+   "source": "rule entra_federated_credential_added {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"A federated identity credential was added to an app registration (workload identity federation) - lets an external OIDC issuer mint tokens for the app. A secretless backdoor.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Entra ID\"\n    data_source = \"Entra ID audit & sign-in logs\"\n    mitre_attack_tactic = \"Persistence\"\n    mitre_attack_technique = \"T1098.001\"\n    false_positives = \"DevOps teams adopting GitHub Actions OIDC - verify the issuer and subject.\"\n    reference = \"https://attack.mitre.org/techniques/T1098/001/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /federated identity credential/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "entra_federation_settings_changed",
@@ -723,6 +1034,25 @@
    "source": "rule entra_mfa_method_changed {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"A user registered or deleted security info (MFA method). Attackers who phish a session register their own authenticator.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Microsoft Entra ID\"\n    data_source = \"Entra ID audit & sign-in logs\"\n    mitre_attack_tactic = \"Persistence, Defense Evasion\"\n    mitre_attack_technique = \"T1556.006, T1098.005\"\n    false_positives = \"New joiners and phone replacements. Prioritise when preceded by a risky sign-in.\"\n    reference = \"https://attack.mitre.org/techniques/T1556/006/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /^(User registered security info|User deleted security info|User changed default security info)$/ nocase\n\n  outcome:\n    $risk_score = 50\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "entra_sensitive_group_member_added",
+   "path": "rules/cloud/entra_id/entra_sensitive_group_member_added.yaral",
+   "area": "cloud/entra_id",
+   "severity": "MEDIUM",
+   "status": "stable",
+   "platform": "Microsoft Entra ID",
+   "description": "Member added to a group whose name indicates privilege or a Conditional Access exclusion (admin, privileged, PIM, break-glass, exclude, bypass). CA exclusion groups are a quiet MFA bypass.",
+   "false_positives": "Identity team changes - adapt keywords to your naming.",
+   "tactics": [
+    "Persistence",
+    "Privilege Escalation",
+    "Defense Evasion"
+   ],
+   "techniques": [
+    "T1098"
+   ],
+   "source": "rule entra_sensitive_group_member_added {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Member added to a group whose name indicates privilege or a Conditional Access exclusion (admin, privileged, PIM, break-glass, exclude, bypass). CA exclusion groups are a quiet MFA bypass.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Microsoft Entra ID\"\n    data_source = \"Entra ID audit & sign-in logs\"\n    mitre_attack_tactic = \"Persistence, Privilege Escalation, Defense Evasion\"\n    mitre_attack_technique = \"T1098\"\n    false_positives = \"Identity team changes - adapt keywords to your naming.\"\n    reference = \"https://attack.mitre.org/techniques/T1098/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /^Add member to group$/ nocase\n    (\n      $e.target.group.group_display_name = /(admin|privileged|pim|break-?glass|exclu|bypass|global|tier ?0)/ nocase or\n      $e.target.resource.name = /(admin|privileged|pim|break-?glass|exclu|bypass|global|tier ?0)/ nocase\n    )\n\n  outcome:\n    $risk_score = 50\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
    "name": "entra_sp_credentials_added",
    "path": "rules/cloud/entra_id/entra_sp_credentials_added.yaral",
    "area": "cloud/entra_id",
@@ -738,6 +1068,26 @@
     "T1098.001"
    ],
    "source": "rule entra_sp_credentials_added {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"New secret or certificate added to a service principal / app registration - the Solorigate-style backdoor.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Entra ID\"\n    data_source = \"Entra ID audit & sign-in logs\"\n    mitre_attack_tactic = \"Persistence\"\n    mitre_attack_technique = \"T1098.001\"\n    false_positives = \"Secret rotation by app owners.\"\n    reference = \"https://attack.mitre.org/techniques/T1098/001/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /^(Add service principal credentials|Update application . Certificates and secrets management)$/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "entra_token_theft_risk_detection",
+   "path": "rules/cloud/entra_id/entra_token_theft_risk_detection.yaral",
+   "area": "cloud/entra_id",
+   "severity": "HIGH",
+   "status": "experimental",
+   "platform": "Microsoft Entra ID",
+   "description": "Entra ID Protection detections indicating stolen tokens or replayed sessions (anomalous token, token issuer anomaly, attacker/adversary-in-the-middle). The signal behind AiTM phishing - MFA does not stop it.",
+   "false_positives": "Low. Revoke sessions; a password reset alone does not kill stolen tokens.",
+   "tactics": [
+    "Credential Access",
+    "Defense Evasion"
+   ],
+   "techniques": [
+    "T1539",
+    "T1550.001",
+    "T1557"
+   ],
+   "source": "rule entra_token_theft_risk_detection {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Entra ID Protection detections indicating stolen tokens or replayed sessions (anomalous token, token issuer anomaly, attacker/adversary-in-the-middle). The signal behind AiTM phishing - MFA does not stop it.\"\n    severity = \"HIGH\"\n    status = \"experimental\"\n    platform = \"Microsoft Entra ID\"\n    data_source = \"Entra ID audit & sign-in logs\"\n    mitre_attack_tactic = \"Credential Access, Defense Evasion\"\n    mitre_attack_technique = \"T1539, T1550.001, T1557\"\n    false_positives = \"Low. Revoke sessions; a password reset alone does not kill stolen tokens.\"\n    reference = \"https://attack.mitre.org/techniques/T1539/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_name = /identity protection|entra|azure ad/ nocase\n    (\n      $e.security_result.rule_name = /(anomalousToken|tokenIssuerAnomaly|attackerinTheMiddle|adversaryInTheMiddle|anomalous token|token issuer|in-the-middle)/ nocase or\n      $e.security_result.summary = /(anomalous token|token issuer anomaly|in-the-middle)/ nocase\n    )\n    $e.principal.user.userid = $user\n\n  match:\n    $user over 1h\n\n  outcome:\n    $risk_score = max(75)\n    $hosts = array_distinct($e.principal.hostname)\n    $users = array_distinct($e.principal.user.userid)\n    $threats = array_distinct($e.security_result.threat_name)\n    $rule_names = array_distinct($e.security_result.rule_name)\n    $summaries = array_distinct($e.security_result.summary)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "gcp_bucket_iam_changed",
@@ -985,6 +1335,151 @@
    "source": "rule m365_mass_file_download {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"One user downloaded 300+ files from SharePoint / OneDrive within 30 minutes.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft 365\"\n    data_source = \"Microsoft 365 Management Activity (Unified Audit Log)\"\n    mitre_attack_tactic = \"Collection, Exfiltration\"\n    mitre_attack_technique = \"T1530\"\n    false_positives = \"Sync clients after device rebuild, migrations.\"\n    reference = \"https://attack.mitre.org/techniques/T1530/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /^(FileDownloaded|FileSyncDownloadedFull)$/ nocase\n    $e.principal.user.userid = $user\n\n  match:\n    $user over 30m\n\n  outcome:\n    $risk_score = max(75)\n    $actors = array_distinct($e.principal.user.userid)\n    $operations = array_distinct($e.metadata.product_event_type)\n    $target_resources = array_distinct($e.target.resource.name)\n    $source_ips = array_distinct($e.principal.ip)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #e >= 300\n}\n"
   },
   {
+   "name": "m365_sharepoint_mass_deletion",
+   "path": "rules/cloud/m365/m365_sharepoint_mass_deletion.yaral",
+   "area": "cloud/m365",
+   "severity": "MEDIUM",
+   "status": "stable",
+   "platform": "Microsoft 365",
+   "description": "One user deletes 500+ files from SharePoint/OneDrive within an hour - insider sabotage, cloud ransomware or track covering.",
+   "false_positives": "Planned clean-ups and migrations.",
+   "tactics": [
+    "Impact"
+   ],
+   "techniques": [
+    "T1485"
+   ],
+   "source": "rule m365_sharepoint_mass_deletion {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"One user deletes 500+ files from SharePoint/OneDrive within an hour - insider sabotage, cloud ransomware or track covering.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Microsoft 365\"\n    data_source = \"Microsoft 365 Management Activity (Unified Audit Log)\"\n    mitre_attack_tactic = \"Impact\"\n    mitre_attack_technique = \"T1485\"\n    false_positives = \"Planned clean-ups and migrations.\"\n    reference = \"https://attack.mitre.org/techniques/T1485/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /^(FileDeleted|FileDeletedFirstStageRecycleBin|FileDeletedSecondStageRecycleBin|FileRecycled)$/ nocase\n    $e.principal.user.userid = $user\n\n  match:\n    $user over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $actors = array_distinct($e.principal.user.userid)\n    $operations = array_distinct($e.metadata.product_event_type)\n    $target_resources = array_distinct($e.target.resource.name)\n    $source_ips = array_distinct($e.principal.ip)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #e >= 500\n}\n"
+  },
+  {
+   "name": "m365_sharing_with_personal_domain",
+   "path": "rules/cloud/m365/m365_sharing_with_personal_domain.yaral",
+   "area": "cloud/m365",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Microsoft 365",
+   "description": "SharePoint/OneDrive sharing invitations to free-mail domains (gmail, outlook.com, yahoo, proton...). One of the most common insider exfiltration paths.",
+   "false_positives": "Contractors using personal addresses - prefer guest accounts.",
+   "tactics": [
+    "Exfiltration"
+   ],
+   "techniques": [
+    "T1567",
+    "T1537"
+   ],
+   "source": "rule m365_sharing_with_personal_domain {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"SharePoint/OneDrive sharing invitations to free-mail domains (gmail, outlook.com, yahoo, proton...). One of the most common insider exfiltration paths.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Microsoft 365\"\n    data_source = \"Microsoft 365 Management Activity (Unified Audit Log)\"\n    mitre_attack_tactic = \"Exfiltration\"\n    mitre_attack_technique = \"T1567, T1537\"\n    false_positives = \"Contractors using personal addresses - prefer guest accounts.\"\n    reference = \"https://attack.mitre.org/techniques/T1567/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_event_type = /^(SharingInvitationCreated|AddedToSecureLink|SharingSet)$/ nocase\n    (\n      $e.target.user.email_addresses = /@(gmail|outlook|hotmail|live|yahoo|icloud|proton(mail)?|aol|gmx|yandex|zoho)\\./ nocase or\n      $e.target.user.userid = /@(gmail|outlook|hotmail|live|yahoo|icloud|proton(mail)?|aol|gmx|yandex|zoho)\\./ nocase\n    )\n\n  outcome:\n    $risk_score = 50\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "m365_teams_external_impersonation",
+   "path": "rules/cloud/m365/m365_teams_external_impersonation.yaral",
+   "area": "cloud/m365",
+   "severity": "HIGH",
+   "status": "experimental",
+   "platform": "Microsoft 365",
+   "description": "A Teams chat started by an external tenant user whose display name poses as help desk, IT support, security or Microsoft. The opening move of Teams-based phishing and ransomware 'help desk' callbacks.",
+   "false_positives": "Genuine vendor support over Teams federation. Restrict external access to allow-listed domains.",
+   "tactics": [
+    "Initial Access"
+   ],
+   "techniques": [
+    "T1566.003",
+    "T1656"
+   ],
+   "source": "rule m365_teams_external_impersonation {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"A Teams chat started by an external tenant user whose display name poses as help desk, IT support, security or Microsoft. The opening move of Teams-based phishing and ransomware 'help desk' callbacks.\"\n    severity = \"HIGH\"\n    status = \"experimental\"\n    platform = \"Microsoft 365\"\n    data_source = \"Microsoft 365 Management Activity (Unified Audit Log)\"\n    mitre_attack_tactic = \"Initial Access\"\n    mitre_attack_technique = \"T1566.003, T1656\"\n    false_positives = \"Genuine vendor support over Teams federation. Restrict external access to allow-listed domains.\"\n    reference = \"https://attack.mitre.org/techniques/T1566/003/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_event_type = /^(ChatCreated|MessageSent|MessageCreatedHasLink)$/ nocase\n    $e.metadata.product_name = /teams/ nocase\n    $e.principal.user.user_display_name = /(help ?desk|it support|service desk|security|microsoft|technical support|administrator)/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "mdca_activity_from_anonymous_proxy",
+   "path": "rules/cloudapps/mdca/mdca_activity_from_anonymous_proxy.yaral",
+   "area": "cloudapps/mdca",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Microsoft Defender for Cloud Apps",
+   "description": "Cloud app activity that Defender for Cloud Apps attributes to an anonymous proxy or Tor exit node.",
+   "false_positives": "Users on privacy VPNs.",
+   "tactics": [
+    "Initial Access",
+    "Defense Evasion"
+   ],
+   "techniques": [
+    "T1090.003",
+    "T1078.004"
+   ],
+   "source": "rule mdca_activity_from_anonymous_proxy {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Cloud app activity that Defender for Cloud Apps attributes to an anonymous proxy or Tor exit node.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Microsoft Defender for Cloud Apps\"\n    data_source = \"Defender for Cloud Apps activity log (Microsoft Graph / Defender XDR integration)\"\n    mitre_attack_tactic = \"Initial Access, Defense Evasion\"\n    mitre_attack_technique = \"T1090.003, T1078.004\"\n    false_positives = \"Users on privacy VPNs.\"\n    reference = \"https://attack.mitre.org/techniques/T1090/003/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_name = /cloud app/ nocase\n    (\n      $e.principal.ip_geo_artifact.network.carrier_name = /(tor|anonymous|proxy)/ nocase or\n      $e.security_result.category_details = /(anonymous proxy|tor)/ nocase\n    )\n    $e.principal.user.userid = $user\n\n  match:\n    $user over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $actors = array_distinct($e.principal.user.userid)\n    $operations = array_distinct($e.metadata.product_event_type)\n    $target_resources = array_distinct($e.target.resource.name)\n    $source_ips = array_distinct($e.principal.ip)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "mdca_high_severity_alert",
+   "path": "rules/cloudapps/mdca/mdca_high_severity_alert.yaral",
+   "area": "cloudapps/mdca",
+   "severity": "HIGH",
+   "status": "experimental",
+   "platform": "Microsoft Defender for Cloud Apps",
+   "description": "High severity Defender for Cloud Apps alert (impossible travel, mass download, ransomware activity, suspicious inbox manipulation, OAuth app anomalies...).",
+   "false_positives": "Tune policies inside Defender for Cloud Apps.",
+   "tactics": [
+    "Multiple"
+   ],
+   "techniques": [
+    "Multiple"
+   ],
+   "source": "rule mdca_high_severity_alert {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"High severity Defender for Cloud Apps alert (impossible travel, mass download, ransomware activity, suspicious inbox manipulation, OAuth app anomalies...).\"\n    severity = \"HIGH\"\n    status = \"experimental\"\n    platform = \"Microsoft Defender for Cloud Apps\"\n    data_source = \"Defender for Cloud Apps activity log (Microsoft Graph / Defender XDR integration)\"\n    mitre_attack_tactic = \"Multiple\"\n    mitre_attack_technique = \"Multiple\"\n    false_positives = \"Tune policies inside Defender for Cloud Apps.\"\n    reference = \"https://attack.mitre.org/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_name = /cloud app/ nocase\n    (\n      $e.security_result.severity = \"HIGH\" or\n      $e.security_result.severity = \"CRITICAL\"\n    )\n    $e.principal.user.userid = $user\n\n  match:\n    $user over 1h\n\n  outcome:\n    $risk_score = max(75)\n    $hosts = array_distinct($e.principal.hostname)\n    $users = array_distinct($e.principal.user.userid)\n    $threats = array_distinct($e.security_result.threat_name)\n    $rule_names = array_distinct($e.security_result.rule_name)\n    $summaries = array_distinct($e.security_result.summary)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "mdca_mass_download",
+   "path": "rules/cloudapps/mdca/mdca_mass_download.yaral",
+   "area": "cloudapps/mdca",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Microsoft Defender for Cloud Apps",
+   "description": "One account downloads 200+ files from any connected SaaS app (SharePoint, Box, Salesforce, Google Workspace...) within an hour.",
+   "false_positives": "Sync clients on new devices and reporting exports.",
+   "tactics": [
+    "Collection",
+    "Exfiltration"
+   ],
+   "techniques": [
+    "T1530",
+    "T1567"
+   ],
+   "source": "rule mdca_mass_download {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"One account downloads 200+ files from any connected SaaS app (SharePoint, Box, Salesforce, Google Workspace...) within an hour.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Microsoft Defender for Cloud Apps\"\n    data_source = \"Defender for Cloud Apps activity log (Microsoft Graph / Defender XDR integration)\"\n    mitre_attack_tactic = \"Collection, Exfiltration\"\n    mitre_attack_technique = \"T1530, T1567\"\n    false_positives = \"Sync clients on new devices and reporting exports.\"\n    reference = \"https://attack.mitre.org/techniques/T1530/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_name = /cloud app/ nocase\n    $e.metadata.product_event_type = /(FileDownloaded|Download|Export)/ nocase\n    $e.principal.user.userid = $user\n\n  match:\n    $user over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $actors = array_distinct($e.principal.user.userid)\n    $operations = array_distinct($e.metadata.product_event_type)\n    $target_resources = array_distinct($e.target.resource.name)\n    $source_ips = array_distinct($e.principal.ip)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #e >= 200\n}\n"
+  },
+  {
+   "name": "azure_sql_destructive_or_privilege_statement",
+   "path": "rules/database/azure_sql/azure_sql_destructive_or_privilege_statement.yaral",
+   "area": "database/azure_sql",
+   "severity": "HIGH",
+   "status": "experimental",
+   "platform": "Azure SQL Database",
+   "description": "DROP/TRUNCATE TABLE, DELETE without WHERE, privileged role grants or xp_cmdshell in Azure SQL audit logs.",
+   "false_positives": "Schema deployments from release pipelines.",
+   "tactics": [
+    "Impact",
+    "Privilege Escalation"
+   ],
+   "techniques": [
+    "T1485",
+    "T1565.001",
+    "T1098"
+   ],
+   "source": "rule azure_sql_destructive_or_privilege_statement {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"DROP/TRUNCATE TABLE, DELETE without WHERE, privileged role grants or xp_cmdshell in Azure SQL audit logs.\"\n    severity = \"HIGH\"\n    status = \"experimental\"\n    platform = \"Azure SQL Database\"\n    data_source = \"Azure SQL auditing (SQLSecurityAuditEvents) via Azure diagnostic settings\"\n    mitre_attack_tactic = \"Impact, Privilege Escalation\"\n    mitre_attack_technique = \"T1485, T1565.001, T1098\"\n    false_positives = \"Schema deployments from release pipelines.\"\n    reference = \"https://attack.mitre.org/techniques/T1485/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_name = /azure sql|sql database/ nocase\n    (\n      $e.target.process.command_line = /\\b(drop|truncate)\\s+table\\b|^\\s*delete\\s+from\\s+\\S+\\s*;?\\s*$|(alter\\s+(server\\s+)?role|sp_addsrvrolemember|sp_addrolemember).*\\b(sysadmin|db_owner|securityadmin)\\b|xp_cmdshell/ nocase or\n      $e.target.resource.attribute.labels[\"statement\"] = /\\b(drop|truncate)\\s+table\\b|^\\s*delete\\s+from\\s+\\S+\\s*;?\\s*$|(alter\\s+(server\\s+)?role|sp_addsrvrolemember|sp_addrolemember).*\\b(sysadmin|db_owner|securityadmin)\\b|xp_cmdshell/ nocase\n    )\n\n  outcome:\n    $risk_score = 75\n    $db_user = $e.principal.user.userid\n    $db_server = $e.target.hostname\n    $db_object = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "azure_sql_failed_login_burst",
+   "path": "rules/database/azure_sql/azure_sql_failed_login_burst.yaral",
+   "area": "database/azure_sql",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Azure SQL Database",
+   "description": "20+ failed authentications against Azure SQL from one client within an hour (SQL auditing).",
+   "false_positives": "Applications deployed with a wrong connection string.",
+   "tactics": [
+    "Credential Access"
+   ],
+   "techniques": [
+    "T1110"
+   ],
+   "source": "rule azure_sql_failed_login_burst {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"20+ failed authentications against Azure SQL from one client within an hour (SQL auditing).\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Azure SQL Database\"\n    data_source = \"Azure SQL auditing (SQLSecurityAuditEvents) via Azure diagnostic settings\"\n    mitre_attack_tactic = \"Credential Access\"\n    mitre_attack_technique = \"T1110\"\n    false_positives = \"Applications deployed with a wrong connection string.\"\n    reference = \"https://attack.mitre.org/techniques/T1110/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_name = /azure sql|sql database/ nocase\n    $e.metadata.event_type = \"USER_LOGIN\"\n    $e.security_result.action = \"BLOCK\"\n    $e.principal.ip = $src\n\n  match:\n    $src over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $db_users = array_distinct($e.principal.user.userid)\n    $client_ips = array_distinct($e.principal.ip)\n    $db_servers = array_distinct($e.target.hostname)\n    $db_objects = array_distinct($e.target.resource.name)\n    $policy_rules = array_distinct($e.security_result.rule_name)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #e >= 20\n}\n"
+  },
+  {
    "name": "dam_audit_disabled",
    "path": "rules/database/guardium/dam_audit_disabled.yaral",
    "area": "database/guardium",
@@ -1191,6 +1686,63 @@
     "T1078"
    ],
    "source": "rule dam_service_account_interactive_tool {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"An application/service DB account used from an interactive client tool (SSMS, sqlplus, DBeaver, Toad ...) - stolen application credentials used by a human.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"IBM Guardium DAM\"\n    data_source = \"IBM Guardium syslog (see docs/FIELD_MAPPING.md)\"\n    mitre_attack_tactic = \"Initial Access, Defense Evasion\"\n    mitre_attack_technique = \"T1078\"\n    false_positives = \"DBAs troubleshooting with app credentials (bad practice). Adjust account naming regex.\"\n    reference = \"https://attack.mitre.org/techniques/T1078/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_name = /guardium/ nocase\n    $e.principal.user.userid = /^(app|svc|srv)[_.-]/ nocase\n    $e.target.resource.attribute.labels[\"Source Program\"] = /(sqlplus|ssms|toad|dbeaver|sql ?developer|heidisql|navicat|datagrip|sqlcmd|management studio)/ nocase\n\n  outcome:\n    $risk_score = 50\n    $db_user = $e.principal.user.userid\n    $db_server = $e.target.hostname\n    $db_object = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "mdc_defender_plan_disabled",
+   "path": "rules/defender/cloud/mdc_defender_plan_disabled.yaral",
+   "area": "defender/cloud",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Microsoft Defender for Cloud",
+   "description": "A Defender for Cloud plan was changed (Microsoft.Security/pricings/write). Attackers with Owner rights downgrade workload protection to Free before acting.",
+   "false_positives": "Approved cost changes - every change here should be reviewed by security.",
+   "tactics": [
+    "Defense Evasion"
+   ],
+   "techniques": [
+    "T1562.001"
+   ],
+   "source": "rule mdc_defender_plan_disabled {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"A Defender for Cloud plan was changed (Microsoft.Security/pricings/write). Attackers with Owner rights downgrade workload protection to Free before acting.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Defender for Cloud\"\n    data_source = \"Defender for Cloud alerts and Azure Activity\"\n    mitre_attack_tactic = \"Defense Evasion\"\n    mitre_attack_technique = \"T1562.001\"\n    false_positives = \"Approved cost changes - every change here should be reviewed by security.\"\n    reference = \"https://attack.mitre.org/techniques/T1562/001/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.security\\/pricings\\/write/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "mdc_high_severity_workload_alert",
+   "path": "rules/defender/cloud/mdc_high_severity_workload_alert.yaral",
+   "area": "defender/cloud",
+   "severity": "HIGH",
+   "status": "experimental",
+   "platform": "Microsoft Defender for Cloud",
+   "description": "High severity Defender for Cloud alert (Servers, Containers/Kubernetes, Storage, Key Vault, SQL, App Service, Resource Manager). Covers container breakout and cloud workload implants detected by Microsoft's analytics.",
+   "false_positives": "Tune in Defender for Cloud.",
+   "tactics": [
+    "Execution",
+    "Privilege Escalation"
+   ],
+   "techniques": [
+    "T1610",
+    "T1611",
+    "T1078.004"
+   ],
+   "source": "rule mdc_high_severity_workload_alert {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"High severity Defender for Cloud alert (Servers, Containers/Kubernetes, Storage, Key Vault, SQL, App Service, Resource Manager). Covers container breakout and cloud workload implants detected by Microsoft's analytics.\"\n    severity = \"HIGH\"\n    status = \"experimental\"\n    platform = \"Microsoft Defender for Cloud\"\n    data_source = \"Defender for Cloud alerts and Azure Activity\"\n    mitre_attack_tactic = \"Execution, Privilege Escalation\"\n    mitre_attack_technique = \"T1610, T1611, T1078.004\"\n    false_positives = \"Tune in Defender for Cloud.\"\n    reference = \"https://attack.mitre.org/techniques/T1610/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_name = /defender for cloud|azure security center|azure defender/ nocase\n    (\n      $e.security_result.severity = \"HIGH\" or\n      $e.security_result.severity = \"CRITICAL\"\n    )\n    $e.target.resource.name = $resource\n\n  match:\n    $resource over 1h\n\n  outcome:\n    $risk_score = max(75)\n    $hosts = array_distinct($e.principal.hostname)\n    $users = array_distinct($e.principal.user.userid)\n    $threats = array_distinct($e.security_result.threat_name)\n    $rule_names = array_distinct($e.security_result.rule_name)\n    $summaries = array_distinct($e.security_result.summary)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "mdi_domain_compromise_alert",
+   "path": "rules/defender/identity/mdi_domain_compromise_alert.yaral",
+   "area": "defender/identity",
+   "severity": "CRITICAL",
+   "status": "experimental",
+   "platform": "Microsoft Defender for Identity",
+   "description": "Defender for Identity alerts that mean domain compromise - DCSync, forged/Golden tickets, Kerberoasting, pass-the-hash/ticket, DCShadow, NTLM relay, honeytoken use, skeleton key.",
+   "false_positives": "Authorized penetration tests only.",
+   "tactics": [
+    "Credential Access",
+    "Lateral Movement"
+   ],
+   "techniques": [
+    "T1003.006",
+    "T1558",
+    "T1550"
+   ],
+   "source": "rule mdi_domain_compromise_alert {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Defender for Identity alerts that mean domain compromise - DCSync, forged/Golden tickets, Kerberoasting, pass-the-hash/ticket, DCShadow, NTLM relay, honeytoken use, skeleton key.\"\n    severity = \"CRITICAL\"\n    status = \"experimental\"\n    platform = \"Microsoft Defender for Identity\"\n    data_source = \"Defender for Identity alerts (Microsoft Graph security API)\"\n    mitre_attack_tactic = \"Credential Access, Lateral Movement\"\n    mitre_attack_technique = \"T1003.006, T1558, T1550\"\n    false_positives = \"Authorized penetration tests only.\"\n    reference = \"https://attack.mitre.org/techniques/T1003/006/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_name = /defender for identity|advanced threat protection/ nocase\n    (\n      $e.security_result.summary = /(dcsync|replication|golden ticket|forged|kerberoast|pass-the-hash|pass-the-ticket|dcshadow|ntlm relay|honeytoken|skeleton key|encryption downgrade)/ nocase or\n      $e.security_result.rule_name = /(dcsync|replication|golden ticket|forged|kerberoast|pass-the-hash|pass-the-ticket|dcshadow|ntlm relay|honeytoken|skeleton key|encryption downgrade)/ nocase\n    )\n    $e.principal.hostname = $host\n\n  match:\n    $host over 1h\n\n  outcome:\n    $risk_score = max(90)\n    $hosts = array_distinct($e.principal.hostname)\n    $users = array_distinct($e.principal.user.userid)\n    $threats = array_distinct($e.security_result.threat_name)\n    $rule_names = array_distinct($e.security_result.rule_name)\n    $summaries = array_distinct($e.security_result.summary)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "dlp_email_to_personal_domain",
@@ -1551,6 +2103,147 @@
    "source": "rule s1_threat_not_mitigated {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"SentinelOne threat that was not mitigated (detect-only or mitigation failed).\"\n    severity = \"HIGH\"\n    status = \"experimental\"\n    platform = \"SentinelOne Singularity\"\n    data_source = \"SentinelOne threats / activities\"\n    mitre_attack_tactic = \"Multiple\"\n    mitre_attack_technique = \"Multiple\"\n    false_positives = \"Detect-only policy groups.\"\n    reference = \"https://attack.mitre.org/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.vendor_name = /sentinel ?one/ nocase\n    $e.security_result.category = \"SOFTWARE_MALICIOUS\"\n    $e.security_result.action = \"ALLOW\"\n    $e.principal.hostname = $host\n\n  match:\n    $host over 1h\n\n  outcome:\n    $risk_score = max(75)\n    $hosts = array_distinct($e.principal.hostname)\n    $users = array_distinct($e.principal.user.userid)\n    $threats = array_distinct($e.security_result.threat_name)\n    $rule_names = array_distinct($e.security_result.rule_name)\n    $summaries = array_distinct($e.security_result.summary)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "o365_dlp_rule_match_burst",
+   "path": "rules/email/defender_o365/o365_dlp_rule_match_burst.yaral",
+   "area": "email/defender_o365",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Microsoft Defender for Office 365 / Exchange Online",
+   "description": "Three or more Purview DLP rule matches (DlpRuleMatch) for one user in an hour across Exchange, SharePoint, OneDrive and Teams.",
+   "false_positives": "Roles that routinely handle regulated data. Tune per policy.",
+   "tactics": [
+    "Exfiltration"
+   ],
+   "techniques": [
+    "Multiple"
+   ],
+   "source": "rule o365_dlp_rule_match_burst {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Three or more Purview DLP rule matches (DlpRuleMatch) for one user in an hour across Exchange, SharePoint, OneDrive and Teams.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Microsoft Defender for Office 365 / Exchange Online\"\n    data_source = \"Defender for Office 365 / Microsoft 365 Defender email events via the Microsoft Graph / Defender XDR integration\"\n    mitre_attack_tactic = \"Exfiltration\"\n    mitre_attack_technique = \"Multiple\"\n    false_positives = \"Roles that routinely handle regulated data. Tune per policy.\"\n    reference = \"https://attack.mitre.org/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_event_type = /^DlpRuleMatch$/ nocase\n    $e.principal.user.userid = $user\n\n  match:\n    $user over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $actors = array_distinct($e.principal.user.userid)\n    $operations = array_distinct($e.metadata.product_event_type)\n    $target_resources = array_distinct($e.target.resource.name)\n    $source_ips = array_distinct($e.principal.ip)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #e >= 3\n}\n"
+  },
+  {
+   "name": "o365_mailbox_audit_disabled",
+   "path": "rules/email/defender_o365/o365_mailbox_audit_disabled.yaral",
+   "area": "email/defender_o365",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Microsoft Defender for Office 365 / Exchange Online",
+   "description": "Mailbox auditing disabled, audit bypass association set, or admin audit log configuration changed. Removing the evidence trail before mailbox theft.",
+   "false_positives": "Practically none in production.",
+   "tactics": [
+    "Defense Evasion"
+   ],
+   "techniques": [
+    "T1562.008"
+   ],
+   "source": "rule o365_mailbox_audit_disabled {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Mailbox auditing disabled, audit bypass association set, or admin audit log configuration changed. Removing the evidence trail before mailbox theft.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Defender for Office 365 / Exchange Online\"\n    data_source = \"Defender for Office 365 / Microsoft 365 Defender email events via the Microsoft Graph / Defender XDR integration\"\n    mitre_attack_tactic = \"Defense Evasion\"\n    mitre_attack_technique = \"T1562.008\"\n    false_positives = \"Practically none in production.\"\n    reference = \"https://attack.mitre.org/techniques/T1562/008/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /^(Set-MailboxAuditBypassAssociation|Set-AdminAuditLogConfig)$/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "o365_mailbox_forwarding_set",
+   "path": "rules/email/defender_o365/o365_mailbox_forwarding_set.yaral",
+   "area": "email/defender_o365",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Microsoft Defender for Office 365 / Exchange Online",
+   "description": "Set-Mailbox with ForwardingSmtpAddress/ForwardingAddress, or a transport rule that redirects or BCCs mail. Mailbox-level forwarding copies every message silently and is invisible to the user.",
+   "false_positives": "Admins forwarding a leaver's mailbox to their manager. External destinations are the concern.",
+   "tactics": [
+    "Collection",
+    "Exfiltration"
+   ],
+   "techniques": [
+    "T1114.003"
+   ],
+   "source": "rule o365_mailbox_forwarding_set {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Set-Mailbox with ForwardingSmtpAddress/ForwardingAddress, or a transport rule that redirects or BCCs mail. Mailbox-level forwarding copies every message silently and is invisible to the user.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Defender for Office 365 / Exchange Online\"\n    data_source = \"Defender for Office 365 / Microsoft 365 Defender email events via the Microsoft Graph / Defender XDR integration\"\n    mitre_attack_tactic = \"Collection, Exfiltration\"\n    mitre_attack_technique = \"T1114.003\"\n    false_positives = \"Admins forwarding a leaver's mailbox to their manager. External destinations are the concern.\"\n    reference = \"https://attack.mitre.org/techniques/T1114/003/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /^(Set-Mailbox|New-TransportRule|Set-TransportRule)$/ nocase\n    (\n      $e.target.resource.attribute.labels[\"Parameters\"] = /(ForwardingSmtpAddress|ForwardingAddress|RedirectMessageTo|BlindCopyTo)/ nocase or\n      $e.security_result.description = /(ForwardingSmtpAddress|ForwardingAddress|RedirectMessageTo|BlindCopyTo)/ nocase or\n      $e.metadata.description = /(ForwardingSmtpAddress|ForwardingAddress|RedirectMessageTo|BlindCopyTo)/ nocase\n    )\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "o365_mailitemsaccessed_bulk",
+   "path": "rules/email/defender_o365/o365_mailitemsaccessed_bulk.yaral",
+   "area": "email/defender_o365",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Microsoft Defender for Office 365 / Exchange Online",
+   "description": "1,000+ MailItemsAccessed events for one mailbox within an hour (Purview Audit Premium). The only reliable signal of mailbox data theft through Graph or EWS.",
+   "false_positives": "New device sync and archiving apps.",
+   "tactics": [
+    "Collection"
+   ],
+   "techniques": [
+    "T1114.002"
+   ],
+   "source": "rule o365_mailitemsaccessed_bulk {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"1,000+ MailItemsAccessed events for one mailbox within an hour (Purview Audit Premium). The only reliable signal of mailbox data theft through Graph or EWS.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Microsoft Defender for Office 365 / Exchange Online\"\n    data_source = \"Defender for Office 365 / Microsoft 365 Defender email events via the Microsoft Graph / Defender XDR integration\"\n    mitre_attack_tactic = \"Collection\"\n    mitre_attack_technique = \"T1114.002\"\n    false_positives = \"New device sync and archiving apps.\"\n    reference = \"https://attack.mitre.org/techniques/T1114/002/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_event_type = /^MailItemsAccessed$/ nocase\n    $e.principal.user.userid = $user\n\n  match:\n    $user over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $actors = array_distinct($e.principal.user.userid)\n    $operations = array_distinct($e.metadata.product_event_type)\n    $target_resources = array_distinct($e.target.resource.name)\n    $source_ips = array_distinct($e.principal.ip)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #e >= 1000\n}\n"
+  },
+  {
+   "name": "o365_malware_attachment_delivered",
+   "path": "rules/email/defender_o365/o365_malware_attachment_delivered.yaral",
+   "area": "email/defender_o365",
+   "severity": "HIGH",
+   "status": "experimental",
+   "platform": "Microsoft Defender for Office 365 / Exchange Online",
+   "description": "An email carrying an attachment detected as malware was delivered (late verdict, override or policy gap). Confirm zero-hour auto purge removed it.",
+   "false_positives": "Low. Check whether anyone opened the attachment.",
+   "tactics": [
+    "Initial Access"
+   ],
+   "techniques": [
+    "T1566.001"
+   ],
+   "source": "rule o365_malware_attachment_delivered {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"An email carrying an attachment detected as malware was delivered (late verdict, override or policy gap). Confirm zero-hour auto purge removed it.\"\n    severity = \"HIGH\"\n    status = \"experimental\"\n    platform = \"Microsoft Defender for Office 365 / Exchange Online\"\n    data_source = \"Defender for Office 365 / Microsoft 365 Defender email events via the Microsoft Graph / Defender XDR integration\"\n    mitre_attack_tactic = \"Initial Access\"\n    mitre_attack_technique = \"T1566.001\"\n    false_positives = \"Low. Check whether anyone opened the attachment.\"\n    reference = \"https://attack.mitre.org/techniques/T1566/001/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.event_type = \"EMAIL_TRANSACTION\"\n    $e.metadata.product_name = /defender|office 365|exchange online protection/ nocase\n    $e.security_result.category = \"SOFTWARE_MALICIOUS\"\n    $e.security_result.action = \"ALLOW\"\n    $e.network.email.from = $sender\n\n  match:\n    $sender over 1h\n\n  outcome:\n    $risk_score = max(75)\n    $recipients = array_distinct($e.network.email.to)\n    $files = array_distinct($e.about.file.full_path)\n    $hashes = array_distinct($e.about.file.sha256)\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "o365_mass_outbound_email_sender",
+   "path": "rules/email/defender_o365/o365_mass_outbound_email_sender.yaral",
+   "area": "email/defender_o365",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Microsoft Defender for Office 365 / Exchange Online",
+   "description": "One internal mailbox sends to 200+ recipients within an hour. A compromised mailbox used for phishing/spam, or insider mass mailing.",
+   "false_positives": "Marketing, HR and newsletter mailboxes - exclude them.",
+   "tactics": [
+    "Exfiltration",
+    "Impact"
+   ],
+   "techniques": [
+    "T1534",
+    "T1048"
+   ],
+   "source": "rule o365_mass_outbound_email_sender {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"One internal mailbox sends to 200+ recipients within an hour. A compromised mailbox used for phishing/spam, or insider mass mailing.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Microsoft Defender for Office 365 / Exchange Online\"\n    data_source = \"Defender for Office 365 / Microsoft 365 Defender email events via the Microsoft Graph / Defender XDR integration\"\n    mitre_attack_tactic = \"Exfiltration, Impact\"\n    mitre_attack_technique = \"T1534, T1048\"\n    false_positives = \"Marketing, HR and newsletter mailboxes - exclude them.\"\n    reference = \"https://attack.mitre.org/techniques/T1534/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.event_type = \"EMAIL_TRANSACTION\"\n    $e.network.direction = \"OUTBOUND\"\n    $e.network.email.from = $sender\n    $e.network.email.to = $rcpt\n\n  match:\n    $sender over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $subjects = array_distinct($e.network.email.subject)\n    $sample_recipients = array_distinct($e.network.email.to)\n\n  condition:\n    #rcpt >= 200\n}\n"
+  },
+  {
+   "name": "o365_phish_delivered_to_inbox",
+   "path": "rules/email/defender_o365/o365_phish_delivered_to_inbox.yaral",
+   "area": "email/defender_o365",
+   "severity": "HIGH",
+   "status": "experimental",
+   "platform": "Microsoft Defender for Office 365 / Exchange Online",
+   "description": "Defender for Office 365 classified an inbound message as phishing but it was still delivered. Blocked phish is noise; delivered phish is an incident.",
+   "false_positives": "Tenant or user allow-list overrides. Remove the allow entry rather than tuning the rule.",
+   "tactics": [
+    "Initial Access"
+   ],
+   "techniques": [
+    "T1566.001",
+    "T1566.002"
+   ],
+   "source": "rule o365_phish_delivered_to_inbox {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Defender for Office 365 classified an inbound message as phishing but it was still delivered. Blocked phish is noise; delivered phish is an incident.\"\n    severity = \"HIGH\"\n    status = \"experimental\"\n    platform = \"Microsoft Defender for Office 365 / Exchange Online\"\n    data_source = \"Defender for Office 365 / Microsoft 365 Defender email events via the Microsoft Graph / Defender XDR integration\"\n    mitre_attack_tactic = \"Initial Access\"\n    mitre_attack_technique = \"T1566.001, T1566.002\"\n    false_positives = \"Tenant or user allow-list overrides. Remove the allow entry rather than tuning the rule.\"\n    reference = \"https://attack.mitre.org/techniques/T1566/001/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.event_type = \"EMAIL_TRANSACTION\"\n    $e.metadata.product_name = /defender|office 365|exchange online protection/ nocase\n    $e.security_result.category = \"MAIL_PHISHING\"\n    $e.security_result.action = \"ALLOW\"\n    $e.network.email.from = $sender\n\n  match:\n    $sender over 1h\n\n  outcome:\n    $risk_score = max(75)\n    $recipients = array_distinct($e.network.email.to)\n    $subjects = array_distinct($e.network.email.subject)\n    $sender_ips = array_distinct($e.principal.ip)\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "o365_risky_attachment_type_inbound",
+   "path": "rules/email/defender_o365/o365_risky_attachment_type_inbound.yaral",
+   "area": "email/defender_o365",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Microsoft Defender for Office 365 / Exchange Online",
+   "description": "Delivered inbound email with container, shortcut, script or HTML-smuggling attachment types (iso, img, vhd, lnk, hta, js, vbs, one, html, svg, xll, msi). Initial-access brokers rely on these even before the file is known-bad.",
+   "false_positives": "Vendors sending HTML invoices or SVG signatures. Tune per sender domain.",
+   "tactics": [
+    "Initial Access"
+   ],
+   "techniques": [
+    "T1566.001",
+    "T1027.006"
+   ],
+   "source": "rule o365_risky_attachment_type_inbound {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Delivered inbound email with container, shortcut, script or HTML-smuggling attachment types (iso, img, vhd, lnk, hta, js, vbs, one, html, svg, xll, msi). Initial-access brokers rely on these even before the file is known-bad.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Microsoft Defender for Office 365 / Exchange Online\"\n    data_source = \"Defender for Office 365 / Microsoft 365 Defender email events via the Microsoft Graph / Defender XDR integration\"\n    mitre_attack_tactic = \"Initial Access\"\n    mitre_attack_technique = \"T1566.001, T1027.006\"\n    false_positives = \"Vendors sending HTML invoices or SVG signatures. Tune per sender domain.\"\n    reference = \"https://attack.mitre.org/techniques/T1566/001/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.event_type = \"EMAIL_TRANSACTION\"\n    $e.about.file.full_path = /\\.(iso|img|vhdx?|lnk|hta|jse?|vbe?|wsf|one|onepkg|chm|html?|svg|xll|msi|scr|cpl)$/ nocase\n    $e.security_result.action != \"BLOCK\"\n    $e.network.email.from = $sender\n\n  match:\n    $sender over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $recipients = array_distinct($e.network.email.to)\n    $files = array_distinct($e.about.file.full_path)\n\n  condition:\n    $e\n}\n"
+  },
+  {
    "name": "ctm_admin_login_failures",
    "path": "rules/hsm/ciphertrust/ctm_admin_login_failures.yaral",
    "area": "hsm/ciphertrust",
@@ -1709,6 +2402,23 @@
    "source": "rule hsm_luna_zeroize_or_factory_reset {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"HSM zeroize, factory reset or re-initialization - destroys ALL key material on the appliance.\"\n    severity = \"CRITICAL\"\n    status = \"experimental\"\n    platform = \"Thales Luna Network HSM\"\n    data_source = \"Luna HSM audit logs (see docs/FIELD_MAPPING.md)\"\n    mitre_attack_tactic = \"Impact\"\n    mitre_attack_technique = \"T1485\"\n    false_positives = \"Decommissioning only.\"\n    reference = \"https://attack.mitre.org/techniques/T1485/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_name = /luna/ nocase\n    (\n      $e.metadata.product_event_type = /(zeroize|factory\\s*reset|hsm\\s+init|hsm\\s+factoryreset)/ nocase or\n      $e.metadata.description = /(zeroize|factory\\s*reset|hsm\\s+init|hsm\\s+factoryreset)/ nocase\n    )\n\n  outcome:\n    $risk_score = 90\n    $actor = $e.principal.user.userid\n    $target_account = $e.target.user.userid\n    $target_resource = $e.target.resource.name\n    $operation = $e.metadata.product_event_type\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "auth_admin_login_failures",
+   "path": "rules/identity/auth_admin_login_failures.yaral",
+   "area": "identity",
+   "severity": "MEDIUM",
+   "status": "stable",
+   "platform": "Any identity provider",
+   "description": "Ten or more failed logins within 30 minutes for admin-named accounts (Administrator, adm-*, *-admin, *_adm). Attacks on admins deserve a lower threshold.",
+   "false_positives": "Admins with stale credentials in mapped drives or scheduled tasks.",
+   "tactics": [
+    "Credential Access"
+   ],
+   "techniques": [
+    "T1110"
+   ],
+   "source": "rule auth_admin_login_failures {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Ten or more failed logins within 30 minutes for admin-named accounts (Administrator, adm-*, *-admin, *_adm). Attacks on admins deserve a lower threshold.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Any identity provider\"\n    data_source = \"Any log normalized to UDM USER_LOGIN\"\n    mitre_attack_tactic = \"Credential Access\"\n    mitre_attack_technique = \"T1110\"\n    false_positives = \"Admins with stale credentials in mapped drives or scheduled tasks.\"\n    reference = \"https://attack.mitre.org/techniques/T1110/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"USER_LOGIN\"\n    $e.security_result.action = \"BLOCK\"\n    $e.target.user.userid = /(^administrator$|^adm[_.-]|[_.-]adm$|admin)/ nocase\n    $e.target.user.userid = $user\n\n  match:\n    $user over 30m\n\n  outcome:\n    $risk_score = max(50)\n    $target_users = array_distinct($e.target.user.userid)\n    $source_ips = array_distinct($e.principal.ip)\n    $target_hosts = array_distinct($e.target.hostname)\n    $products = array_distinct($e.metadata.product_name)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #e >= 10\n}\n"
+  },
+  {
    "name": "auth_bruteforce_then_success",
    "path": "rules/identity/auth_bruteforce_then_success.yaral",
    "area": "identity",
@@ -1764,6 +2474,24 @@
    "source": "rule auth_login_multiple_countries {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Successful logins for one account from three or more countries within one hour - an \\\"impossible travel\\\" signal that needs only standard UDM geo enrichment.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Any identity provider\"\n    data_source = \"Any log normalized to UDM USER_LOGIN\"\n    mitre_attack_tactic = \"Initial Access\"\n    mitre_attack_technique = \"T1078\"\n    false_positives = \"Corporate VPN / proxy egress in several countries, mobile roaming. Exclude VPN ranges.\"\n    reference = \"https://attack.mitre.org/techniques/T1078/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"USER_LOGIN\"\n    $e.security_result.action = \"ALLOW\"\n    $e.target.user.userid = $user\n    $e.principal.location.country_or_region = $country\n    $e.principal.location.country_or_region != \"\"\n\n  match:\n    $user over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $target_users = array_distinct($e.target.user.userid)\n    $source_ips = array_distinct($e.principal.ip)\n    $target_hosts = array_distinct($e.target.hostname)\n    $products = array_distinct($e.metadata.product_name)\n    $event_count = count($e.metadata.id)\n    $countries = array_distinct($e.principal.location.country_or_region)\n\n  condition:\n    #country >= 3\n}\n"
   },
   {
+   "name": "auth_password_changes_burst",
+   "path": "rules/identity/auth_password_changes_burst.yaral",
+   "area": "identity",
+   "severity": "MEDIUM",
+   "status": "stable",
+   "platform": "Any identity provider",
+   "description": "Three or more password changes or resets for the same account within 24 hours - an attacker and the real user fighting over the account, or SSPR abuse.",
+   "false_positives": "Users failing complexity rules repeatedly.",
+   "tactics": [
+    "Persistence",
+    "Credential Access"
+   ],
+   "techniques": [
+    "T1098"
+   ],
+   "source": "rule auth_password_changes_burst {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Three or more password changes or resets for the same account within 24 hours - an attacker and the real user fighting over the account, or SSPR abuse.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Any identity provider\"\n    data_source = \"Any log normalized to UDM USER_LOGIN\"\n    mitre_attack_tactic = \"Persistence, Credential Access\"\n    mitre_attack_technique = \"T1098\"\n    false_positives = \"Users failing complexity rules repeatedly.\"\n    reference = \"https://attack.mitre.org/techniques/T1098/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"USER_CHANGE_PASSWORD\"\n    $e.target.user.userid = $user\n\n  match:\n    $user over 24h\n\n  outcome:\n    $risk_score = max(50)\n    $target_users = array_distinct($e.target.user.userid)\n    $source_ips = array_distinct($e.principal.ip)\n    $target_hosts = array_distinct($e.target.hostname)\n    $products = array_distinct($e.metadata.product_name)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #e >= 3\n}\n"
+  },
+  {
    "name": "auth_password_spray_single_source",
    "path": "rules/identity/auth_password_spray_single_source.yaral",
    "area": "identity",
@@ -1797,6 +2525,23 @@
     "T1078.002"
    ],
    "source": "rule auth_service_account_interactive_login {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"An account following service-account naming (svc_, sa_, srv_) logged in interactively or over RDP. Service accounts should only log on as services or batch jobs.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Any identity provider\"\n    data_source = \"Any log normalized to UDM USER_LOGIN\"\n    mitre_attack_tactic = \"Initial Access, Persistence\"\n    mitre_attack_technique = \"T1078.002\"\n    false_positives = \"Adjust the naming regex to your convention; break-glass troubleshooting.\"\n    reference = \"https://attack.mitre.org/techniques/T1078/002/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"USER_LOGIN\"\n    $e.security_result.action = \"ALLOW\"\n    $e.target.user.userid = /^(svc|sa|srv)[_.-]/ nocase\n    (\n      $e.extensions.auth.mechanism = \"INTERACTIVE\" or\n      $e.extensions.auth.mechanism = \"REMOTE_INTERACTIVE\"\n    )\n\n  outcome:\n    $risk_score = 50\n    $target_user = $e.target.user.userid\n    $principal_hostname = $e.principal.hostname\n    $target_hostname = $e.target.hostname\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "auth_shared_account_many_hosts",
+   "path": "rules/identity/auth_shared_account_many_hosts.yaral",
+   "area": "identity",
+   "severity": "LOW",
+   "status": "stable",
+   "platform": "Any identity provider",
+   "description": "Successful logins for one account from 5+ different source hosts within an hour - shared credentials or a stolen session replayed beside the real user.",
+   "false_positives": "Admin accounts used from several jump hosts.",
+   "tactics": [
+    "Initial Access"
+   ],
+   "techniques": [
+    "T1078"
+   ],
+   "source": "rule auth_shared_account_many_hosts {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Successful logins for one account from 5+ different source hosts within an hour - shared credentials or a stolen session replayed beside the real user.\"\n    severity = \"LOW\"\n    status = \"stable\"\n    platform = \"Any identity provider\"\n    data_source = \"Any log normalized to UDM USER_LOGIN\"\n    mitre_attack_tactic = \"Initial Access\"\n    mitre_attack_technique = \"T1078\"\n    false_positives = \"Admin accounts used from several jump hosts.\"\n    reference = \"https://attack.mitre.org/techniques/T1078/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"USER_LOGIN\"\n    $e.security_result.action = \"ALLOW\"\n    $e.target.user.userid = $user\n    $e.principal.hostname = $src\n\n  match:\n    $user over 1h\n\n  outcome:\n    $risk_score = max(30)\n    $target_users = array_distinct($e.target.user.userid)\n    $source_ips = array_distinct($e.principal.ip)\n    $target_hosts = array_distinct($e.target.hostname)\n    $products = array_distinct($e.metadata.product_name)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #src >= 5\n}\n"
   },
   {
    "name": "auth_spray_then_success",
@@ -2501,6 +3246,25 @@
    "source": "rule net_admin_ports_from_internet {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Allowed inbound SSH, Telnet, WinRM or VNC from the internet.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Any firewall / NDR / flow source\"\n    data_source = \"Firewall / NDR / flow logs normalized to UDM\"\n    mitre_attack_tactic = \"Initial Access\"\n    mitre_attack_technique = \"T1133\"\n    false_positives = \"Hardened bastion hosts - exclude them explicitly.\"\n    reference = \"https://attack.mitre.org/techniques/T1133/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"NETWORK_CONNECTION\"\n    (\n      $e.target.port = 22 or\n      $e.target.port = 23 or\n      $e.target.port = 5985 or\n      $e.target.port = 5986 or\n      $e.target.port = 5900\n    )\n    $e.security_result.action = \"ALLOW\"\n    not net.ip_in_range_cidr($e.principal.ip, \"10.0.0.0/8\")\n    not net.ip_in_range_cidr($e.principal.ip, \"172.16.0.0/12\")\n    not net.ip_in_range_cidr($e.principal.ip, \"192.168.0.0/16\")\n    not net.ip_in_range_cidr($e.principal.ip, \"127.0.0.0/8\")\n\n  outcome:\n    $risk_score = 75\n    $principal_hostname = $e.principal.hostname\n    $target_hostname = $e.target.hostname\n    $target_port = $e.target.port\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "net_cleartext_protocols_to_internet",
+   "path": "rules/network/generic/net_cleartext_protocols_to_internet.yaral",
+   "area": "network/generic",
+   "severity": "MEDIUM",
+   "status": "stable",
+   "platform": "Any firewall / NDR / flow source",
+   "description": "Allowed outbound Telnet, FTP, TFTP or r-services to a public IP - credentials and data cross the internet in clear text.",
+   "false_positives": "Legacy B2B FTP - migrate to SFTP/FTPS.",
+   "tactics": [
+    "Exfiltration",
+    "Command and Control"
+   ],
+   "techniques": [
+    "T1048.003",
+    "T1071"
+   ],
+   "source": "rule net_cleartext_protocols_to_internet {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Allowed outbound Telnet, FTP, TFTP or r-services to a public IP - credentials and data cross the internet in clear text.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Any firewall / NDR / flow source\"\n    data_source = \"Firewall / NDR / flow logs normalized to UDM\"\n    mitre_attack_tactic = \"Exfiltration, Command and Control\"\n    mitre_attack_technique = \"T1048.003, T1071\"\n    false_positives = \"Legacy B2B FTP - migrate to SFTP/FTPS.\"\n    reference = \"https://attack.mitre.org/techniques/T1048/003/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"NETWORK_CONNECTION\"\n    (\n      $e.target.port = 21 or\n      $e.target.port = 23 or\n      $e.target.port = 69 or\n      $e.target.port = 512 or\n      $e.target.port = 513\n    )\n    $e.security_result.action = \"ALLOW\"\n    not net.ip_in_range_cidr($e.target.ip, \"10.0.0.0/8\")\n    not net.ip_in_range_cidr($e.target.ip, \"172.16.0.0/12\")\n    not net.ip_in_range_cidr($e.target.ip, \"192.168.0.0/16\")\n    not net.ip_in_range_cidr($e.target.ip, \"127.0.0.0/8\")\n    $e.principal.ip = $src\n\n  match:\n    $src over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $source_ips = array_distinct($e.principal.ip)\n    $target_ips = array_distinct($e.target.ip)\n    $target_ports = array_distinct($e.target.port)\n    $products = array_distinct($e.metadata.product_name)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    $e\n}\n"
+  },
+  {
    "name": "net_denied_spike_single_source",
    "path": "rules/network/generic/net_denied_spike_single_source.yaral",
    "area": "network/generic",
@@ -2591,6 +3355,25 @@
    "source": "rule net_host_sweep_horizontal {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"One source connected to 50+ distinct hosts on the same port within 10 minutes - horizontal sweep (e.g. SMB/RDP worm-like spread).\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Any firewall / NDR / flow source\"\n    data_source = \"Firewall / NDR / flow logs normalized to UDM\"\n    mitre_attack_tactic = \"Discovery\"\n    mitre_attack_technique = \"T1046, T1018\"\n    false_positives = \"Monitoring, backup and patching servers.\"\n    reference = \"https://attack.mitre.org/techniques/T1046/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"NETWORK_CONNECTION\"\n    $e.principal.ip = $src\n    $e.target.ip = $dst\n    $e.target.port = $port\n\n  match:\n    $src, $port over 10m\n\n  outcome:\n    $risk_score = max(50)\n    $source_ips = array_distinct($e.principal.ip)\n    $target_ips = array_distinct($e.target.ip)\n    $target_ports = array_distinct($e.target.port)\n    $products = array_distinct($e.metadata.product_name)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #dst >= 50\n}\n"
   },
   {
+   "name": "net_icmp_tunneling_volume",
+   "path": "rules/network/generic/net_icmp_tunneling_volume.yaral",
+   "area": "network/generic",
+   "severity": "MEDIUM",
+   "status": "stable",
+   "platform": "Any firewall / NDR / flow source",
+   "description": "1,000+ ICMP packets from one internal host to one external host within an hour - ICMP tunnels (icmpsh, ptunnel) carry real data.",
+   "false_positives": "Monitoring that pings external targets continuously.",
+   "tactics": [
+    "Command and Control",
+    "Exfiltration"
+   ],
+   "techniques": [
+    "T1095",
+    "T1048"
+   ],
+   "source": "rule net_icmp_tunneling_volume {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"1,000+ ICMP packets from one internal host to one external host within an hour - ICMP tunnels (icmpsh, ptunnel) carry real data.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Any firewall / NDR / flow source\"\n    data_source = \"Firewall / NDR / flow logs normalized to UDM\"\n    mitre_attack_tactic = \"Command and Control, Exfiltration\"\n    mitre_attack_technique = \"T1095, T1048\"\n    false_positives = \"Monitoring that pings external targets continuously.\"\n    reference = \"https://attack.mitre.org/techniques/T1095/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"NETWORK_CONNECTION\"\n    $e.network.ip_protocol = \"ICMP\"\n    not net.ip_in_range_cidr($e.target.ip, \"10.0.0.0/8\")\n    not net.ip_in_range_cidr($e.target.ip, \"172.16.0.0/12\")\n    not net.ip_in_range_cidr($e.target.ip, \"192.168.0.0/16\")\n    not net.ip_in_range_cidr($e.target.ip, \"127.0.0.0/8\")\n    $e.principal.ip = $src\n    $e.target.ip = $dst\n\n  match:\n    $src, $dst over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $source_ips = array_distinct($e.principal.ip)\n    $target_ips = array_distinct($e.target.ip)\n    $target_ports = array_distinct($e.target.port)\n    $products = array_distinct($e.metadata.product_name)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #e >= 1000\n}\n"
+  },
+  {
    "name": "net_large_outbound_transfer",
    "path": "rules/network/generic/net_large_outbound_transfer.yaral",
    "area": "network/generic",
@@ -2607,6 +3390,25 @@
     "T1041"
    ],
    "source": "rule net_large_outbound_transfer {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"More than 1 GB sent from one internal host to one external IP within an hour.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Any firewall / NDR / flow source\"\n    data_source = \"Firewall / NDR / flow logs normalized to UDM\"\n    mitre_attack_tactic = \"Exfiltration\"\n    mitre_attack_technique = \"T1048, T1041\"\n    false_positives = \"Backups to cloud, video conferencing, software uploads. Exclude known SaaS ranges.\"\n    reference = \"https://attack.mitre.org/techniques/T1048/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"NETWORK_CONNECTION\"\n    not net.ip_in_range_cidr($e.target.ip, \"10.0.0.0/8\")\n    not net.ip_in_range_cidr($e.target.ip, \"172.16.0.0/12\")\n    not net.ip_in_range_cidr($e.target.ip, \"192.168.0.0/16\")\n    not net.ip_in_range_cidr($e.target.ip, \"127.0.0.0/8\")\n    $e.principal.ip = $src\n    $e.target.ip = $dst\n\n  match:\n    $src, $dst over 1h\n\n  outcome:\n    $risk_score = max(75)\n    $source_ips = array_distinct($e.principal.ip)\n    $target_ips = array_distinct($e.target.ip)\n    $target_ports = array_distinct($e.target.port)\n    $products = array_distinct($e.metadata.product_name)\n    $event_count = count($e.metadata.id)\n    $bytes_sent = sum($e.network.sent_bytes)\n\n  condition:\n    $e and $bytes_sent > 1073741824\n}\n"
+  },
+  {
+   "name": "net_outbound_blocked_many_destinations",
+   "path": "rules/network/generic/net_outbound_blocked_many_destinations.yaral",
+   "area": "network/generic",
+   "severity": "MEDIUM",
+   "status": "stable",
+   "platform": "Any firewall / NDR / flow source",
+   "description": "An internal host is blocked reaching 30+ different external IPs within an hour - infected hosts trying fallback C2 servers or probing egress.",
+   "false_positives": "Applications with hard-coded external endpoints.",
+   "tactics": [
+    "Command and Control",
+    "Discovery"
+   ],
+   "techniques": [
+    "T1071",
+    "T1046"
+   ],
+   "source": "rule net_outbound_blocked_many_destinations {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"An internal host is blocked reaching 30+ different external IPs within an hour - infected hosts trying fallback C2 servers or probing egress.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Any firewall / NDR / flow source\"\n    data_source = \"Firewall / NDR / flow logs normalized to UDM\"\n    mitre_attack_tactic = \"Command and Control, Discovery\"\n    mitre_attack_technique = \"T1071, T1046\"\n    false_positives = \"Applications with hard-coded external endpoints.\"\n    reference = \"https://attack.mitre.org/techniques/T1071/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"NETWORK_CONNECTION\"\n    $e.security_result.action = \"BLOCK\"\n    not net.ip_in_range_cidr($e.target.ip, \"10.0.0.0/8\")\n    not net.ip_in_range_cidr($e.target.ip, \"172.16.0.0/12\")\n    not net.ip_in_range_cidr($e.target.ip, \"192.168.0.0/16\")\n    not net.ip_in_range_cidr($e.target.ip, \"127.0.0.0/8\")\n    $e.principal.ip = $src\n    $e.target.ip = $dst\n\n  match:\n    $src over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $source_ips = array_distinct($e.principal.ip)\n    $target_ips = array_distinct($e.target.ip)\n    $target_ports = array_distinct($e.target.port)\n    $products = array_distinct($e.metadata.product_name)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #dst >= 30\n}\n"
   },
   {
    "name": "net_port_scan_vertical",
@@ -2679,6 +3481,24 @@
     "T1090.003"
    ],
    "source": "rule net_tor_ports_outbound {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Allowed outbound connections to common Tor relay / SOCKS ports (9001, 9030, 9050, 9150).\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Any firewall / NDR / flow source\"\n    data_source = \"Firewall / NDR / flow logs normalized to UDM\"\n    mitre_attack_tactic = \"Command and Control\"\n    mitre_attack_technique = \"T1090.003\"\n    false_positives = \"Some games and P2P apps use the same ports.\"\n    reference = \"https://attack.mitre.org/techniques/T1090/003/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"NETWORK_CONNECTION\"\n    (\n      $e.target.port = 9001 or\n      $e.target.port = 9030 or\n      $e.target.port = 9050 or\n      $e.target.port = 9150\n    )\n    $e.security_result.action = \"ALLOW\"\n    not net.ip_in_range_cidr($e.target.ip, \"10.0.0.0/8\")\n    not net.ip_in_range_cidr($e.target.ip, \"172.16.0.0/12\")\n    not net.ip_in_range_cidr($e.target.ip, \"192.168.0.0/16\")\n    not net.ip_in_range_cidr($e.target.ip, \"127.0.0.0/8\")\n\n  outcome:\n    $risk_score = 50\n    $principal_hostname = $e.principal.hostname\n    $target_hostname = $e.target.hostname\n    $target_port = $e.target.port\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "net_traffic_to_restricted_countries",
+   "path": "rules/network/generic/net_traffic_to_restricted_countries.yaral",
+   "area": "network/generic",
+   "severity": "LOW",
+   "status": "stable",
+   "platform": "Any firewall / NDR / flow source",
+   "description": "Allowed outbound connections to countries outside your business footprint, using UDM IP geolocation enrichment. Edit the country list to your policy.",
+   "false_positives": "Geolocation errors on anycast/CDN addresses.",
+   "tactics": [
+    "Command and Control",
+    "Exfiltration"
+   ],
+   "techniques": [
+    "T1071"
+   ],
+   "source": "rule net_traffic_to_restricted_countries {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Allowed outbound connections to countries outside your business footprint, using UDM IP geolocation enrichment. Edit the country list to your policy.\"\n    severity = \"LOW\"\n    status = \"stable\"\n    platform = \"Any firewall / NDR / flow source\"\n    data_source = \"Firewall / NDR / flow logs normalized to UDM\"\n    mitre_attack_tactic = \"Command and Control, Exfiltration\"\n    mitre_attack_technique = \"T1071\"\n    false_positives = \"Geolocation errors on anycast/CDN addresses.\"\n    reference = \"https://attack.mitre.org/techniques/T1071/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"NETWORK_CONNECTION\"\n    $e.security_result.action = \"ALLOW\"\n    $e.target.ip_geo_artifact.location.country_or_region = /^(north korea|iran|syria|cuba)$/ nocase\n    $e.principal.ip = $src\n\n  match:\n    $src over 1h\n\n  outcome:\n    $risk_score = max(30)\n    $source_ips = array_distinct($e.principal.ip)\n    $target_ips = array_distinct($e.target.ip)\n    $target_ports = array_distinct($e.target.port)\n    $products = array_distinct($e.metadata.product_name)\n    $event_count = count($e.metadata.id)\n    $countries = array_distinct($e.target.ip_geo_artifact.location.country_or_region)\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "arcon_bulk_password_view",
@@ -3324,6 +4144,25 @@
    "source": "rule win_ad_recon_commands {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Active Directory reconnaissance with built-in tools or AdFind - enumerating Domain Admins, domain controllers and trusts. Typical in the first hour of hands-on-keyboard intrusions.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Discovery\"\n    mitre_attack_technique = \"T1087.002, T1482\"\n    false_positives = \"Helpdesk and AD admins troubleshooting. Expect noise from IT jump hosts; tune by host.\"\n    reference = \"https://attack.mitre.org/techniques/T1087/002/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    $e.target.process.command_line = /(net1?(\\.exe)?\\s+group\\s+\"?(domain admins|enterprise admins|domain controllers)\"?.*\\/do(main)?|nltest(\\.exe)?\\s+\\/(domain_trusts|dclist|all_trusts)|dsquery(\\.exe)?\\s+(user|group|computer|\\*)|adfind(\\.exe)?|get-adcomputer\\s.*-filter\\s+\\*)/ nocase\n\n  outcome:\n    $risk_score = 50\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "win_application_crash_burst",
+   "path": "rules/windows/win_application_crash_burst.yaral",
+   "area": "windows",
+   "severity": "LOW",
+   "status": "experimental",
+   "platform": "Windows",
+   "description": "Ten or more Application Error (event 1000) crashes on one host within an hour - exploitation attempts against exposed services crash them repeatedly.",
+   "false_positives": "Buggy software after an update.",
+   "tactics": [
+    "Initial Access",
+    "Execution"
+   ],
+   "techniques": [
+    "T1203",
+    "T1190"
+   ],
+   "source": "rule win_application_crash_burst {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Ten or more Application Error (event 1000) crashes on one host within an hour - exploitation attempts against exposed services crash them repeatedly.\"\n    severity = \"LOW\"\n    status = \"experimental\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Initial Access, Execution\"\n    mitre_attack_technique = \"T1203, T1190\"\n    false_positives = \"Buggy software after an update.\"\n    reference = \"https://attack.mitre.org/techniques/T1203/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_event_type = \"1000\"\n    $e.metadata.description = /faulting application/ nocase\n    $e.principal.hostname = $host\n\n  match:\n    $host over 1h\n\n  outcome:\n    $risk_score = max(30)\n    $target_users = array_distinct($e.target.user.userid)\n    $source_ips = array_distinct($e.principal.ip)\n    $target_hosts = array_distinct($e.target.hostname)\n    $products = array_distinct($e.metadata.product_name)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #e >= 10\n}\n"
+  },
+  {
    "name": "win_archive_with_password",
    "path": "rules/windows/win_archive_with_password.yaral",
    "area": "windows",
@@ -3356,6 +4195,44 @@
     "T1562.002"
    ],
    "source": "rule win_audit_policy_tampering {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Windows audit policy cleared or auditing disabled (auditpol /clear, /remove or /set ... disable, or Security EID 4719), blinding the SIEM.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Defense Evasion\"\n    mitre_attack_technique = \"T1562.002\"\n    false_positives = \"GPO refreshes can generate 4719. Focus on auditpol command lines and changes outside maintenance windows.\"\n    reference = \"https://attack.mitre.org/techniques/T1562/002/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    (\n      $e.target.process.command_line = /auditpol(\\.exe)?\\s+\\/(clear|remove|set\\s.*\\/(success|failure):disable)/ nocase or\n      $e.metadata.product_event_type = \"4719\"\n    )\n\n  outcome:\n    $risk_score = 75\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "win_backup_files_deleted",
+   "path": "rules/windows/win_backup_files_deleted.yaral",
+   "area": "windows",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Windows",
+   "description": "Three or more backup / disk-image files deleted (.vbk, .vib, .bak, .tib, .bkf, .vhd(x), .vmdk, .wbcat) by one process. Attackers destroy backups before encryption.",
+   "false_positives": "Retention jobs run by the backup software's own service.",
+   "tactics": [
+    "Impact"
+   ],
+   "techniques": [
+    "T1490",
+    "T1485"
+   ],
+   "source": "rule win_backup_files_deleted {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Three or more backup / disk-image files deleted (.vbk, .vib, .bak, .tib, .bkf, .vhd(x), .vmdk, .wbcat) by one process. Attackers destroy backups before encryption.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Impact\"\n    mitre_attack_technique = \"T1490, T1485\"\n    false_positives = \"Retention jobs run by the backup software's own service.\"\n    reference = \"https://attack.mitre.org/techniques/T1490/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"FILE_DELETION\"\n    $e.target.file.full_path = /\\.(vbk|vib|vbm|bak|tib|bkf|vhdx?|vmdk|wbcat|avhdx|qcow2)$/ nocase\n    $e.principal.hostname = $host\n    $e.principal.process.file.full_path = $proc\n\n  match:\n    $host, $proc over 15m\n\n  outcome:\n    $risk_score = max(75)\n    $hosts = array_distinct($e.principal.hostname)\n    $users = array_distinct($e.principal.user.userid)\n    $files = array_distinct($e.target.file.full_path)\n    $processes = array_distinct($e.principal.process.file.full_path)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #e >= 3\n}\n"
+  },
+  {
+   "name": "win_backup_or_security_services_stopped",
+   "path": "rules/windows/win_backup_or_security_services_stopped.yaral",
+   "area": "windows",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Windows",
+   "description": "net/sc/Stop-Service/taskkill targeting backup (Veeam, Acronis, Windows Backup, VSS, SQL writer), Exchange or security services. A ransomware precursor.",
+   "false_positives": "Planned backup maintenance.",
+   "tactics": [
+    "Impact",
+    "Defense Evasion"
+   ],
+   "techniques": [
+    "T1489",
+    "T1562.001",
+    "T1490"
+   ],
+   "source": "rule win_backup_or_security_services_stopped {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"net/sc/Stop-Service/taskkill targeting backup (Veeam, Acronis, Windows Backup, VSS, SQL writer), Exchange or security services. A ransomware precursor.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Impact, Defense Evasion\"\n    mitre_attack_technique = \"T1489, T1562.001, T1490\"\n    false_positives = \"Planned backup maintenance.\"\n    reference = \"https://attack.mitre.org/techniques/T1489/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    $e.target.process.command_line = /((net1?|sc)(\\.exe)?\\s+(stop|delete|config)|stop-service|set-service|taskkill).*(veeam|acronis|wbengine|\\bvss\\b|sqlwriter|sqlserveragent|mssqlserver|backupexec|msexchange|windefend|\\bsense\\b|csagent|sentinelagent|sophos)/ nocase\n\n  outcome:\n    $risk_score = 75\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "win_bloodhound_collection",
@@ -3392,6 +4269,25 @@
     "T1539"
    ],
    "source": "rule win_browser_credential_theft {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"A non-browser process touches Chrome/Edge/Firefox credential or cookie stores (Login Data, Cookies, logins.json, key4.db) - infostealer behaviour.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Credential Access\"\n    mitre_attack_technique = \"T1555.003, T1539\"\n    false_positives = \"Backup and browser-migration tools.\"\n    reference = \"https://attack.mitre.org/techniques/T1555/003/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    $e.target.process.command_line = /(\\\\(Google\\\\Chrome|Microsoft\\\\Edge)\\\\User Data\\\\[^\\\\]+\\\\(Network\\\\)?(Login Data|Cookies)|\\\\Mozilla\\\\Firefox\\\\Profiles\\\\.*(logins\\.json|key4\\.db|cookies\\.sqlite))/ nocase\n    not $e.target.process.file.full_path = /\\\\(chrome|msedge|firefox)\\.exe$/ nocase\n\n  outcome:\n    $risk_score = 75\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "win_browser_extension_side_loaded",
+   "path": "rules/windows/win_browser_extension_side_loaded.yaral",
+   "area": "windows",
+   "severity": "MEDIUM",
+   "status": "stable",
+   "platform": "Windows",
+   "description": "A non-browser process wrote into Chrome/Edge/Brave extension folders - malicious extensions installed this way steal session cookies and bypass MFA.",
+   "false_positives": "Enterprise software side-loading its own extension.",
+   "tactics": [
+    "Persistence",
+    "Credential Access"
+   ],
+   "techniques": [
+    "T1176",
+    "T1539"
+   ],
+   "source": "rule win_browser_extension_side_loaded {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"A non-browser process wrote into Chrome/Edge/Brave extension folders - malicious extensions installed this way steal session cookies and bypass MFA.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Persistence, Credential Access\"\n    mitre_attack_technique = \"T1176, T1539\"\n    false_positives = \"Enterprise software side-loading its own extension.\"\n    reference = \"https://attack.mitre.org/techniques/T1176/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"FILE_CREATION\"\n    $e.target.file.full_path = /\\\\(google\\\\chrome|microsoft\\\\edge|bravesoftware\\\\brave-browser)\\\\user data\\\\[^\\\\]+\\\\extensions\\\\/ nocase\n    not $e.principal.process.file.full_path = /\\\\(chrome|msedge|brave|msedgewebview2|googleupdate|microsoftedgeupdate|setup)\\.exe$/ nocase\n    $e.principal.hostname = $host\n\n  match:\n    $host over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $hosts = array_distinct($e.principal.hostname)\n    $users = array_distinct($e.principal.user.userid)\n    $files = array_distinct($e.target.file.full_path)\n    $processes = array_distinct($e.principal.process.file.full_path)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "win_certutil_decode",
@@ -3502,6 +4398,24 @@
    "source": "rule win_execution_from_suspicious_folder {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"An executable launched from a folder legitimate software almost never runs from (Recycle Bin, Users\\\\Public, PerfLogs, Windows\\\\Fonts, Windows\\\\Debug, Windows\\\\Tasks).\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Execution, Defense Evasion\"\n    mitre_attack_technique = \"T1204.002, T1036.005\"\n    false_positives = \"Rare. Some poorly written installers use Users\\\\Public.\"\n    reference = \"https://attack.mitre.org/techniques/T1204/002/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    $e.target.process.file.full_path = /(\\\\\\$Recycle\\.Bin\\\\|\\\\Users\\\\Public\\\\|\\\\PerfLogs\\\\|\\\\Windows\\\\Fonts\\\\|\\\\Windows\\\\Debug\\\\|\\\\Windows\\\\Tasks\\\\)[^\\\\]+\\.exe$/ nocase\n\n  outcome:\n    $risk_score = 50\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "win_file_permission_weakening",
+   "path": "rules/windows/win_file_permission_weakening.yaral",
+   "area": "windows",
+   "severity": "MEDIUM",
+   "status": "stable",
+   "platform": "Windows",
+   "description": "icacls granting Everyone/Users full control, takeown on system folders, or attrib +h +s hiding files.",
+   "false_positives": "Some installers use icacls.",
+   "tactics": [
+    "Defense Evasion"
+   ],
+   "techniques": [
+    "T1222.001",
+    "T1564.001"
+   ],
+   "source": "rule win_file_permission_weakening {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"icacls granting Everyone/Users full control, takeown on system folders, or attrib +h +s hiding files.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Defense Evasion\"\n    mitre_attack_technique = \"T1222.001, T1564.001\"\n    false_positives = \"Some installers use icacls.\"\n    reference = \"https://attack.mitre.org/techniques/T1222/001/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    $e.target.process.command_line = /(icacls(\\.exe)?\\s.*\\/grant\\s.*(everyone|\\*s-1-1-0|users):\\(?(oi\\)\\(ci\\))?f|takeown(\\.exe)?\\s.*(\\/r|c:\\\\windows|c:\\\\programdata)|attrib(\\.exe)?\\s.*\\+h.*\\+s|attrib(\\.exe)?\\s.*\\+s.*\\+h)/ nocase\n\n  outcome:\n    $risk_score = 50\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
+  },
+  {
    "name": "win_firewall_disabled",
    "path": "rules/windows/win_firewall_disabled.yaral",
    "area": "windows",
@@ -3517,6 +4431,24 @@
     "T1562.004"
    ],
    "source": "rule win_firewall_disabled {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Windows Firewall turned off via netsh or Set-NetFirewallProfile, typically to allow inbound lateral movement or C2 listeners.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Defense Evasion\"\n    mitre_attack_technique = \"T1562.004\"\n    false_positives = \"Troubleshooting by administrators; image build scripts.\"\n    reference = \"https://attack.mitre.org/techniques/T1562/004/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    $e.target.process.command_line = /(netsh(\\.exe)?\\s+(advfirewall\\s+set\\s+\\w+\\s+state\\s+off|firewall\\s+set\\s+opmode\\s+(mode=)?disable)|Set-NetFirewallProfile\\s.*-Enabled\\s+(False|0))/ nocase\n\n  outcome:\n    $risk_score = 50\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "win_gpo_modified",
+   "path": "rules/windows/win_gpo_modified.yaral",
+   "area": "windows",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Windows",
+   "description": "Directory Service change (5136) on a groupPolicyContainer object - attackers push ransomware or disable defenses domain-wide through GPOs.",
+   "false_positives": "Normal GPO administration. Requires 'Audit Directory Service Changes' on DCs.",
+   "tactics": [
+    "Defense Evasion",
+    "Privilege Escalation"
+   ],
+   "techniques": [
+    "T1484.001"
+   ],
+   "source": "rule win_gpo_modified {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Directory Service change (5136) on a groupPolicyContainer object - attackers push ransomware or disable defenses domain-wide through GPOs.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Defense Evasion, Privilege Escalation\"\n    mitre_attack_technique = \"T1484.001\"\n    false_positives = \"Normal GPO administration. Requires 'Audit Directory Service Changes' on DCs.\"\n    reference = \"https://attack.mitre.org/techniques/T1484/001/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_event_type = \"5136\"\n    (\n      $e.target.resource.attribute.labels[\"ObjectClass\"] = \"groupPolicyContainer\" or\n      $e.metadata.description = /groupPolicyContainer/ nocase\n    )\n    $e.principal.user.userid = $actor\n\n  match:\n    $actor over 10m\n\n  outcome:\n    $risk_score = max(50)\n    $target_users = array_distinct($e.target.user.userid)\n    $source_ips = array_distinct($e.principal.ip)\n    $target_hosts = array_distinct($e.target.hostname)\n    $products = array_distinct($e.metadata.product_name)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "win_hidden_account_created",
@@ -3571,6 +4503,24 @@
     "T1558.004"
    ],
    "source": "rule win_kerberoasting_tooling {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Kerberoasting / AS-REP roasting tooling on the command line (Rubeus, Invoke-Kerberoast, GetUserSPNs, setspn -Q */*).\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Credential Access\"\n    mitre_attack_technique = \"T1558.003, T1558.004\"\n    false_positives = \"Authorized penetration tests.\"\n    reference = \"https://attack.mitre.org/techniques/T1558/003/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    $e.target.process.command_line = /(rubeus(\\.exe)?\\s+(kerberoast|asreproast|asktgs)|invoke-kerberoast|getuserspns|setspn(\\.exe)?\\s+-(q|t)\\s+\\*\\/\\*)/ nocase\n\n  outcome:\n    $risk_score = 75\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "win_lateral_network_logon_burst",
+   "path": "rules/windows/win_lateral_network_logon_burst.yaral",
+   "area": "windows",
+   "severity": "MEDIUM",
+   "status": "stable",
+   "platform": "Windows",
+   "description": "One account performs successful network logons to 10+ different hosts within an hour - harvested credentials being used for lateral movement or ransomware deployment.",
+   "false_positives": "Scanners, backup and management service accounts.",
+   "tactics": [
+    "Lateral Movement"
+   ],
+   "techniques": [
+    "T1021.002",
+    "T1078"
+   ],
+   "source": "rule win_lateral_network_logon_burst {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"One account performs successful network logons to 10+ different hosts within an hour - harvested credentials being used for lateral movement or ransomware deployment.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Lateral Movement\"\n    mitre_attack_technique = \"T1021.002, T1078\"\n    false_positives = \"Scanners, backup and management service accounts.\"\n    reference = \"https://attack.mitre.org/techniques/T1021/002/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"USER_LOGIN\"\n    $e.security_result.action = \"ALLOW\"\n    $e.extensions.auth.mechanism = \"NETWORK\"\n    $e.target.user.userid = $user\n    not $e.target.user.userid = /\\$$/\n    $e.target.hostname = $host\n\n  match:\n    $user over 1h\n\n  outcome:\n    $risk_score = max(50)\n    $target_users = array_distinct($e.target.user.userid)\n    $source_ips = array_distinct($e.principal.ip)\n    $target_hosts = array_distinct($e.target.hostname)\n    $products = array_distinct($e.metadata.product_name)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #host >= 10\n}\n"
   },
   {
    "name": "win_local_account_created",
@@ -3646,6 +4596,23 @@
    "source": "rule win_lsass_credential_dump {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Command lines associated with dumping LSASS process memory: comsvcs.dll MiniDump (LOLBin), Sysinternals ProcDump against lsass, and Mimikatz sekurlsa modules. A successful dump exposes NTLM hashes, Kerberos tickets and sometimes cleartext credentials.\"\n    severity = \"CRITICAL\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon EID 1 / Windows Security EID 4688\"\n    mitre_attack_tactic = \"Credential Access\"\n    mitre_attack_technique = \"T1003.001\"\n    false_positives = \"Rare. Authorized crash-dump collection by IT support or incident responders. Confirm with the change/IR ticket.\"\n    reference = \"https://attack.mitre.org/techniques/T1003/001/\"\n    created = \"2026-11-26\"\n    version = \"1.0\"\n\n  events:\n    $proc.metadata.event_type = \"PROCESS_LAUNCH\"\n    (\n      $proc.target.process.command_line = /comsvcs(\\.dll)?[\\s,]+(#\\s*\\+?0*24|MiniDump)/ nocase or\n      $proc.target.process.command_line = /procdump(64)?(\\.exe)?\\s.*-ma\\s.*lsass/ nocase or\n      $proc.target.process.command_line = /sekurlsa::(logonpasswords|minidump|ekeys|pth)/ nocase\n    )\n\n  outcome:\n    $risk_score = 95\n    $principal_hostname = $proc.principal.hostname\n    $principal_user = $proc.principal.user.userid\n    $parent_process = $proc.principal.process.file.full_path\n    $command_line = $proc.target.process.command_line\n\n  condition:\n    $proc\n}\n"
   },
   {
+   "name": "win_lsass_handle_opened",
+   "path": "rules/windows/win_lsass_handle_opened.yaral",
+   "area": "windows",
+   "severity": "HIGH",
+   "status": "experimental",
+   "platform": "Windows",
+   "description": "A process outside the usual security/system set opened a handle to LSASS (Sysmon event 10 / EDR process-access telemetry). Mimikatz, nanodump and custom loaders all need this.",
+   "false_positives": "Third-party AV/EDR, password managers and backup agents - allowlist by full path.",
+   "tactics": [
+    "Credential Access"
+   ],
+   "techniques": [
+    "T1003.001"
+   ],
+   "source": "rule win_lsass_handle_opened {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"A process outside the usual security/system set opened a handle to LSASS (Sysmon event 10 / EDR process-access telemetry). Mimikatz, nanodump and custom loaders all need this.\"\n    severity = \"HIGH\"\n    status = \"experimental\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Credential Access\"\n    mitre_attack_technique = \"T1003.001\"\n    false_positives = \"Third-party AV/EDR, password managers and backup agents - allowlist by full path.\"\n    reference = \"https://attack.mitre.org/techniques/T1003/001/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_OPEN\"\n    $e.target.process.file.full_path = /\\\\lsass\\.exe$/ nocase\n    not $e.principal.process.file.full_path = /\\\\(MsMpEng|MsSense|SenseIR|csrss|wininit|services|svchost|lsm|wmiprvse|taskmgr|procexp64|MRT|vmtoolsd|CSFalconService|SentinelAgent)\\.exe$/ nocase\n\n  outcome:\n    $risk_score = 75\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
+  },
+  {
    "name": "win_mass_file_modification",
    "path": "rules/windows/win_mass_file_modification.yaral",
    "area": "windows",
@@ -3682,6 +4649,25 @@
    "source": "rule win_msbuild_installutil_proxy {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"MSBuild / InstallUtil / RegAsm / RegSvcs executing a project or assembly from a user-writable folder - application whitelisting bypass.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Defense Evasion\"\n    mitre_attack_technique = \"T1127.001, T1218.004, T1218.009\"\n    false_positives = \"Developers building code in their profile. Rare on non-developer machines.\"\n    reference = \"https://attack.mitre.org/techniques/T1127/001/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    $e.target.process.file.full_path = /\\\\(msbuild|installutil|regasm|regsvcs)\\.exe$/ nocase\n    $e.target.process.command_line = /(\\\\AppData\\\\|\\\\Temp\\\\|\\\\Users\\\\Public\\\\|\\\\ProgramData\\\\|\\\\Downloads\\\\)/ nocase\n\n  outcome:\n    $risk_score = 75\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "win_new_account_then_privileged_group",
+   "path": "rules/windows/win_new_account_then_privileged_group.yaral",
+   "area": "windows",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Windows",
+   "description": "An account is created (4720) and then added to a privileged group (4728/4732/4756) within an hour. Legitimate onboarding rarely grants admin on day one; attackers do it in minutes.",
+   "false_positives": "Lab automation - confirm with the change record.",
+   "tactics": [
+    "Persistence",
+    "Privilege Escalation"
+   ],
+   "techniques": [
+    "T1136.002",
+    "T1098.007"
+   ],
+   "source": "rule win_new_account_then_privileged_group {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"An account is created (4720) and then added to a privileged group (4728/4732/4756) within an hour. Legitimate onboarding rarely grants admin on day one; attackers do it in minutes.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Persistence, Privilege Escalation\"\n    mitre_attack_technique = \"T1136.002, T1098.007\"\n    false_positives = \"Lab automation - confirm with the change record.\"\n    reference = \"https://attack.mitre.org/techniques/T1136/002/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $create.metadata.product_event_type = \"4720\"\n    $create.target.user.userid = $account\n    $add.metadata.product_event_type = /^(4728|4732|4756)$/\n    $add.target.user.userid = $account\n    $add.target.group.group_display_name = /^(Domain Admins|Enterprise Admins|Schema Admins|Administrators|Account Operators|Backup Operators|Server Operators|DnsAdmins)$/ nocase\n    $create.metadata.event_timestamp.seconds <= $add.metadata.event_timestamp.seconds\n\n  match:\n    $account over 1h\n\n  outcome:\n    $risk_score = max(75)\n    $groups = array_distinct($add.target.group.group_display_name)\n    $created_by = array_distinct($create.principal.user.userid)\n    $added_by = array_distinct($add.principal.user.userid)\n\n  condition:\n    $create and $add\n}\n"
+  },
+  {
    "name": "win_new_credentials_logon",
    "path": "rules/windows/win_new_credentials_logon.yaral",
    "area": "windows",
@@ -3715,6 +4701,67 @@
     "T1003.003"
    ],
    "source": "rule win_ntds_dit_extraction {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Attempts to copy the Active Directory database (ntds.dit) via ntdsutil IFM, shadow copies or raw copy tools. Full domain compromise if successful.\"\n    severity = \"CRITICAL\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Credential Access\"\n    mitre_attack_technique = \"T1003.003\"\n    false_positives = \"Planned DC backups / IFM media creation for new DCs - must have a change ticket.\"\n    reference = \"https://attack.mitre.org/techniques/T1003/003/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    (\n      $e.target.process.command_line = /ntdsutil(\\.exe)?.*(ifm|create\\s+full|ac\\s+i\\s+ntds)/ nocase or\n      $e.target.process.command_line = /(copy|xcopy|robocopy|esentutl).*\\\\(ntds\\.dit|windows\\\\ntds\\\\)/ nocase or\n      $e.target.process.command_line = /vssadmin(\\.exe)?\\s+create\\s+shadow/ nocase\n    )\n\n  outcome:\n    $risk_score = 90\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "win_ntlmv1_logon",
+   "path": "rules/windows/win_ntlmv1_logon.yaral",
+   "area": "windows",
+   "severity": "LOW",
+   "status": "experimental",
+   "platform": "Windows",
+   "description": "Successful logon negotiated with NTLM V1 - trivially crackable or relayable. Inventory and remove the sources, then disable NTLMv1.",
+   "false_positives": "Legacy printers, NAS and old applications.",
+   "tactics": [
+    "Credential Access",
+    "Defense Evasion"
+   ],
+   "techniques": [
+    "T1557.001",
+    "T1550.002"
+   ],
+   "source": "rule win_ntlmv1_logon {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Successful logon negotiated with NTLM V1 - trivially crackable or relayable. Inventory and remove the sources, then disable NTLMv1.\"\n    severity = \"LOW\"\n    status = \"experimental\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Credential Access, Defense Evasion\"\n    mitre_attack_technique = \"T1557.001, T1550.002\"\n    false_positives = \"Legacy printers, NAS and old applications.\"\n    reference = \"https://attack.mitre.org/techniques/T1557/001/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_event_type = \"4624\"\n    (\n      $e.extensions.auth.auth_details = /NTLM V1/ nocase or\n      $e.target.resource.attribute.labels[\"LmPackageName\"] = /NTLM V1/ nocase\n    )\n    $e.target.hostname = $host\n\n  match:\n    $host over 1d\n\n  outcome:\n    $risk_score = max(30)\n    $target_users = array_distinct($e.target.user.userid)\n    $source_ips = array_distinct($e.principal.ip)\n    $target_hosts = array_distinct($e.target.hostname)\n    $products = array_distinct($e.metadata.product_name)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "win_obfuscated_command_line",
+   "path": "rules/windows/win_obfuscated_command_line.yaral",
+   "area": "windows",
+   "severity": "MEDIUM",
+   "status": "stable",
+   "platform": "Windows",
+   "description": "PowerShell or cmd command lines with heavy obfuscation - char-code concatenation, -bxor, invoke-expression via variables, gcm aliasing, environment-variable slicing or very long Base64 blobs.",
+   "false_positives": "Some deployment tools ship encoded scripts. Review the parent process.",
+   "tactics": [
+    "Defense Evasion",
+    "Execution"
+   ],
+   "techniques": [
+    "T1027",
+    "T1059.001",
+    "T1059.003"
+   ],
+   "source": "rule win_obfuscated_command_line {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"PowerShell or cmd command lines with heavy obfuscation - char-code concatenation, -bxor, invoke-expression via variables, gcm aliasing, environment-variable slicing or very long Base64 blobs.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Defense Evasion, Execution\"\n    mitre_attack_technique = \"T1027, T1059.001, T1059.003\"\n    false_positives = \"Some deployment tools ship encoded scripts. Review the parent process.\"\n    reference = \"https://attack.mitre.org/techniques/T1027/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    $e.target.process.file.full_path = /\\\\(powershell|pwsh|cmd)\\.exe$/ nocase\n    $e.target.process.command_line = /((\\[char\\]\\s*\\d{2,3}\\s*\\+?\\s*){5,}|-bxor|&\\s*\\(\\s*gcm|\\.\\s*\\(\\s*gcm|\\$env:comspec\\[|invoke-obfuscation|[A-Za-z0-9+\\/=]{300,}|(\\^[a-z]){6,})/ nocase\n\n  outcome:\n    $risk_score = 50\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "win_offensive_tooling",
+   "path": "rules/windows/win_offensive_tooling.yaral",
+   "area": "windows",
+   "severity": "MEDIUM",
+   "status": "stable",
+   "platform": "Windows",
+   "description": "Execution of offensive / dual-use tooling seen in most intrusions: AdFind, SharpHound, Rubeus, Mimikatz, nmap, masscan, Impacket scripts, LaZagne, Kerbrute, Certify, Seatbelt, SharpUp, Advanced IP Scanner, NetScan.",
+   "false_positives": "IT and security teams - keep a reference list of approved admin hosts.",
+   "tactics": [
+    "Discovery",
+    "Credential Access",
+    "Lateral Movement"
+   ],
+   "techniques": [
+    "T1087.002",
+    "T1003",
+    "T1046",
+    "T1570"
+   ],
+   "source": "rule win_offensive_tooling {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Execution of offensive / dual-use tooling seen in most intrusions: AdFind, SharpHound, Rubeus, Mimikatz, nmap, masscan, Impacket scripts, LaZagne, Kerbrute, Certify, Seatbelt, SharpUp, Advanced IP Scanner, NetScan.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Discovery, Credential Access, Lateral Movement\"\n    mitre_attack_technique = \"T1087.002, T1003, T1046, T1570\"\n    false_positives = \"IT and security teams - keep a reference list of approved admin hosts.\"\n    reference = \"https://attack.mitre.org/techniques/T1087/002/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    (\n      $e.target.process.file.full_path = /\\\\(adfind|sharphound|rubeus|mimikatz|nmap|masscan|lazagne|kerbrute|certify|seatbelt|sharpup|advanced_ip_scanner|netscan|nanodump|pwdump|wce)\\.exe$/ nocase or\n      $e.target.process.command_line = /(secretsdump|wmiexec\\.py|smbexec\\.py|atexec\\.py|invoke-mimikatz|invoke-bloodhound|kerbrute|certify(\\.exe)?\\s+(find|request))/ nocase\n    )\n\n  outcome:\n    $risk_score = 50\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "win_office_spawns_shell",
@@ -3806,6 +4853,24 @@
    "source": "rule win_powershell_suspicious_flags {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"PowerShell started hidden, without profile and with execution policy bypass - the flag combination used by almost every malicious launcher.\"\n    severity = \"LOW\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Execution\"\n    mitre_attack_technique = \"T1059.001\"\n    false_positives = \"Many management agents use the same flags. Use as a hunting / risk signal rather than a page.\"\n    reference = \"https://attack.mitre.org/techniques/T1059/001/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    $e.target.process.file.full_path = /\\\\(powershell|pwsh)\\.exe$/ nocase\n    $e.target.process.command_line = /\\s-w(indowstyle)?\\s+h(idden)?\\b/ nocase\n    $e.target.process.command_line = /\\s-(nop|noprofile)\\b/ nocase\n    $e.target.process.command_line = /\\s-(ep|exec|executionpolicy)\\s+bypass/ nocase\n\n  outcome:\n    $risk_score = 30\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "win_print_volume_spike",
+   "path": "rules/windows/win_print_volume_spike.yaral",
+   "area": "windows",
+   "severity": "LOW",
+   "status": "experimental",
+   "platform": "Windows",
+   "description": "50+ print jobs by one user within an hour (PrintService event 307) - printing bypasses most network DLP.",
+   "false_positives": "Month-end printing in finance and legal.",
+   "tactics": [
+    "Exfiltration",
+    "Collection"
+   ],
+   "techniques": [
+    "T1020"
+   ],
+   "source": "rule win_print_volume_spike {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"50+ print jobs by one user within an hour (PrintService event 307) - printing bypasses most network DLP.\"\n    severity = \"LOW\"\n    status = \"experimental\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Exfiltration, Collection\"\n    mitre_attack_technique = \"T1020\"\n    false_positives = \"Month-end printing in finance and legal.\"\n    reference = \"https://attack.mitre.org/techniques/T1020/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_event_type = \"307\"\n    $e.metadata.description = /print|printed/ nocase\n    $e.principal.user.userid = $user\n\n  match:\n    $user over 1h\n\n  outcome:\n    $risk_score = max(30)\n    $target_users = array_distinct($e.target.user.userid)\n    $source_ips = array_distinct($e.principal.ip)\n    $target_hosts = array_distinct($e.target.hostname)\n    $products = array_distinct($e.metadata.product_name)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #e >= 50\n}\n"
+  },
+  {
    "name": "win_privileged_group_member_added",
    "path": "rules/windows/win_privileged_group_member_added.yaral",
    "area": "windows",
@@ -3841,6 +4906,23 @@
     "T1021.002"
    ],
    "source": "rule win_psexec_remote_execution {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"PsExec / PAExec / RemCom style remote service execution, observed either on the source (\\\\\\\\host argument) or the target (PSEXESVC service).\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Lateral Movement, Execution\"\n    mitre_attack_technique = \"T1569.002, T1021.002\"\n    false_positives = \"Sysadmins using PsExec. Restrict to approved admin workstations.\"\n    reference = \"https://attack.mitre.org/techniques/T1569/002/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    (\n      $e.target.process.file.full_path = /\\\\(psexesvc|paexec|remcomsvc|csexecsvc)\\.exe$/ nocase or\n      $e.principal.process.file.full_path = /\\\\(psexesvc|remcomsvc|csexecsvc)\\.exe$/ nocase or\n      $e.target.process.command_line = /(psexec(64)?|paexec)(\\.exe)?\\s+.*\\\\\\\\[a-z0-9._-]+/ nocase\n    )\n\n  outcome:\n    $risk_score = 50\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "win_ransom_note_files",
+   "path": "rules/windows/win_ransom_note_files.yaral",
+   "area": "windows",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Windows",
+   "description": "Ransom-note style files (README/DECRYPT/RECOVER/HOW_TO/RESTORE...) created 20+ times on one host within 10 minutes.",
+   "false_positives": "Installers do not drop README files into 20 folders in 10 minutes.",
+   "tactics": [
+    "Impact"
+   ],
+   "techniques": [
+    "T1486"
+   ],
+   "source": "rule win_ransom_note_files {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Ransom-note style files (README/DECRYPT/RECOVER/HOW_TO/RESTORE...) created 20+ times on one host within 10 minutes.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Impact\"\n    mitre_attack_technique = \"T1486\"\n    false_positives = \"Installers do not drop README files into 20 folders in 10 minutes.\"\n    reference = \"https://attack.mitre.org/techniques/T1486/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"FILE_CREATION\"\n    $e.target.file.full_path = /\\\\[^\\\\]*(readme|decrypt|recover|restore|how[_ -]?to|help[_ -]?decrypt|your[_ -]?files)[^\\\\]*\\.(txt|html?|hta|rtf)$/ nocase\n    $e.principal.hostname = $host\n\n  match:\n    $host over 10m\n\n  outcome:\n    $risk_score = max(75)\n    $hosts = array_distinct($e.principal.hostname)\n    $users = array_distinct($e.principal.user.userid)\n    $files = array_distinct($e.target.file.full_path)\n    $processes = array_distinct($e.principal.process.file.full_path)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #e >= 20\n}\n"
   },
   {
    "name": "win_rclone_exfiltration",
@@ -4109,6 +5191,26 @@
    "source": "rule win_usn_journal_deletion {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"The NTFS USN change journal was deleted with fsutil, destroying forensic evidence of file activity.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Defense Evasion\"\n    mitre_attack_technique = \"T1070\"\n    false_positives = \"Very rare disk maintenance.\"\n    reference = \"https://attack.mitre.org/techniques/T1070/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    $e.target.process.command_line = /fsutil(\\.exe)?\\s+usn\\s+deletejournal/ nocase\n\n  outcome:\n    $risk_score = 75\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "win_vulnerable_driver_loaded",
+   "path": "rules/windows/win_vulnerable_driver_loaded.yaral",
+   "area": "windows",
+   "severity": "HIGH",
+   "status": "experimental",
+   "platform": "Windows",
+   "description": "Load of a driver commonly abused for 'bring your own vulnerable driver' EDR killing (RTCore64, gdrv, dbutil_2_3, aswArPot, Zemana, iqvw64e, mhyprot2, kprocesshacker, WinRing0, truesight...).",
+   "false_positives": "Hardware tuning utilities. Enable the Microsoft vulnerable driver blocklist / HVCI.",
+   "tactics": [
+    "Privilege Escalation",
+    "Defense Evasion"
+   ],
+   "techniques": [
+    "T1068",
+    "T1562.001",
+    "T1014"
+   ],
+   "source": "rule win_vulnerable_driver_loaded {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Load of a driver commonly abused for 'bring your own vulnerable driver' EDR killing (RTCore64, gdrv, dbutil_2_3, aswArPot, Zemana, iqvw64e, mhyprot2, kprocesshacker, WinRing0, truesight...).\"\n    severity = \"HIGH\"\n    status = \"experimental\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Privilege Escalation, Defense Evasion\"\n    mitre_attack_technique = \"T1068, T1562.001, T1014\"\n    false_positives = \"Hardware tuning utilities. Enable the Microsoft vulnerable driver blocklist / HVCI.\"\n    reference = \"https://attack.mitre.org/techniques/T1068/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.target.file.full_path = /\\\\(rtcore(32|64)|gdrv|dbutil_2_3|dbutildrv2|aswarpot|aswvmm|zam64|zamguard64|iqvw64e|mhyprot2|kprocesshacker|procexp152|atszio64|winring0x64|ene|hw64|truesight|wfshbr64)\\.sys$/ nocase\n    $e.principal.hostname = $host\n\n  match:\n    $host over 1h\n\n  outcome:\n    $risk_score = max(75)\n    $hosts = array_distinct($e.principal.hostname)\n    $users = array_distinct($e.principal.user.userid)\n    $files = array_distinct($e.target.file.full_path)\n    $processes = array_distinct($e.principal.process.file.full_path)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    $e\n}\n"
+  },
+  {
    "name": "win_webserver_spawns_shell",
    "path": "rules/windows/win_webserver_spawns_shell.yaral",
    "area": "windows",
@@ -4126,6 +5228,25 @@
     "T1190"
    ],
    "source": "rule win_webserver_spawns_shell {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"An IIS / Exchange / web server worker process spawned a shell or recon tool - the hallmark of a web shell or exploited web application (ProxyShell, ProxyLogon, file upload bugs).\"\n    severity = \"CRITICAL\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Persistence, Execution\"\n    mitre_attack_technique = \"T1505.003, T1190\"\n    false_positives = \"Some legacy web apps shell out by design. Baseline by command line.\"\n    reference = \"https://attack.mitre.org/techniques/T1505/003/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    $e.principal.process.file.full_path = /\\\\(w3wp|httpd|nginx|php-cgi|tomcat\\d*|umworkerprocess)\\.exe$/ nocase\n    $e.target.process.file.full_path = /\\\\(cmd|powershell|pwsh|whoami|net|net1|certutil|bitsadmin|mshta|rundll32|wscript|cscript|nltest|systeminfo)\\.exe$/ nocase\n\n  outcome:\n    $risk_score = 90\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "win_webshell_file_written",
+   "path": "rules/windows/win_webshell_file_written.yaral",
+   "area": "windows",
+   "severity": "HIGH",
+   "status": "stable",
+   "platform": "Windows",
+   "description": "IIS, Exchange, Apache, nginx, Tomcat or PHP wrote a server-side script file (.aspx, .asp, .ashx, .php, .jsp, .jspx). How web shells land after an upload or deserialization exploit.",
+   "false_positives": "CMS platforms generating cache pages (rare for .aspx).",
+   "tactics": [
+    "Persistence",
+    "Initial Access"
+   ],
+   "techniques": [
+    "T1505.003",
+    "T1190"
+   ],
+   "source": "rule win_webshell_file_written {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"IIS, Exchange, Apache, nginx, Tomcat or PHP wrote a server-side script file (.aspx, .asp, .ashx, .php, .jsp, .jspx). How web shells land after an upload or deserialization exploit.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Persistence, Initial Access\"\n    mitre_attack_technique = \"T1505.003, T1190\"\n    false_positives = \"CMS platforms generating cache pages (rare for .aspx).\"\n    reference = \"https://attack.mitre.org/techniques/T1505/003/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"FILE_CREATION\"\n    $e.principal.process.file.full_path = /\\\\(w3wp|umworkerprocess|httpd|nginx|tomcat\\d*|php-cgi|java)\\.exe$/ nocase\n    $e.target.file.full_path = /\\.(aspx|asp|ashx|asmx|php\\d?|phtml|jspx?|cfm)$/ nocase\n    $e.principal.hostname = $host\n\n  match:\n    $host over 1h\n\n  outcome:\n    $risk_score = max(75)\n    $hosts = array_distinct($e.principal.hostname)\n    $users = array_distinct($e.principal.user.userid)\n    $files = array_distinct($e.target.file.full_path)\n    $processes = array_distinct($e.principal.process.file.full_path)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "win_wmi_spawns_shell",

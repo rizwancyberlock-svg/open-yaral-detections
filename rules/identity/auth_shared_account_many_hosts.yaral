@@ -1,0 +1,35 @@
+rule auth_shared_account_many_hosts {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Successful logins for one account from 5+ different source hosts within an hour - shared credentials or a stolen session replayed beside the real user."
+    severity = "LOW"
+    status = "stable"
+    platform = "Any identity provider"
+    data_source = "Any log normalized to UDM USER_LOGIN"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1078"
+    false_positives = "Admin accounts used from several jump hosts."
+    reference = "https://attack.mitre.org/techniques/T1078/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.security_result.action = "ALLOW"
+    $e.target.user.userid = $user
+    $e.principal.hostname = $src
+
+  match:
+    $user over 1h
+
+  outcome:
+    $risk_score = max(30)
+    $target_users = array_distinct($e.target.user.userid)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_hosts = array_distinct($e.target.hostname)
+    $products = array_distinct($e.metadata.product_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #src >= 5
+}

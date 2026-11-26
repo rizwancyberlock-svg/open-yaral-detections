@@ -1,0 +1,37 @@
+rule win_ntlmv1_logon {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Successful logon negotiated with NTLM V1 - trivially crackable or relayable. Inventory and remove the sources, then disable NTLMv1."
+    severity = "LOW"
+    status = "experimental"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Credential Access, Defense Evasion"
+    mitre_attack_technique = "T1557.001, T1550.002"
+    false_positives = "Legacy printers, NAS and old applications."
+    reference = "https://attack.mitre.org/techniques/T1557/001/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_event_type = "4624"
+    (
+      $e.extensions.auth.auth_details = /NTLM V1/ nocase or
+      $e.target.resource.attribute.labels["LmPackageName"] = /NTLM V1/ nocase
+    )
+    $e.target.hostname = $host
+
+  match:
+    $host over 1d
+
+  outcome:
+    $risk_score = max(30)
+    $target_users = array_distinct($e.target.user.userid)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_hosts = array_distinct($e.target.hostname)
+    $products = array_distinct($e.metadata.product_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

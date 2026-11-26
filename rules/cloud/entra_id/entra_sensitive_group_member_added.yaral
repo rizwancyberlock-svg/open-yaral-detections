@@ -1,0 +1,32 @@
+rule entra_sensitive_group_member_added {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Member added to a group whose name indicates privilege or a Conditional Access exclusion (admin, privileged, PIM, break-glass, exclude, bypass). CA exclusion groups are a quiet MFA bypass."
+    severity = "MEDIUM"
+    status = "stable"
+    platform = "Microsoft Entra ID"
+    data_source = "Entra ID audit & sign-in logs"
+    mitre_attack_tactic = "Persistence, Privilege Escalation, Defense Evasion"
+    mitre_attack_technique = "T1098"
+    false_positives = "Identity team changes - adapt keywords to your naming."
+    reference = "https://attack.mitre.org/techniques/T1098/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.product_event_type = /^Add member to group$/ nocase
+    (
+      $e.target.group.group_display_name = /(admin|privileged|pim|break-?glass|exclu|bypass|global|tier ?0)/ nocase or
+      $e.target.resource.name = /(admin|privileged|pim|break-?glass|exclu|bypass|global|tier ?0)/ nocase
+    )
+
+  outcome:
+    $risk_score = 50
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

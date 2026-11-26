@@ -1,0 +1,28 @@
+rule o365_mailbox_audit_disabled {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Mailbox auditing disabled, audit bypass association set, or admin audit log configuration changed. Removing the evidence trail before mailbox theft."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Microsoft Defender for Office 365 / Exchange Online"
+    data_source = "Defender for Office 365 / Microsoft 365 Defender email events via the Microsoft Graph / Defender XDR integration"
+    mitre_attack_tactic = "Defense Evasion"
+    mitre_attack_technique = "T1562.008"
+    false_positives = "Practically none in production."
+    reference = "https://attack.mitre.org/techniques/T1562/008/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.product_event_type = /^(Set-MailboxAuditBypassAssociation|Set-AdminAuditLogConfig)$/ nocase
+
+  outcome:
+    $risk_score = 75
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+    $product = $e.metadata.product_name
+
+  condition:
+    $e
+}

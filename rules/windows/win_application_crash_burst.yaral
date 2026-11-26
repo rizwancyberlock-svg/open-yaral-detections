@@ -1,0 +1,34 @@
+rule win_application_crash_burst {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Ten or more Application Error (event 1000) crashes on one host within an hour - exploitation attempts against exposed services crash them repeatedly."
+    severity = "LOW"
+    status = "experimental"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Initial Access, Execution"
+    mitre_attack_technique = "T1203, T1190"
+    false_positives = "Buggy software after an update."
+    reference = "https://attack.mitre.org/techniques/T1203/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_event_type = "1000"
+    $e.metadata.description = /faulting application/ nocase
+    $e.principal.hostname = $host
+
+  match:
+    $host over 1h
+
+  outcome:
+    $risk_score = max(30)
+    $target_users = array_distinct($e.target.user.userid)
+    $source_ips = array_distinct($e.principal.ip)
+    $target_hosts = array_distinct($e.target.hostname)
+    $products = array_distinct($e.metadata.product_name)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 10
+}

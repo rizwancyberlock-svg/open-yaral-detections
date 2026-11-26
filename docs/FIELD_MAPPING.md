@@ -85,3 +85,25 @@ If your parser stores the SQL text elsewhere (for example `target.process.comman
 ## Haltdos — `hd_*`
 
 Haltdos has no Google-maintained parser. Build a custom parser that maps attack/source IP to `principal.ip`, protected site to `target.hostname`, the action to `security_result.action`, and the attack type to `metadata.product_event_type`.
+
+## Microsoft Defender for Office 365 / Exchange Online - `o365_*`
+
+Email events (Defender XDR / Microsoft Graph integration) are expected as `metadata.event_type = "EMAIL_TRANSACTION"` with:
+
+| Rule field | Expected content |
+|---|---|
+| `network.email.from`, `network.email.to`, `network.email.subject` | Sender, recipients, subject |
+| `network.direction` | `INBOUND` / `OUTBOUND` |
+| `security_result.category` | `MAIL_PHISHING`, `SOFTWARE_MALICIOUS` (verdict) |
+| `security_result.action` | `ALLOW` when delivered, `BLOCK` when blocked/quarantined |
+| `about.file.full_path`, `about.file.sha256` | Attachment name and hash |
+
+Exchange admin operations (Unified Audit Log via the Office 365 parser) use `metadata.product_event_type` = cmdlet / operation name (`Set-Mailbox`, `MailItemsAccessed`, `DlpRuleMatch`...). Cmdlet parameters may land in `target.resource.attribute.labels["Parameters"]`, `security_result.description` or `metadata.description` depending on parser version - the forwarding rule checks all three.
+
+## Defender for Cloud Apps, Defender for Cloud, Defender for Identity, Entra ID Protection
+
+Alert-forwarding rules match `metadata.product_name`, `security_result.severity`, `security_result.rule_name` and `security_result.summary`. Run a UDM search on `metadata.product_name` first to confirm how each Defender product name appears in your tenant, and adjust the `/.../` product regex if needed.
+
+## Azure SQL auditing - `azure_sql_*`
+
+SQL audit events (SQLSecurityAuditEvents via diagnostic settings) are expected with the login outcome in `security_result.action`, the client in `principal.ip`, and the statement text in `target.process.command_line` or `target.resource.attribute.labels["statement"]`.

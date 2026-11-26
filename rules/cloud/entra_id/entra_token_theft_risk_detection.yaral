@@ -1,0 +1,38 @@
+rule entra_token_theft_risk_detection {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Entra ID Protection detections indicating stolen tokens or replayed sessions (anomalous token, token issuer anomaly, attacker/adversary-in-the-middle). The signal behind AiTM phishing - MFA does not stop it."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Microsoft Entra ID"
+    data_source = "Entra ID audit & sign-in logs"
+    mitre_attack_tactic = "Credential Access, Defense Evasion"
+    mitre_attack_technique = "T1539, T1550.001, T1557"
+    false_positives = "Low. Revoke sessions; a password reset alone does not kill stolen tokens."
+    reference = "https://attack.mitre.org/techniques/T1539/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /identity protection|entra|azure ad/ nocase
+    (
+      $e.security_result.rule_name = /(anomalousToken|tokenIssuerAnomaly|attackerinTheMiddle|adversaryInTheMiddle|anomalous token|token issuer|in-the-middle)/ nocase or
+      $e.security_result.summary = /(anomalous token|token issuer anomaly|in-the-middle)/ nocase
+    )
+    $e.principal.user.userid = $user
+
+  match:
+    $user over 1h
+
+  outcome:
+    $risk_score = max(75)
+    $hosts = array_distinct($e.principal.hostname)
+    $users = array_distinct($e.principal.user.userid)
+    $threats = array_distinct($e.security_result.threat_name)
+    $rule_names = array_distinct($e.security_result.rule_name)
+    $summaries = array_distinct($e.security_result.summary)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    $e
+}

@@ -5,10 +5,10 @@
 
 | Metric | Value |
 |---|---|
-| Rules | 237 |
-| Stable | 175 |
-| Experimental | 62 |
-| ATT&CK techniques covered | 147 |
+| Rules | 298 |
+| Stable | 211 |
+| Experimental | 87 |
+| ATT&CK techniques covered | 173 |
 | ATT&CK tactics covered | 13 / 14 |
 
 Load [`navigator/attack-layer.json`](../navigator/attack-layer.json) into the
@@ -20,93 +20,103 @@ Load [`navigator/attack-layer.json`](../navigator/attack-layer.json) into the
 |---|---|
 | Reconnaissance | `azwaf_bad_bot`, `hd_bot_attack`, `net_denied_spike_single_source`, `web_scanner_user_agent` |
 | Resource Development | — *(gap: contributions welcome)* |
-| Initial Access | `arcon_offhours_privileged_session`, `auth_bruteforce_then_success`, `auth_builtin_admin_login`, `auth_login_multiple_countries`, `auth_service_account_interactive_login`, `auth_spray_then_success`, `aws_root_account_usage`, `azwaf_block_spike`, `azwaf_detection_mode_match`, `dam_service_account_interactive_tool`, `entra_guest_invited`, `entra_high_risk_signin`, `f5_asm_attack_passed_transparent`, `f5_asm_high_severity_violation`, `f5_bigip_management_exploit`, `fgt_admin_login_from_internet`, `fgt_ips_critical_attack`, `fgt_sslvpn_bruteforce`, `fgt_sslvpn_exploit_attempt`, `fweb_high_severity_attack`, `hd_waf_attack_spike`, `net_admin_ports_from_internet`, `net_rdp_from_internet`, `pam_bypass_direct_admin_login`, `umb_phishing_blocked`, `web_command_injection`, `web_log4shell_jndi`, `web_path_traversal`, `web_sqli_attempt`, `web_ssrf_cloud_metadata`, `web_waf_block_spike`, `web_xss_attempt`, `win_office_spawns_shell` |
-| Execution | `aws_ssm_remote_command`, `azure_vm_run_command`, `cs_rtr_session_started`, `dam_os_command_execution`, `edr_malware_not_remediated`, `fgt_av_malware_detected`, `lnx_base64_decode_exec`, `lnx_download_pipe_to_shell`, `lnx_execution_from_tmp`, `lnx_reverse_shell`, `lnx_webserver_spawns_shell`, `web_command_injection`, `win_execution_from_suspicious_folder`, `win_office_spawns_shell`, `win_powershell_download_cradle`, `win_powershell_encoded_command`, `win_powershell_suspicious_flags`, `win_psexec_remote_execution`, `win_schtasks_suspicious_create`, `win_sqlserver_spawns_shell`, `win_webserver_spawns_shell`, `win_wmi_spawns_shell`, `win_wmic_remote_process_create` |
-| Persistence | `auth_service_account_interactive_login`, `aws_iam_access_key_created`, `aws_iam_policy_attached`, `aws_iam_user_created`, `aws_login_profile_changed`, `aws_mfa_deactivated`, `aws_role_trust_policy_updated`, `azure_role_assignment_created`, `ctm_admin_user_created`, `cyberark_safe_permission_change`, `dam_db_account_created`, `dam_privilege_grant`, `entra_app_consent_granted`, `entra_conditional_access_changed`, `entra_directory_role_assigned`, `entra_guest_invited`, `entra_mfa_method_changed`, `entra_sp_credentials_added`, `gcp_iam_policy_changed`, `gcp_service_account_key_created`, `hsm_luna_partition_created_or_deleted`, `lnx_cron_persistence`, `lnx_kernel_module_from_tmp`, `lnx_ld_preload_hijack`, `lnx_setuid_bit_set`, `lnx_ssh_authorized_keys_modified`, `lnx_sudoers_or_group_escalation`, `lnx_systemd_service_persistence`, `lnx_webserver_spawns_shell`, `m365_mailbox_permission_granted`, `web_webshell_access`, `win_accessibility_features_backdoor`, `win_hidden_account_created`, `win_local_account_created`, `win_local_admin_added_cmd`, `win_privileged_group_member_added`, `win_registry_run_key_persistence`, `win_schtasks_suspicious_create`, `win_service_created_suspicious_path`, `win_webserver_spawns_shell` |
-| Privilege Escalation | `arcon_policy_or_role_change`, `asa_privilege_level_changed`, `auth_builtin_admin_login`, `aws_iam_policy_attached`, `aws_role_trust_policy_updated`, `aws_root_account_usage`, `azure_role_assignment_created`, `ctm_admin_user_created`, `cyberark_builtin_admin_login`, `cyberark_safe_permission_change`, `dam_privilege_grant`, `entra_directory_role_assigned`, `entra_federation_settings_changed`, `gcp_iam_policy_changed`, `gcp_service_account_impersonation`, `lnx_ld_preload_hijack`, `lnx_privileged_container`, `lnx_setuid_bit_set`, `lnx_sudoers_or_group_escalation`, `win_accessibility_features_backdoor`, `win_local_admin_added_cmd`, `win_privileged_group_member_added`, `win_service_created_suspicious_path` |
-| Defense Evasion | `asa_config_change`, `aws_cloudtrail_tampering`, `aws_cloudwatch_logs_deleted`, `aws_config_recorder_stopped`, `aws_guardduty_disabled`, `aws_leave_organization`, `aws_mfa_deactivated`, `aws_password_policy_weakened`, `aws_security_group_ingress_change`, `aws_vpc_flow_logs_deleted`, `azure_diagnostic_setting_deleted`, `azure_nsg_rule_modified`, `azure_resource_lock_deleted`, `cs_sensor_tampering`, `ctm_logging_disabled`, `cyberark_master_policy_change`, `cyberark_psm_recording_disabled`, `dam_audit_disabled`, `dam_service_account_interactive_tool`, `dlp_policy_disabled`, `entra_conditional_access_changed`, `entra_federation_settings_changed`, `entra_mfa_method_changed`, `fgt_config_change`, `gcp_firewall_rule_modified`, `gcp_logging_sink_tampering`, `gcp_org_policy_changed`, `gcp_service_account_impersonation`, `gcp_vpc_sc_perimeter_changed`, `hsm_luna_audit_config_changed`, `lnx_auditd_tampering`, `lnx_base64_decode_exec`, `lnx_execution_from_tmp`, `lnx_firewall_or_selinux_disabled`, `lnx_history_tampering`, `lnx_log_deletion`, `m365_audit_config_changed`, `mde_tamper_protection_alert`, `net_dns_to_external_resolver`, `pam_bypass_direct_admin_login`, `s1_agent_tamper_or_disabled`, `umb_proxy_anonymizer`, `win_audit_policy_tampering`, `win_certutil_decode`, `win_cmstp_odbcconf_proxy`, `win_defender_tampering_powershell`, `win_execution_from_suspicious_folder`, `win_firewall_disabled`, `win_hidden_account_created`, `win_lolbin_remote_payload`, `win_msbuild_installutil_proxy`, `win_new_credentials_logon`, `win_powershell_amsi_bypass`, `win_rdp_enabled_via_registry`, `win_safe_mode_boot_set`, `win_secure_delete_wipe`, `win_security_log_cleared`, `win_security_tool_killed`, `win_usn_journal_deletion` |
-| Credential Access | `arcon_bulk_password_view`, `arcon_login_failures`, `asa_vpn_auth_failures`, `auth_bruteforce_then_success`, `auth_password_spray_single_source`, `auth_spray_then_success`, `aws_console_login_failures`, `aws_password_policy_weakened`, `aws_secrets_mass_retrieval`, `azure_keyvault_mass_secret_access`, `azure_storage_keys_listed`, `ctm_admin_login_failures`, `ctm_key_destroyed_or_exported`, `cyberark_bulk_password_retrieval`, `cyberark_vault_login_failures`, `dam_credential_table_access`, `dam_db_login_bruteforce`, `entra_app_consent_granted`, `entra_mfa_fatigue`, `f5_bigip_admin_login_failures`, `fgt_admin_login_bruteforce`, `fgt_sslvpn_bruteforce`, `fweb_admin_login_failures`, `fweb_bot_or_credential_stuffing`, `hd_bot_attack`, `hsm_luna_key_wrap_export`, `hsm_luna_repeated_login_failures`, `lnx_private_key_search`, `lnx_shadow_file_access`, `lnx_ssh_bruteforce`, `mde_credential_theft_alert`, `net_smb_to_internet`, `web_auth_bruteforce_401`, `web_ssrf_cloud_metadata`, `win_account_lockout_burst`, `win_browser_credential_theft`, `win_dcsync_tooling`, `win_kerberoasting_tooling`, `win_lsass_credential_dump`, `win_ntds_dit_extraction`, `win_rdp_bruteforce`, `win_sam_hive_dump` |
-| Discovery | `asa_threat_detection_scanning`, `aws_access_denied_enumeration`, `net_host_sweep_horizontal`, `net_port_scan_vertical`, `web_path_traversal`, `win_ad_recon_commands`, `win_bloodhound_collection`, `win_discovery_burst` |
-| Lateral Movement | `cs_rtr_session_started`, `edr_same_threat_multiple_hosts`, `net_rdp_from_internet`, `win_new_credentials_logon`, `win_psexec_remote_execution`, `win_rdp_enabled_via_registry`, `win_wmi_spawns_shell`, `win_wmic_remote_process_create` |
-| Collection | `aws_s3_bucket_policy_changed`, `aws_s3_public_access_block_removed`, `dam_bulk_data_access_single_user`, `dam_off_hours_sensitive_access`, `gcp_bucket_iam_changed`, `m365_ediscovery_search`, `m365_inbox_or_transport_rule`, `m365_mailbox_permission_granted`, `m365_mass_file_download`, `win_archive_with_password` |
-| Command and Control | `fgt_botnet_c2_detected`, `lnx_reverse_shell`, `net_dns_nxdomain_burst_dga`, `net_dns_to_external_resolver`, `net_dns_tunneling_long_subdomain`, `net_tor_ports_outbound`, `umb_c2_or_malware_blocked`, `umb_newly_seen_domains_burst`, `umb_proxy_anonymizer`, `win_lolbin_remote_payload`, `win_powershell_download_cradle`, `win_remote_access_tool`, `win_tunneling_tool` |
-| Exfiltration | `aws_s3_public_access_block_removed`, `aws_snapshot_or_ami_shared`, `dlp_email_to_personal_domain`, `dlp_high_severity_incident`, `dlp_pci_data_outbound`, `dlp_personal_cloud_upload`, `dlp_removable_media_copy`, `dlp_repeated_violations_user`, `dlp_user_override_abuse`, `gcp_bucket_iam_changed`, `gcp_vpc_sc_perimeter_changed`, `m365_anonymous_link_created`, `m365_mass_file_download`, `net_dns_tunneling_long_subdomain`, `net_large_outbound_transfer`, `net_smb_to_internet`, `win_rclone_exfiltration` |
-| Impact | `aws_ec2_mass_instance_launch`, `aws_kms_key_deletion`, `azure_mass_resource_deletion`, `azure_resource_lock_deleted`, `ctm_key_destroyed_or_exported`, `dam_delete_without_where`, `dam_destructive_ddl`, `entra_bulk_user_deletion`, `hd_ddos_attack_detected`, `hsm_luna_partition_created_or_deleted`, `hsm_luna_zeroize_or_factory_reset`, `lnx_crypto_miner`, `mde_ransomware_alert`, `umb_cryptomining_domain`, `win_inhibit_system_recovery`, `win_mass_file_modification`, `win_safe_mode_boot_set`, `win_secure_delete_wipe` |
+| Initial Access | `arcon_offhours_privileged_session`, `auth_bruteforce_then_success`, `auth_builtin_admin_login`, `auth_login_multiple_countries`, `auth_service_account_interactive_login`, `auth_shared_account_many_hosts`, `auth_spray_then_success`, `aws_root_account_usage`, `azwaf_block_spike`, `azwaf_detection_mode_match`, `dam_service_account_interactive_tool`, `entra_anonymous_ip_sign_in`, `entra_guest_invited`, `entra_high_risk_signin`, `f5_asm_attack_passed_transparent`, `f5_asm_high_severity_violation`, `f5_bigip_management_exploit`, `fgt_admin_login_from_internet`, `fgt_ips_critical_attack`, `fgt_sslvpn_bruteforce`, `fgt_sslvpn_exploit_attempt`, `fweb_high_severity_attack`, `hd_waf_attack_spike`, `m365_teams_external_impersonation`, `mdca_activity_from_anonymous_proxy`, `net_admin_ports_from_internet`, `net_rdp_from_internet`, `o365_malware_attachment_delivered`, `o365_phish_delivered_to_inbox`, `o365_risky_attachment_type_inbound`, `pam_bypass_direct_admin_login`, `umb_phishing_blocked`, `web_command_injection`, `web_log4shell_jndi`, `web_path_traversal`, `web_sqli_attempt`, `web_ssrf_cloud_metadata`, `web_waf_block_spike`, `web_xss_attempt`, `win_application_crash_burst`, `win_office_spawns_shell`, `win_webshell_file_written` |
+| Execution | `aws_ssm_remote_command`, `azure_automation_or_logicapp_changed`, `azure_vm_run_command`, `cs_rtr_session_started`, `dam_os_command_execution`, `edr_malware_not_remediated`, `fgt_av_malware_detected`, `lnx_base64_decode_exec`, `lnx_download_pipe_to_shell`, `lnx_execution_from_tmp`, `lnx_reverse_shell`, `lnx_webserver_spawns_shell`, `mdc_high_severity_workload_alert`, `web_command_injection`, `win_application_crash_burst`, `win_execution_from_suspicious_folder`, `win_obfuscated_command_line`, `win_office_spawns_shell`, `win_powershell_download_cradle`, `win_powershell_encoded_command`, `win_powershell_suspicious_flags`, `win_psexec_remote_execution`, `win_schtasks_suspicious_create`, `win_sqlserver_spawns_shell`, `win_webserver_spawns_shell`, `win_wmi_spawns_shell`, `win_wmic_remote_process_create` |
+| Persistence | `auth_password_changes_burst`, `auth_service_account_interactive_login`, `aws_iam_access_key_created`, `aws_iam_policy_attached`, `aws_iam_user_created`, `aws_login_profile_changed`, `aws_mfa_deactivated`, `aws_role_trust_policy_updated`, `azure_acr_credentials`, `azure_automation_or_logicapp_changed`, `azure_devops_pipeline_or_secret_change`, `azure_keyvault_deleted_or_policy_changed`, `azure_managed_identity_federated_credential`, `azure_role_assignment_created`, `ctm_admin_user_created`, `cyberark_safe_permission_change`, `dam_db_account_created`, `dam_privilege_grant`, `entra_app_consent_granted`, `entra_app_only_permission_granted`, `entra_conditional_access_changed`, `entra_directory_role_assigned`, `entra_federated_credential_added`, `entra_guest_invited`, `entra_mfa_method_changed`, `entra_sensitive_group_member_added`, `entra_sp_credentials_added`, `gcp_iam_policy_changed`, `gcp_service_account_key_created`, `hsm_luna_partition_created_or_deleted`, `lnx_cron_persistence`, `lnx_kernel_module_from_tmp`, `lnx_ld_preload_hijack`, `lnx_setuid_bit_set`, `lnx_ssh_authorized_keys_modified`, `lnx_sudoers_or_group_escalation`, `lnx_systemd_service_persistence`, `lnx_webserver_spawns_shell`, `m365_mailbox_permission_granted`, `web_webshell_access`, `win_accessibility_features_backdoor`, `win_browser_extension_side_loaded`, `win_hidden_account_created`, `win_local_account_created`, `win_local_admin_added_cmd`, `win_new_account_then_privileged_group`, `win_privileged_group_member_added`, `win_registry_run_key_persistence`, `win_schtasks_suspicious_create`, `win_service_created_suspicious_path`, `win_webserver_spawns_shell`, `win_webshell_file_written` |
+| Privilege Escalation | `arcon_policy_or_role_change`, `asa_privilege_level_changed`, `auth_builtin_admin_login`, `aws_iam_policy_attached`, `aws_role_trust_policy_updated`, `aws_root_account_usage`, `azure_aks_admin_credentials`, `azure_elevate_access`, `azure_role_assignment_created`, `azure_sql_destructive_or_privilege_statement`, `ctm_admin_user_created`, `cyberark_builtin_admin_login`, `cyberark_safe_permission_change`, `dam_privilege_grant`, `entra_app_only_permission_granted`, `entra_directory_role_assigned`, `entra_federation_settings_changed`, `entra_sensitive_group_member_added`, `gcp_iam_policy_changed`, `gcp_service_account_impersonation`, `lnx_ld_preload_hijack`, `lnx_privileged_container`, `lnx_setuid_bit_set`, `lnx_sudoers_or_group_escalation`, `mdc_high_severity_workload_alert`, `win_accessibility_features_backdoor`, `win_gpo_modified`, `win_local_admin_added_cmd`, `win_new_account_then_privileged_group`, `win_privileged_group_member_added`, `win_service_created_suspicious_path`, `win_vulnerable_driver_loaded` |
+| Defense Evasion | `asa_config_change`, `aws_cloudtrail_tampering`, `aws_cloudwatch_logs_deleted`, `aws_config_recorder_stopped`, `aws_guardduty_disabled`, `aws_leave_organization`, `aws_mfa_deactivated`, `aws_password_policy_weakened`, `aws_security_group_ingress_change`, `aws_vpc_flow_logs_deleted`, `azure_diagnostic_setting_deleted`, `azure_nsg_rule_modified`, `azure_resource_lock_deleted`, `azure_sql_firewall_or_audit_weakened`, `azure_storage_public_access_changed`, `cs_sensor_tampering`, `ctm_logging_disabled`, `cyberark_master_policy_change`, `cyberark_psm_recording_disabled`, `dam_audit_disabled`, `dam_service_account_interactive_tool`, `dlp_policy_disabled`, `entra_conditional_access_changed`, `entra_federation_settings_changed`, `entra_mfa_method_changed`, `entra_sensitive_group_member_added`, `entra_token_theft_risk_detection`, `fgt_config_change`, `gcp_firewall_rule_modified`, `gcp_logging_sink_tampering`, `gcp_org_policy_changed`, `gcp_service_account_impersonation`, `gcp_vpc_sc_perimeter_changed`, `hsm_luna_audit_config_changed`, `lnx_auditd_tampering`, `lnx_base64_decode_exec`, `lnx_execution_from_tmp`, `lnx_firewall_or_selinux_disabled`, `lnx_history_tampering`, `lnx_log_deletion`, `m365_audit_config_changed`, `mdc_defender_plan_disabled`, `mdca_activity_from_anonymous_proxy`, `mde_tamper_protection_alert`, `net_dns_to_external_resolver`, `o365_mailbox_audit_disabled`, `pam_bypass_direct_admin_login`, `s1_agent_tamper_or_disabled`, `umb_proxy_anonymizer`, `win_audit_policy_tampering`, `win_backup_or_security_services_stopped`, `win_certutil_decode`, `win_cmstp_odbcconf_proxy`, `win_defender_tampering_powershell`, `win_execution_from_suspicious_folder`, `win_file_permission_weakening`, `win_firewall_disabled`, `win_gpo_modified`, `win_hidden_account_created`, `win_lolbin_remote_payload`, `win_msbuild_installutil_proxy`, `win_new_credentials_logon`, `win_ntlmv1_logon`, `win_obfuscated_command_line`, `win_powershell_amsi_bypass`, `win_rdp_enabled_via_registry`, `win_safe_mode_boot_set`, `win_secure_delete_wipe`, `win_security_log_cleared`, `win_security_tool_killed`, `win_usn_journal_deletion`, `win_vulnerable_driver_loaded` |
+| Credential Access | `arcon_bulk_password_view`, `arcon_login_failures`, `asa_vpn_auth_failures`, `auth_admin_login_failures`, `auth_bruteforce_then_success`, `auth_password_changes_burst`, `auth_password_spray_single_source`, `auth_spray_then_success`, `aws_console_login_failures`, `aws_password_policy_weakened`, `aws_secrets_mass_retrieval`, `azure_access_keys_harvesting`, `azure_acr_credentials`, `azure_aks_admin_credentials`, `azure_devops_pipeline_or_secret_change`, `azure_keyvault_mass_secret_access`, `azure_sql_failed_login_burst`, `azure_storage_keys_listed`, `azure_webapp_publishing_credentials`, `ctm_admin_login_failures`, `ctm_key_destroyed_or_exported`, `cyberark_bulk_password_retrieval`, `cyberark_vault_login_failures`, `dam_credential_table_access`, `dam_db_login_bruteforce`, `entra_app_consent_granted`, `entra_mfa_fatigue`, `entra_token_theft_risk_detection`, `f5_bigip_admin_login_failures`, `fgt_admin_login_bruteforce`, `fgt_sslvpn_bruteforce`, `fweb_admin_login_failures`, `fweb_bot_or_credential_stuffing`, `hd_bot_attack`, `hsm_luna_key_wrap_export`, `hsm_luna_repeated_login_failures`, `lnx_private_key_search`, `lnx_shadow_file_access`, `lnx_ssh_bruteforce`, `mde_credential_theft_alert`, `mdi_domain_compromise_alert`, `net_smb_to_internet`, `web_auth_bruteforce_401`, `web_ssrf_cloud_metadata`, `win_account_lockout_burst`, `win_browser_credential_theft`, `win_browser_extension_side_loaded`, `win_dcsync_tooling`, `win_kerberoasting_tooling`, `win_lsass_credential_dump`, `win_lsass_handle_opened`, `win_ntds_dit_extraction`, `win_ntlmv1_logon`, `win_offensive_tooling`, `win_rdp_bruteforce`, `win_sam_hive_dump` |
+| Discovery | `asa_threat_detection_scanning`, `aws_access_denied_enumeration`, `azure_authorization_failure_enumeration`, `net_host_sweep_horizontal`, `net_outbound_blocked_many_destinations`, `net_port_scan_vertical`, `web_path_traversal`, `win_ad_recon_commands`, `win_bloodhound_collection`, `win_discovery_burst`, `win_offensive_tooling` |
+| Lateral Movement | `cs_rtr_session_started`, `edr_same_threat_multiple_hosts`, `mdi_domain_compromise_alert`, `net_rdp_from_internet`, `win_lateral_network_logon_burst`, `win_new_credentials_logon`, `win_offensive_tooling`, `win_psexec_remote_execution`, `win_rdp_enabled_via_registry`, `win_wmi_spawns_shell`, `win_wmic_remote_process_create` |
+| Collection | `aws_s3_bucket_policy_changed`, `aws_s3_public_access_block_removed`, `azure_database_or_disk_export`, `dam_bulk_data_access_single_user`, `dam_off_hours_sensitive_access`, `gcp_bucket_iam_changed`, `m365_ediscovery_search`, `m365_inbox_or_transport_rule`, `m365_mailbox_permission_granted`, `m365_mass_file_download`, `mdca_mass_download`, `o365_mailbox_forwarding_set`, `o365_mailitemsaccessed_bulk`, `win_archive_with_password`, `win_print_volume_spike` |
+| Command and Control | `entra_anonymous_ip_sign_in`, `fgt_botnet_c2_detected`, `lnx_reverse_shell`, `net_cleartext_protocols_to_internet`, `net_dns_nxdomain_burst_dga`, `net_dns_to_external_resolver`, `net_dns_tunneling_long_subdomain`, `net_icmp_tunneling_volume`, `net_outbound_blocked_many_destinations`, `net_tor_ports_outbound`, `net_traffic_to_restricted_countries`, `umb_c2_or_malware_blocked`, `umb_newly_seen_domains_burst`, `umb_proxy_anonymizer`, `win_lolbin_remote_payload`, `win_powershell_download_cradle`, `win_remote_access_tool`, `win_tunneling_tool` |
+| Exfiltration | `aws_s3_public_access_block_removed`, `aws_snapshot_or_ami_shared`, `azure_database_or_disk_export`, `azure_storage_public_access_changed`, `dlp_email_to_personal_domain`, `dlp_high_severity_incident`, `dlp_pci_data_outbound`, `dlp_personal_cloud_upload`, `dlp_removable_media_copy`, `dlp_repeated_violations_user`, `dlp_user_override_abuse`, `gcp_bucket_iam_changed`, `gcp_vpc_sc_perimeter_changed`, `m365_anonymous_link_created`, `m365_mass_file_download`, `m365_sharing_with_personal_domain`, `mdca_mass_download`, `net_cleartext_protocols_to_internet`, `net_dns_tunneling_long_subdomain`, `net_icmp_tunneling_volume`, `net_large_outbound_transfer`, `net_smb_to_internet`, `net_traffic_to_restricted_countries`, `o365_dlp_rule_match_burst`, `o365_mailbox_forwarding_set`, `o365_mass_outbound_email_sender`, `win_print_volume_spike`, `win_rclone_exfiltration` |
+| Impact | `aws_ec2_mass_instance_launch`, `aws_kms_key_deletion`, `azure_gpu_or_mass_vm_creation`, `azure_keyvault_deleted_or_policy_changed`, `azure_mass_resource_deletion`, `azure_resource_lock_deleted`, `azure_sql_destructive_or_privilege_statement`, `ctm_key_destroyed_or_exported`, `dam_delete_without_where`, `dam_destructive_ddl`, `entra_bulk_user_deletion`, `hd_ddos_attack_detected`, `hsm_luna_partition_created_or_deleted`, `hsm_luna_zeroize_or_factory_reset`, `lnx_crypto_miner`, `m365_sharepoint_mass_deletion`, `mde_ransomware_alert`, `o365_mass_outbound_email_sender`, `umb_cryptomining_domain`, `win_backup_files_deleted`, `win_backup_or_security_services_stopped`, `win_inhibit_system_recovery`, `win_mass_file_modification`, `win_ransom_note_files`, `win_safe_mode_boot_set`, `win_secure_delete_wipe` |
 
 ## Coverage by technique
 
 | Technique | Rules |
 |---|---|
-| [T1003](https://attack.mitre.org/techniques/T1003/) | `dam_credential_table_access`, `mde_credential_theft_alert` |
-| [T1003.001](https://attack.mitre.org/techniques/T1003/001/) | `win_lsass_credential_dump` |
+| [T1003](https://attack.mitre.org/techniques/T1003/) | `dam_credential_table_access`, `mde_credential_theft_alert`, `win_offensive_tooling` |
+| [T1003.001](https://attack.mitre.org/techniques/T1003/001/) | `win_lsass_credential_dump`, `win_lsass_handle_opened` |
 | [T1003.002](https://attack.mitre.org/techniques/T1003/002/) | `win_sam_hive_dump` |
 | [T1003.003](https://attack.mitre.org/techniques/T1003/003/) | `win_ntds_dit_extraction` |
-| [T1003.006](https://attack.mitre.org/techniques/T1003/006/) | `win_dcsync_tooling` |
+| [T1003.006](https://attack.mitre.org/techniques/T1003/006/) | `mdi_domain_compromise_alert`, `win_dcsync_tooling` |
 | [T1003.008](https://attack.mitre.org/techniques/T1003/008/) | `lnx_shadow_file_access` |
+| [T1014](https://attack.mitre.org/techniques/T1014/) | `win_vulnerable_driver_loaded` |
 | [T1016](https://attack.mitre.org/techniques/T1016/) | `win_discovery_burst` |
 | [T1018](https://attack.mitre.org/techniques/T1018/) | `net_host_sweep_horizontal` |
+| [T1020](https://attack.mitre.org/techniques/T1020/) | `win_print_volume_spike` |
 | [T1021.001](https://attack.mitre.org/techniques/T1021/001/) | `net_rdp_from_internet`, `win_rdp_bruteforce`, `win_rdp_enabled_via_registry` |
-| [T1021.002](https://attack.mitre.org/techniques/T1021/002/) | `win_psexec_remote_execution` |
+| [T1021.002](https://attack.mitre.org/techniques/T1021/002/) | `win_lateral_network_logon_burst`, `win_psexec_remote_execution` |
+| [T1027](https://attack.mitre.org/techniques/T1027/) | `win_obfuscated_command_line` |
+| [T1027.006](https://attack.mitre.org/techniques/T1027/006/) | `o365_risky_attachment_type_inbound` |
 | [T1033](https://attack.mitre.org/techniques/T1033/) | `win_discovery_burst` |
 | [T1036](https://attack.mitre.org/techniques/T1036/) | `lnx_execution_from_tmp` |
 | [T1036.005](https://attack.mitre.org/techniques/T1036/005/) | `win_execution_from_suspicious_folder` |
 | [T1041](https://attack.mitre.org/techniques/T1041/) | `net_large_outbound_transfer` |
-| [T1046](https://attack.mitre.org/techniques/T1046/) | `asa_threat_detection_scanning`, `net_host_sweep_horizontal`, `net_port_scan_vertical` |
+| [T1046](https://attack.mitre.org/techniques/T1046/) | `asa_threat_detection_scanning`, `net_host_sweep_horizontal`, `net_outbound_blocked_many_destinations`, `net_port_scan_vertical`, `win_offensive_tooling` |
 | [T1047](https://attack.mitre.org/techniques/T1047/) | `win_wmi_spawns_shell`, `win_wmic_remote_process_create` |
-| [T1048](https://attack.mitre.org/techniques/T1048/) | `net_large_outbound_transfer`, `net_smb_to_internet` |
-| [T1048.003](https://attack.mitre.org/techniques/T1048/003/) | `net_dns_tunneling_long_subdomain` |
+| [T1048](https://attack.mitre.org/techniques/T1048/) | `net_icmp_tunneling_volume`, `net_large_outbound_transfer`, `net_smb_to_internet`, `o365_mass_outbound_email_sender` |
+| [T1048.003](https://attack.mitre.org/techniques/T1048/003/) | `net_cleartext_protocols_to_internet`, `net_dns_tunneling_long_subdomain` |
 | [T1052.001](https://attack.mitre.org/techniques/T1052/001/) | `dlp_removable_media_copy` |
 | [T1053.003](https://attack.mitre.org/techniques/T1053/003/) | `lnx_cron_persistence` |
 | [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | `win_schtasks_suspicious_create` |
 | [T1057](https://attack.mitre.org/techniques/T1057/) | `win_discovery_burst` |
 | [T1059](https://attack.mitre.org/techniques/T1059/) | `dam_os_command_execution`, `web_command_injection` |
-| [T1059.001](https://attack.mitre.org/techniques/T1059/001/) | `win_powershell_download_cradle`, `win_powershell_encoded_command`, `win_powershell_suspicious_flags` |
-| [T1059.003](https://attack.mitre.org/techniques/T1059/003/) | `win_sqlserver_spawns_shell` |
+| [T1059.001](https://attack.mitre.org/techniques/T1059/001/) | `win_obfuscated_command_line`, `win_powershell_download_cradle`, `win_powershell_encoded_command`, `win_powershell_suspicious_flags` |
+| [T1059.003](https://attack.mitre.org/techniques/T1059/003/) | `win_obfuscated_command_line`, `win_sqlserver_spawns_shell` |
 | [T1059.004](https://attack.mitre.org/techniques/T1059/004/) | `lnx_base64_decode_exec`, `lnx_download_pipe_to_shell`, `lnx_execution_from_tmp`, `lnx_reverse_shell` |
 | [T1059.007](https://attack.mitre.org/techniques/T1059/007/) | `web_xss_attempt` |
+| [T1068](https://attack.mitre.org/techniques/T1068/) | `win_vulnerable_driver_loaded` |
 | [T1069.002](https://attack.mitre.org/techniques/T1069/002/) | `win_bloodhound_collection` |
 | [T1070](https://attack.mitre.org/techniques/T1070/) | `aws_cloudwatch_logs_deleted`, `win_usn_journal_deletion` |
 | [T1070.001](https://attack.mitre.org/techniques/T1070/001/) | `win_security_log_cleared` |
 | [T1070.002](https://attack.mitre.org/techniques/T1070/002/) | `lnx_log_deletion` |
 | [T1070.003](https://attack.mitre.org/techniques/T1070/003/) | `lnx_history_tampering` |
 | [T1070.004](https://attack.mitre.org/techniques/T1070/004/) | `win_secure_delete_wipe` |
-| [T1071](https://attack.mitre.org/techniques/T1071/) | `fgt_botnet_c2_detected`, `lnx_reverse_shell` |
+| [T1071](https://attack.mitre.org/techniques/T1071/) | `fgt_botnet_c2_detected`, `lnx_reverse_shell`, `net_cleartext_protocols_to_internet`, `net_outbound_blocked_many_destinations`, `net_traffic_to_restricted_countries` |
 | [T1071.001](https://attack.mitre.org/techniques/T1071/001/) | `umb_c2_or_malware_blocked` |
 | [T1071.004](https://attack.mitre.org/techniques/T1071/004/) | `net_dns_to_external_resolver`, `net_dns_tunneling_long_subdomain`, `umb_c2_or_malware_blocked` |
 | [T1072](https://attack.mitre.org/techniques/T1072/) | `cs_rtr_session_started` |
-| [T1078](https://attack.mitre.org/techniques/T1078/) | `arcon_offhours_privileged_session`, `asa_privilege_level_changed`, `auth_bruteforce_then_success`, `auth_login_multiple_countries`, `auth_spray_then_success`, `dam_service_account_interactive_tool`, `fgt_admin_login_from_internet` |
+| [T1078](https://attack.mitre.org/techniques/T1078/) | `arcon_offhours_privileged_session`, `asa_privilege_level_changed`, `auth_bruteforce_then_success`, `auth_login_multiple_countries`, `auth_shared_account_many_hosts`, `auth_spray_then_success`, `dam_service_account_interactive_tool`, `fgt_admin_login_from_internet`, `win_lateral_network_logon_burst` |
 | [T1078.001](https://attack.mitre.org/techniques/T1078/001/) | `auth_builtin_admin_login` |
 | [T1078.002](https://attack.mitre.org/techniques/T1078/002/) | `auth_service_account_interactive_login`, `pam_bypass_direct_admin_login` |
 | [T1078.003](https://attack.mitre.org/techniques/T1078/003/) | `auth_builtin_admin_login`, `cyberark_builtin_admin_login` |
-| [T1078.004](https://attack.mitre.org/techniques/T1078/004/) | `aws_root_account_usage`, `entra_high_risk_signin` |
+| [T1078.004](https://attack.mitre.org/techniques/T1078/004/) | `aws_root_account_usage`, `azure_elevate_access`, `entra_anonymous_ip_sign_in`, `entra_high_risk_signin`, `mdc_high_severity_workload_alert`, `mdca_activity_from_anonymous_proxy` |
 | [T1082](https://attack.mitre.org/techniques/T1082/) | `win_discovery_burst` |
 | [T1083](https://attack.mitre.org/techniques/T1083/) | `web_path_traversal` |
-| [T1087.002](https://attack.mitre.org/techniques/T1087/002/) | `win_ad_recon_commands`, `win_bloodhound_collection` |
+| [T1087.002](https://attack.mitre.org/techniques/T1087/002/) | `win_ad_recon_commands`, `win_bloodhound_collection`, `win_offensive_tooling` |
 | [T1090](https://attack.mitre.org/techniques/T1090/) | `umb_proxy_anonymizer`, `win_tunneling_tool` |
-| [T1090.003](https://attack.mitre.org/techniques/T1090/003/) | `net_tor_ports_outbound` |
-| [T1098](https://attack.mitre.org/techniques/T1098/) | `arcon_policy_or_role_change`, `aws_login_profile_changed`, `ctm_admin_user_created`, `cyberark_safe_permission_change`, `dam_privilege_grant`, `lnx_sudoers_or_group_escalation` |
-| [T1098.001](https://attack.mitre.org/techniques/T1098/001/) | `aws_iam_access_key_created`, `entra_sp_credentials_added`, `gcp_service_account_key_created` |
+| [T1090.003](https://attack.mitre.org/techniques/T1090/003/) | `entra_anonymous_ip_sign_in`, `mdca_activity_from_anonymous_proxy`, `net_tor_ports_outbound` |
+| [T1095](https://attack.mitre.org/techniques/T1095/) | `net_icmp_tunneling_volume` |
+| [T1098](https://attack.mitre.org/techniques/T1098/) | `arcon_policy_or_role_change`, `auth_password_changes_burst`, `aws_login_profile_changed`, `azure_keyvault_deleted_or_policy_changed`, `azure_sql_destructive_or_privilege_statement`, `ctm_admin_user_created`, `cyberark_safe_permission_change`, `dam_privilege_grant`, `entra_sensitive_group_member_added`, `lnx_sudoers_or_group_escalation` |
+| [T1098.001](https://attack.mitre.org/techniques/T1098/001/) | `aws_iam_access_key_created`, `azure_managed_identity_federated_credential`, `entra_federated_credential_added`, `entra_sp_credentials_added`, `gcp_service_account_key_created` |
 | [T1098.002](https://attack.mitre.org/techniques/T1098/002/) | `m365_mailbox_permission_granted` |
-| [T1098.003](https://attack.mitre.org/techniques/T1098/003/) | `aws_iam_policy_attached`, `aws_role_trust_policy_updated`, `azure_role_assignment_created`, `entra_directory_role_assigned`, `gcp_iam_policy_changed` |
+| [T1098.003](https://attack.mitre.org/techniques/T1098/003/) | `aws_iam_policy_attached`, `aws_role_trust_policy_updated`, `azure_elevate_access`, `azure_role_assignment_created`, `entra_app_only_permission_granted`, `entra_directory_role_assigned`, `gcp_iam_policy_changed` |
 | [T1098.004](https://attack.mitre.org/techniques/T1098/004/) | `lnx_ssh_authorized_keys_modified` |
 | [T1098.005](https://attack.mitre.org/techniques/T1098/005/) | `entra_mfa_method_changed` |
-| [T1098.007](https://attack.mitre.org/techniques/T1098/007/) | `win_local_admin_added_cmd`, `win_privileged_group_member_added` |
+| [T1098.007](https://attack.mitre.org/techniques/T1098/007/) | `win_local_admin_added_cmd`, `win_new_account_then_privileged_group`, `win_privileged_group_member_added` |
 | [T1105](https://attack.mitre.org/techniques/T1105/) | `lnx_download_pipe_to_shell`, `win_lolbin_remote_payload`, `win_powershell_download_cradle` |
-| [T1110](https://attack.mitre.org/techniques/T1110/) | `arcon_login_failures`, `asa_vpn_auth_failures`, `aws_console_login_failures`, `ctm_admin_login_failures`, `cyberark_vault_login_failures`, `f5_bigip_admin_login_failures`, `fgt_sslvpn_bruteforce`, `fweb_admin_login_failures`, `web_auth_bruteforce_401` |
+| [T1110](https://attack.mitre.org/techniques/T1110/) | `arcon_login_failures`, `asa_vpn_auth_failures`, `auth_admin_login_failures`, `aws_console_login_failures`, `azure_sql_failed_login_burst`, `ctm_admin_login_failures`, `cyberark_vault_login_failures`, `f5_bigip_admin_login_failures`, `fgt_sslvpn_bruteforce`, `fweb_admin_login_failures`, `web_auth_bruteforce_401` |
 | [T1110.001](https://attack.mitre.org/techniques/T1110/001/) | `auth_bruteforce_then_success`, `dam_db_login_bruteforce`, `fgt_admin_login_bruteforce`, `hsm_luna_repeated_login_failures`, `lnx_ssh_bruteforce`, `win_rdp_bruteforce` |
 | [T1110.003](https://attack.mitre.org/techniques/T1110/003/) | `auth_password_spray_single_source`, `auth_spray_then_success`, `win_account_lockout_burst` |
 | [T1110.004](https://attack.mitre.org/techniques/T1110/004/) | `fweb_bot_or_credential_stuffing`, `hd_bot_attack` |
 | [T1112](https://attack.mitre.org/techniques/T1112/) | `win_rdp_enabled_via_registry` |
-| [T1114.002](https://attack.mitre.org/techniques/T1114/002/) | `m365_ediscovery_search` |
-| [T1114.003](https://attack.mitre.org/techniques/T1114/003/) | `m365_inbox_or_transport_rule` |
+| [T1114.002](https://attack.mitre.org/techniques/T1114/002/) | `m365_ediscovery_search`, `o365_mailitemsaccessed_bulk` |
+| [T1114.003](https://attack.mitre.org/techniques/T1114/003/) | `m365_inbox_or_transport_rule`, `o365_mailbox_forwarding_set` |
 | [T1127.001](https://attack.mitre.org/techniques/T1127/001/) | `win_msbuild_installutil_proxy` |
 | [T1133](https://attack.mitre.org/techniques/T1133/) | `fgt_admin_login_from_internet`, `fgt_sslvpn_bruteforce`, `net_admin_ports_from_internet`, `net_rdp_from_internet` |
 | [T1136](https://attack.mitre.org/techniques/T1136/) | `ctm_admin_user_created`, `dam_db_account_created` |
 | [T1136.001](https://attack.mitre.org/techniques/T1136/001/) | `win_hidden_account_created`, `win_local_account_created` |
+| [T1136.002](https://attack.mitre.org/techniques/T1136/002/) | `win_new_account_then_privileged_group` |
 | [T1136.003](https://attack.mitre.org/techniques/T1136/003/) | `aws_iam_user_created`, `entra_guest_invited` |
 | [T1140](https://attack.mitre.org/techniques/T1140/) | `lnx_base64_decode_exec`, `win_certutil_decode` |
+| [T1176](https://attack.mitre.org/techniques/T1176/) | `win_browser_extension_side_loaded` |
 | [T1187](https://attack.mitre.org/techniques/T1187/) | `net_smb_to_internet` |
-| [T1190](https://attack.mitre.org/techniques/T1190/) | `azwaf_block_spike`, `azwaf_detection_mode_match`, `f5_asm_attack_passed_transparent`, `f5_asm_high_severity_violation`, `f5_bigip_management_exploit`, `fgt_ips_critical_attack`, `fgt_sslvpn_exploit_attempt`, `fweb_high_severity_attack`, `hd_waf_attack_spike`, `lnx_webserver_spawns_shell`, `web_command_injection`, `web_log4shell_jndi`, `web_path_traversal`, `web_sqli_attempt`, `web_ssrf_cloud_metadata`, `web_waf_block_spike`, `web_xss_attempt`, `win_webserver_spawns_shell` |
+| [T1190](https://attack.mitre.org/techniques/T1190/) | `azwaf_block_spike`, `azwaf_detection_mode_match`, `f5_asm_attack_passed_transparent`, `f5_asm_high_severity_violation`, `f5_bigip_management_exploit`, `fgt_ips_critical_attack`, `fgt_sslvpn_exploit_attempt`, `fweb_high_severity_attack`, `hd_waf_attack_spike`, `lnx_webserver_spawns_shell`, `web_command_injection`, `web_log4shell_jndi`, `web_path_traversal`, `web_sqli_attempt`, `web_ssrf_cloud_metadata`, `web_waf_block_spike`, `web_xss_attempt`, `win_application_crash_burst`, `win_webserver_spawns_shell`, `win_webshell_file_written` |
+| [T1195.002](https://attack.mitre.org/techniques/T1195/002/) | `azure_devops_pipeline_or_secret_change` |
+| [T1203](https://attack.mitre.org/techniques/T1203/) | `win_application_crash_burst` |
 | [T1204](https://attack.mitre.org/techniques/T1204/) | `fgt_av_malware_detected` |
 | [T1204.002](https://attack.mitre.org/techniques/T1204/002/) | `win_execution_from_suspicious_folder`, `win_office_spawns_shell` |
 | [T1213.006](https://attack.mitre.org/techniques/T1213/006/) | `dam_bulk_data_access_single_user`, `dam_off_hours_sensitive_access` |
@@ -118,23 +128,27 @@ Load [`navigator/attack-layer.json`](../navigator/attack-layer.json) into the
 | [T1218.010](https://attack.mitre.org/techniques/T1218/010/) | `win_lolbin_remote_payload` |
 | [T1218.011](https://attack.mitre.org/techniques/T1218/011/) | `win_lolbin_remote_payload` |
 | [T1219](https://attack.mitre.org/techniques/T1219/) | `win_remote_access_tool` |
+| [T1222.001](https://attack.mitre.org/techniques/T1222/001/) | `win_file_permission_weakening` |
 | [T1482](https://attack.mitre.org/techniques/T1482/) | `win_ad_recon_commands` |
+| [T1484.001](https://attack.mitre.org/techniques/T1484/001/) | `win_gpo_modified` |
 | [T1484.002](https://attack.mitre.org/techniques/T1484/002/) | `entra_federation_settings_changed` |
-| [T1485](https://attack.mitre.org/techniques/T1485/) | `aws_kms_key_deletion`, `azure_mass_resource_deletion`, `azure_resource_lock_deleted`, `ctm_key_destroyed_or_exported`, `dam_delete_without_where`, `dam_destructive_ddl`, `hsm_luna_partition_created_or_deleted`, `hsm_luna_zeroize_or_factory_reset`, `win_secure_delete_wipe` |
-| [T1486](https://attack.mitre.org/techniques/T1486/) | `mde_ransomware_alert`, `win_mass_file_modification` |
-| [T1489](https://attack.mitre.org/techniques/T1489/) | `win_security_tool_killed` |
-| [T1490](https://attack.mitre.org/techniques/T1490/) | `win_inhibit_system_recovery` |
-| [T1496](https://attack.mitre.org/techniques/T1496/) | `aws_ec2_mass_instance_launch`, `lnx_crypto_miner`, `umb_cryptomining_domain` |
+| [T1485](https://attack.mitre.org/techniques/T1485/) | `aws_kms_key_deletion`, `azure_keyvault_deleted_or_policy_changed`, `azure_mass_resource_deletion`, `azure_resource_lock_deleted`, `azure_sql_destructive_or_privilege_statement`, `ctm_key_destroyed_or_exported`, `dam_delete_without_where`, `dam_destructive_ddl`, `hsm_luna_partition_created_or_deleted`, `hsm_luna_zeroize_or_factory_reset`, `m365_sharepoint_mass_deletion`, `win_backup_files_deleted`, `win_secure_delete_wipe` |
+| [T1486](https://attack.mitre.org/techniques/T1486/) | `mde_ransomware_alert`, `win_mass_file_modification`, `win_ransom_note_files` |
+| [T1489](https://attack.mitre.org/techniques/T1489/) | `win_backup_or_security_services_stopped`, `win_security_tool_killed` |
+| [T1490](https://attack.mitre.org/techniques/T1490/) | `win_backup_files_deleted`, `win_backup_or_security_services_stopped`, `win_inhibit_system_recovery` |
+| [T1496](https://attack.mitre.org/techniques/T1496/) | `aws_ec2_mass_instance_launch`, `azure_gpu_or_mass_vm_creation`, `lnx_crypto_miner`, `umb_cryptomining_domain` |
 | [T1498](https://attack.mitre.org/techniques/T1498/) | `hd_ddos_attack_detected` |
 | [T1499](https://attack.mitre.org/techniques/T1499/) | `hd_ddos_attack_detected` |
 | [T1505.001](https://attack.mitre.org/techniques/T1505/001/) | `dam_os_command_execution`, `win_sqlserver_spawns_shell` |
-| [T1505.003](https://attack.mitre.org/techniques/T1505/003/) | `lnx_webserver_spawns_shell`, `web_webshell_access`, `win_webserver_spawns_shell` |
-| [T1526](https://attack.mitre.org/techniques/T1526/) | `aws_access_denied_enumeration` |
-| [T1528](https://attack.mitre.org/techniques/T1528/) | `entra_app_consent_granted` |
-| [T1530](https://attack.mitre.org/techniques/T1530/) | `aws_s3_bucket_policy_changed`, `aws_s3_public_access_block_removed`, `gcp_bucket_iam_changed`, `m365_mass_file_download` |
+| [T1505.003](https://attack.mitre.org/techniques/T1505/003/) | `lnx_webserver_spawns_shell`, `web_webshell_access`, `win_webserver_spawns_shell`, `win_webshell_file_written` |
+| [T1525](https://attack.mitre.org/techniques/T1525/) | `azure_acr_credentials` |
+| [T1526](https://attack.mitre.org/techniques/T1526/) | `aws_access_denied_enumeration`, `azure_authorization_failure_enumeration` |
+| [T1528](https://attack.mitre.org/techniques/T1528/) | `azure_access_keys_harvesting`, `entra_app_consent_granted`, `entra_app_only_permission_granted` |
+| [T1530](https://attack.mitre.org/techniques/T1530/) | `aws_s3_bucket_policy_changed`, `aws_s3_public_access_block_removed`, `azure_database_or_disk_export`, `azure_storage_public_access_changed`, `gcp_bucket_iam_changed`, `m365_mass_file_download`, `mdca_mass_download` |
 | [T1531](https://attack.mitre.org/techniques/T1531/) | `entra_bulk_user_deletion` |
-| [T1537](https://attack.mitre.org/techniques/T1537/) | `aws_snapshot_or_ami_shared` |
-| [T1539](https://attack.mitre.org/techniques/T1539/) | `win_browser_credential_theft` |
+| [T1534](https://attack.mitre.org/techniques/T1534/) | `o365_mass_outbound_email_sender` |
+| [T1537](https://attack.mitre.org/techniques/T1537/) | `aws_snapshot_or_ami_shared`, `azure_database_or_disk_export`, `m365_sharing_with_personal_domain` |
+| [T1539](https://attack.mitre.org/techniques/T1539/) | `entra_token_theft_risk_detection`, `win_browser_credential_theft`, `win_browser_extension_side_loaded` |
 | [T1543.002](https://attack.mitre.org/techniques/T1543/002/) | `lnx_systemd_service_persistence` |
 | [T1543.003](https://attack.mitre.org/techniques/T1543/003/) | `win_service_created_suspicious_path` |
 | [T1546.008](https://attack.mitre.org/techniques/T1546/008/) | `win_accessibility_features_backdoor` |
@@ -142,9 +156,11 @@ Load [`navigator/attack-layer.json`](../navigator/attack-layer.json) into the
 | [T1547.006](https://attack.mitre.org/techniques/T1547/006/) | `lnx_kernel_module_from_tmp` |
 | [T1548.001](https://attack.mitre.org/techniques/T1548/001/) | `lnx_setuid_bit_set` |
 | [T1548.003](https://attack.mitre.org/techniques/T1548/003/) | `lnx_sudoers_or_group_escalation` |
-| [T1550.001](https://attack.mitre.org/techniques/T1550/001/) | `gcp_service_account_impersonation` |
-| [T1550.002](https://attack.mitre.org/techniques/T1550/002/) | `win_new_credentials_logon` |
-| [T1552](https://attack.mitre.org/techniques/T1552/) | `azure_storage_keys_listed`, `dam_credential_table_access` |
+| [T1550](https://attack.mitre.org/techniques/T1550/) | `mdi_domain_compromise_alert` |
+| [T1550.001](https://attack.mitre.org/techniques/T1550/001/) | `entra_token_theft_risk_detection`, `gcp_service_account_impersonation` |
+| [T1550.002](https://attack.mitre.org/techniques/T1550/002/) | `win_new_credentials_logon`, `win_ntlmv1_logon` |
+| [T1552](https://attack.mitre.org/techniques/T1552/) | `azure_access_keys_harvesting`, `azure_acr_credentials`, `azure_aks_admin_credentials`, `azure_storage_keys_listed`, `dam_credential_table_access` |
+| [T1552.001](https://attack.mitre.org/techniques/T1552/001/) | `azure_devops_pipeline_or_secret_change`, `azure_webapp_publishing_credentials` |
 | [T1552.004](https://attack.mitre.org/techniques/T1552/004/) | `ctm_key_destroyed_or_exported`, `hsm_luna_key_wrap_export`, `lnx_private_key_search` |
 | [T1552.005](https://attack.mitre.org/techniques/T1552/005/) | `web_ssrf_cloud_metadata` |
 | [T1555](https://attack.mitre.org/techniques/T1555/) | `arcon_bulk_password_view`, `cyberark_bulk_password_retrieval` |
@@ -153,36 +169,46 @@ Load [`navigator/attack-layer.json`](../navigator/attack-layer.json) into the
 | [T1556](https://attack.mitre.org/techniques/T1556/) | `aws_password_policy_weakened`, `cyberark_master_policy_change` |
 | [T1556.006](https://attack.mitre.org/techniques/T1556/006/) | `aws_mfa_deactivated`, `entra_mfa_method_changed` |
 | [T1556.009](https://attack.mitre.org/techniques/T1556/009/) | `entra_conditional_access_changed` |
+| [T1557](https://attack.mitre.org/techniques/T1557/) | `entra_token_theft_risk_detection` |
+| [T1557.001](https://attack.mitre.org/techniques/T1557/001/) | `win_ntlmv1_logon` |
+| [T1558](https://attack.mitre.org/techniques/T1558/) | `mdi_domain_compromise_alert` |
 | [T1558.003](https://attack.mitre.org/techniques/T1558/003/) | `win_kerberoasting_tooling` |
 | [T1558.004](https://attack.mitre.org/techniques/T1558/004/) | `win_kerberoasting_tooling` |
 | [T1560.001](https://attack.mitre.org/techniques/T1560/001/) | `win_archive_with_password` |
 | [T1562](https://attack.mitre.org/techniques/T1562/) | `azure_resource_lock_deleted`, `cyberark_psm_recording_disabled`, `gcp_org_policy_changed` |
-| [T1562.001](https://attack.mitre.org/techniques/T1562/001/) | `aws_guardduty_disabled`, `cs_sensor_tampering`, `dam_audit_disabled`, `dlp_policy_disabled`, `lnx_firewall_or_selinux_disabled`, `mde_tamper_protection_alert`, `s1_agent_tamper_or_disabled`, `win_defender_tampering_powershell`, `win_powershell_amsi_bypass`, `win_security_tool_killed` |
+| [T1562.001](https://attack.mitre.org/techniques/T1562/001/) | `aws_guardduty_disabled`, `cs_sensor_tampering`, `dam_audit_disabled`, `dlp_policy_disabled`, `lnx_firewall_or_selinux_disabled`, `mdc_defender_plan_disabled`, `mde_tamper_protection_alert`, `s1_agent_tamper_or_disabled`, `win_backup_or_security_services_stopped`, `win_defender_tampering_powershell`, `win_powershell_amsi_bypass`, `win_security_tool_killed`, `win_vulnerable_driver_loaded` |
 | [T1562.002](https://attack.mitre.org/techniques/T1562/002/) | `hsm_luna_audit_config_changed`, `win_audit_policy_tampering` |
 | [T1562.004](https://attack.mitre.org/techniques/T1562/004/) | `asa_config_change`, `fgt_config_change`, `lnx_firewall_or_selinux_disabled`, `win_firewall_disabled` |
-| [T1562.007](https://attack.mitre.org/techniques/T1562/007/) | `aws_security_group_ingress_change`, `azure_nsg_rule_modified`, `gcp_firewall_rule_modified`, `gcp_vpc_sc_perimeter_changed` |
-| [T1562.008](https://attack.mitre.org/techniques/T1562/008/) | `aws_cloudtrail_tampering`, `aws_cloudwatch_logs_deleted`, `aws_config_recorder_stopped`, `aws_vpc_flow_logs_deleted`, `azure_diagnostic_setting_deleted`, `ctm_logging_disabled`, `gcp_logging_sink_tampering`, `m365_audit_config_changed` |
+| [T1562.007](https://attack.mitre.org/techniques/T1562/007/) | `aws_security_group_ingress_change`, `azure_nsg_rule_modified`, `azure_sql_firewall_or_audit_weakened`, `azure_storage_public_access_changed`, `gcp_firewall_rule_modified`, `gcp_vpc_sc_perimeter_changed` |
+| [T1562.008](https://attack.mitre.org/techniques/T1562/008/) | `aws_cloudtrail_tampering`, `aws_cloudwatch_logs_deleted`, `aws_config_recorder_stopped`, `aws_vpc_flow_logs_deleted`, `azure_diagnostic_setting_deleted`, `azure_sql_firewall_or_audit_weakened`, `ctm_logging_disabled`, `gcp_logging_sink_tampering`, `m365_audit_config_changed`, `o365_mailbox_audit_disabled` |
 | [T1562.009](https://attack.mitre.org/techniques/T1562/009/) | `win_safe_mode_boot_set` |
 | [T1562.012](https://attack.mitre.org/techniques/T1562/012/) | `lnx_auditd_tampering` |
+| [T1564.001](https://attack.mitre.org/techniques/T1564/001/) | `win_file_permission_weakening` |
 | [T1564.002](https://attack.mitre.org/techniques/T1564/002/) | `win_hidden_account_created` |
 | [T1564.008](https://attack.mitre.org/techniques/T1564/008/) | `m365_inbox_or_transport_rule` |
-| [T1566.001](https://attack.mitre.org/techniques/T1566/001/) | `win_office_spawns_shell` |
-| [T1566.002](https://attack.mitre.org/techniques/T1566/002/) | `umb_phishing_blocked` |
-| [T1567](https://attack.mitre.org/techniques/T1567/) | `m365_anonymous_link_created` |
+| [T1565.001](https://attack.mitre.org/techniques/T1565/001/) | `azure_sql_destructive_or_privilege_statement` |
+| [T1566.001](https://attack.mitre.org/techniques/T1566/001/) | `o365_malware_attachment_delivered`, `o365_phish_delivered_to_inbox`, `o365_risky_attachment_type_inbound`, `win_office_spawns_shell` |
+| [T1566.002](https://attack.mitre.org/techniques/T1566/002/) | `o365_phish_delivered_to_inbox`, `umb_phishing_blocked` |
+| [T1566.003](https://attack.mitre.org/techniques/T1566/003/) | `m365_teams_external_impersonation` |
+| [T1567](https://attack.mitre.org/techniques/T1567/) | `m365_anonymous_link_created`, `m365_sharing_with_personal_domain`, `mdca_mass_download` |
 | [T1567.002](https://attack.mitre.org/techniques/T1567/002/) | `dlp_personal_cloud_upload`, `win_rclone_exfiltration` |
 | [T1568](https://attack.mitre.org/techniques/T1568/) | `umb_newly_seen_domains_burst` |
 | [T1568.002](https://attack.mitre.org/techniques/T1568/002/) | `net_dns_nxdomain_burst_dga` |
 | [T1569.002](https://attack.mitre.org/techniques/T1569/002/) | `win_psexec_remote_execution` |
-| [T1570](https://attack.mitre.org/techniques/T1570/) | `edr_same_threat_multiple_hosts` |
+| [T1570](https://attack.mitre.org/techniques/T1570/) | `edr_same_threat_multiple_hosts`, `win_offensive_tooling` |
 | [T1572](https://attack.mitre.org/techniques/T1572/) | `net_dns_to_external_resolver`, `umb_proxy_anonymizer`, `win_tunneling_tool` |
 | [T1574.006](https://attack.mitre.org/techniques/T1574/006/) | `lnx_ld_preload_hijack` |
-| [T1580](https://attack.mitre.org/techniques/T1580/) | `aws_access_denied_enumeration` |
+| [T1580](https://attack.mitre.org/techniques/T1580/) | `aws_access_denied_enumeration`, `azure_authorization_failure_enumeration` |
 | [T1595](https://attack.mitre.org/techniques/T1595/) | `azwaf_bad_bot`, `hd_bot_attack` |
 | [T1595.001](https://attack.mitre.org/techniques/T1595/001/) | `net_denied_spike_single_source` |
 | [T1595.002](https://attack.mitre.org/techniques/T1595/002/) | `web_scanner_user_agent` |
-| [T1611](https://attack.mitre.org/techniques/T1611/) | `lnx_privileged_container` |
+| [T1609](https://attack.mitre.org/techniques/T1609/) | `azure_aks_admin_credentials` |
+| [T1610](https://attack.mitre.org/techniques/T1610/) | `mdc_high_severity_workload_alert` |
+| [T1611](https://attack.mitre.org/techniques/T1611/) | `lnx_privileged_container`, `mdc_high_severity_workload_alert` |
 | [T1621](https://attack.mitre.org/techniques/T1621/) | `entra_mfa_fatigue` |
-| [T1651](https://attack.mitre.org/techniques/T1651/) | `aws_ssm_remote_command`, `azure_vm_run_command` |
+| [T1648](https://attack.mitre.org/techniques/T1648/) | `azure_automation_or_logicapp_changed` |
+| [T1651](https://attack.mitre.org/techniques/T1651/) | `aws_ssm_remote_command`, `azure_automation_or_logicapp_changed`, `azure_vm_run_command` |
+| [T1656](https://attack.mitre.org/techniques/T1656/) | `m365_teams_external_impersonation` |
 | [T1666](https://attack.mitre.org/techniques/T1666/) | `aws_leave_organization` |
 
 ## Rule catalog
@@ -213,24 +239,43 @@ Load [`navigator/attack-layer.json`](../navigator/attack-layer.json) into the
 | [`aws_snapshot_or_ami_shared`](../rules/cloud/aws/aws_snapshot_or_ami_shared.yaral) | rules/cloud/aws | HIGH | stable | T1537 |
 | [`aws_ssm_remote_command`](../rules/cloud/aws/aws_ssm_remote_command.yaral) | rules/cloud/aws | MEDIUM | stable | T1651 |
 | [`aws_vpc_flow_logs_deleted`](../rules/cloud/aws/aws_vpc_flow_logs_deleted.yaral) | rules/cloud/aws | HIGH | stable | T1562.008 |
+| [`azure_access_keys_harvesting`](../rules/cloud/azure/azure_access_keys_harvesting.yaral) | rules/cloud/azure | HIGH | stable | T1552, T1528 |
+| [`azure_acr_credentials`](../rules/cloud/azure/azure_acr_credentials.yaral) | rules/cloud/azure | MEDIUM | stable | T1552, T1525 |
+| [`azure_aks_admin_credentials`](../rules/cloud/azure/azure_aks_admin_credentials.yaral) | rules/cloud/azure | HIGH | stable | T1552, T1609 |
+| [`azure_authorization_failure_enumeration`](../rules/cloud/azure/azure_authorization_failure_enumeration.yaral) | rules/cloud/azure | MEDIUM | experimental | T1526, T1580 |
+| [`azure_automation_or_logicapp_changed`](../rules/cloud/azure/azure_automation_or_logicapp_changed.yaral) | rules/cloud/azure | MEDIUM | stable | T1648, T1651 |
+| [`azure_database_or_disk_export`](../rules/cloud/azure/azure_database_or_disk_export.yaral) | rules/cloud/azure | HIGH | stable | T1537, T1530 |
+| [`azure_devops_pipeline_or_secret_change`](../rules/cloud/azure/azure_devops_pipeline_or_secret_change.yaral) | rules/cloud/azure | MEDIUM | experimental | T1195.002, T1552.001 |
 | [`azure_diagnostic_setting_deleted`](../rules/cloud/azure/azure_diagnostic_setting_deleted.yaral) | rules/cloud/azure | HIGH | stable | T1562.008 |
+| [`azure_elevate_access`](../rules/cloud/azure/azure_elevate_access.yaral) | rules/cloud/azure | HIGH | stable | T1098.003, T1078.004 |
+| [`azure_gpu_or_mass_vm_creation`](../rules/cloud/azure/azure_gpu_or_mass_vm_creation.yaral) | rules/cloud/azure | MEDIUM | stable | T1496 |
+| [`azure_keyvault_deleted_or_policy_changed`](../rules/cloud/azure/azure_keyvault_deleted_or_policy_changed.yaral) | rules/cloud/azure | HIGH | stable | T1485, T1098 |
 | [`azure_keyvault_mass_secret_access`](../rules/cloud/azure/azure_keyvault_mass_secret_access.yaral) | rules/cloud/azure | HIGH | stable | T1555.006 |
+| [`azure_managed_identity_federated_credential`](../rules/cloud/azure/azure_managed_identity_federated_credential.yaral) | rules/cloud/azure | HIGH | stable | T1098.001 |
 | [`azure_mass_resource_deletion`](../rules/cloud/azure/azure_mass_resource_deletion.yaral) | rules/cloud/azure | HIGH | stable | T1485 |
 | [`azure_nsg_rule_modified`](../rules/cloud/azure/azure_nsg_rule_modified.yaral) | rules/cloud/azure | MEDIUM | stable | T1562.007 |
 | [`azure_resource_lock_deleted`](../rules/cloud/azure/azure_resource_lock_deleted.yaral) | rules/cloud/azure | MEDIUM | stable | T1562, T1485 |
 | [`azure_role_assignment_created`](../rules/cloud/azure/azure_role_assignment_created.yaral) | rules/cloud/azure | MEDIUM | stable | T1098.003 |
+| [`azure_sql_firewall_or_audit_weakened`](../rules/cloud/azure/azure_sql_firewall_or_audit_weakened.yaral) | rules/cloud/azure | HIGH | stable | T1562.007, T1562.008 |
 | [`azure_storage_keys_listed`](../rules/cloud/azure/azure_storage_keys_listed.yaral) | rules/cloud/azure | MEDIUM | stable | T1552 |
+| [`azure_storage_public_access_changed`](../rules/cloud/azure/azure_storage_public_access_changed.yaral) | rules/cloud/azure | HIGH | stable | T1530, T1562.007 |
 | [`azure_vm_run_command`](../rules/cloud/azure/azure_vm_run_command.yaral) | rules/cloud/azure | HIGH | stable | T1651 |
+| [`azure_webapp_publishing_credentials`](../rules/cloud/azure/azure_webapp_publishing_credentials.yaral) | rules/cloud/azure | MEDIUM | stable | T1552.001 |
+| [`entra_anonymous_ip_sign_in`](../rules/cloud/entra_id/entra_anonymous_ip_sign_in.yaral) | rules/cloud/entra_id | MEDIUM | experimental | T1078.004, T1090.003 |
 | [`entra_app_consent_granted`](../rules/cloud/entra_id/entra_app_consent_granted.yaral) | rules/cloud/entra_id | HIGH | stable | T1528 |
+| [`entra_app_only_permission_granted`](../rules/cloud/entra_id/entra_app_only_permission_granted.yaral) | rules/cloud/entra_id | HIGH | stable | T1098.003, T1528 |
 | [`entra_bulk_user_deletion`](../rules/cloud/entra_id/entra_bulk_user_deletion.yaral) | rules/cloud/entra_id | HIGH | stable | T1531 |
 | [`entra_conditional_access_changed`](../rules/cloud/entra_id/entra_conditional_access_changed.yaral) | rules/cloud/entra_id | HIGH | stable | T1556.009 |
 | [`entra_directory_role_assigned`](../rules/cloud/entra_id/entra_directory_role_assigned.yaral) | rules/cloud/entra_id | HIGH | stable | T1098.003 |
+| [`entra_federated_credential_added`](../rules/cloud/entra_id/entra_federated_credential_added.yaral) | rules/cloud/entra_id | HIGH | stable | T1098.001 |
 | [`entra_federation_settings_changed`](../rules/cloud/entra_id/entra_federation_settings_changed.yaral) | rules/cloud/entra_id | CRITICAL | stable | T1484.002 |
 | [`entra_guest_invited`](../rules/cloud/entra_id/entra_guest_invited.yaral) | rules/cloud/entra_id | LOW | stable | T1136.003 |
 | [`entra_high_risk_signin`](../rules/cloud/entra_id/entra_high_risk_signin.yaral) | rules/cloud/entra_id | HIGH | experimental | T1078.004 |
 | [`entra_mfa_fatigue`](../rules/cloud/entra_id/entra_mfa_fatigue.yaral) | rules/cloud/entra_id | HIGH | experimental | T1621 |
 | [`entra_mfa_method_changed`](../rules/cloud/entra_id/entra_mfa_method_changed.yaral) | rules/cloud/entra_id | MEDIUM | stable | T1556.006, T1098.005 |
+| [`entra_sensitive_group_member_added`](../rules/cloud/entra_id/entra_sensitive_group_member_added.yaral) | rules/cloud/entra_id | MEDIUM | stable | T1098 |
 | [`entra_sp_credentials_added`](../rules/cloud/entra_id/entra_sp_credentials_added.yaral) | rules/cloud/entra_id | HIGH | stable | T1098.001 |
+| [`entra_token_theft_risk_detection`](../rules/cloud/entra_id/entra_token_theft_risk_detection.yaral) | rules/cloud/entra_id | HIGH | experimental | T1539, T1550.001, T1557 |
 | [`gcp_bucket_iam_changed`](../rules/cloud/gcp/gcp_bucket_iam_changed.yaral) | rules/cloud/gcp | MEDIUM | stable | T1530 |
 | [`gcp_firewall_rule_modified`](../rules/cloud/gcp/gcp_firewall_rule_modified.yaral) | rules/cloud/gcp | MEDIUM | stable | T1562.007 |
 | [`gcp_iam_policy_changed`](../rules/cloud/gcp/gcp_iam_policy_changed.yaral) | rules/cloud/gcp | MEDIUM | stable | T1098.003 |
@@ -245,6 +290,14 @@ Load [`navigator/attack-layer.json`](../navigator/attack-layer.json) into the
 | [`m365_inbox_or_transport_rule`](../rules/cloud/m365/m365_inbox_or_transport_rule.yaral) | rules/cloud/m365 | MEDIUM | stable | T1114.003, T1564.008 |
 | [`m365_mailbox_permission_granted`](../rules/cloud/m365/m365_mailbox_permission_granted.yaral) | rules/cloud/m365 | MEDIUM | stable | T1098.002 |
 | [`m365_mass_file_download`](../rules/cloud/m365/m365_mass_file_download.yaral) | rules/cloud/m365 | HIGH | stable | T1530 |
+| [`m365_sharepoint_mass_deletion`](../rules/cloud/m365/m365_sharepoint_mass_deletion.yaral) | rules/cloud/m365 | MEDIUM | stable | T1485 |
+| [`m365_sharing_with_personal_domain`](../rules/cloud/m365/m365_sharing_with_personal_domain.yaral) | rules/cloud/m365 | MEDIUM | experimental | T1567, T1537 |
+| [`m365_teams_external_impersonation`](../rules/cloud/m365/m365_teams_external_impersonation.yaral) | rules/cloud/m365 | HIGH | experimental | T1566.003, T1656 |
+| [`mdca_activity_from_anonymous_proxy`](../rules/cloudapps/mdca/mdca_activity_from_anonymous_proxy.yaral) | rules/cloudapps/mdca | MEDIUM | experimental | T1090.003, T1078.004 |
+| [`mdca_high_severity_alert`](../rules/cloudapps/mdca/mdca_high_severity_alert.yaral) | rules/cloudapps/mdca | HIGH | experimental |  |
+| [`mdca_mass_download`](../rules/cloudapps/mdca/mdca_mass_download.yaral) | rules/cloudapps/mdca | MEDIUM | experimental | T1530, T1567 |
+| [`azure_sql_destructive_or_privilege_statement`](../rules/database/azure_sql/azure_sql_destructive_or_privilege_statement.yaral) | rules/database/azure_sql | HIGH | experimental | T1485, T1565.001, T1098 |
+| [`azure_sql_failed_login_burst`](../rules/database/azure_sql/azure_sql_failed_login_burst.yaral) | rules/database/azure_sql | MEDIUM | experimental | T1110 |
 | [`dam_audit_disabled`](../rules/database/guardium/dam_audit_disabled.yaral) | rules/database/guardium | CRITICAL | experimental | T1562.001 |
 | [`dam_bulk_data_access_single_user`](../rules/database/guardium/dam_bulk_data_access_single_user.yaral) | rules/database/guardium | HIGH | experimental | T1213.006 |
 | [`dam_credential_table_access`](../rules/database/guardium/dam_credential_table_access.yaral) | rules/database/guardium | HIGH | experimental | T1003, T1552 |
@@ -257,6 +310,9 @@ Load [`navigator/attack-layer.json`](../navigator/attack-layer.json) into the
 | [`dam_policy_violation_high`](../rules/database/guardium/dam_policy_violation_high.yaral) | rules/database/guardium | HIGH | experimental |  |
 | [`dam_privilege_grant`](../rules/database/guardium/dam_privilege_grant.yaral) | rules/database/guardium | HIGH | experimental | T1098 |
 | [`dam_service_account_interactive_tool`](../rules/database/guardium/dam_service_account_interactive_tool.yaral) | rules/database/guardium | MEDIUM | experimental | T1078 |
+| [`mdc_defender_plan_disabled`](../rules/defender/cloud/mdc_defender_plan_disabled.yaral) | rules/defender/cloud | HIGH | stable | T1562.001 |
+| [`mdc_high_severity_workload_alert`](../rules/defender/cloud/mdc_high_severity_workload_alert.yaral) | rules/defender/cloud | HIGH | experimental | T1610, T1611, T1078.004 |
+| [`mdi_domain_compromise_alert`](../rules/defender/identity/mdi_domain_compromise_alert.yaral) | rules/defender/identity | CRITICAL | experimental | T1003.006, T1558, T1550 |
 | [`dlp_email_to_personal_domain`](../rules/dlp/dlp_email_to_personal_domain.yaral) | rules/dlp | MEDIUM | experimental |  |
 | [`dlp_high_severity_incident`](../rules/dlp/dlp_high_severity_incident.yaral) | rules/dlp | HIGH | experimental |  |
 | [`dlp_pci_data_outbound`](../rules/dlp/dlp_pci_data_outbound.yaral) | rules/dlp | HIGH | experimental |  |
@@ -278,6 +334,14 @@ Load [`navigator/attack-layer.json`](../navigator/attack-layer.json) into the
 | [`s1_agent_tamper_or_disabled`](../rules/edr/sentinelone/s1_agent_tamper_or_disabled.yaral) | rules/edr/sentinelone | CRITICAL | experimental | T1562.001 |
 | [`s1_threat_high`](../rules/edr/sentinelone/s1_threat_high.yaral) | rules/edr/sentinelone | HIGH | stable |  |
 | [`s1_threat_not_mitigated`](../rules/edr/sentinelone/s1_threat_not_mitigated.yaral) | rules/edr/sentinelone | HIGH | experimental |  |
+| [`o365_dlp_rule_match_burst`](../rules/email/defender_o365/o365_dlp_rule_match_burst.yaral) | rules/email/defender_o365 | MEDIUM | experimental |  |
+| [`o365_mailbox_audit_disabled`](../rules/email/defender_o365/o365_mailbox_audit_disabled.yaral) | rules/email/defender_o365 | HIGH | stable | T1562.008 |
+| [`o365_mailbox_forwarding_set`](../rules/email/defender_o365/o365_mailbox_forwarding_set.yaral) | rules/email/defender_o365 | HIGH | stable | T1114.003 |
+| [`o365_mailitemsaccessed_bulk`](../rules/email/defender_o365/o365_mailitemsaccessed_bulk.yaral) | rules/email/defender_o365 | MEDIUM | experimental | T1114.002 |
+| [`o365_malware_attachment_delivered`](../rules/email/defender_o365/o365_malware_attachment_delivered.yaral) | rules/email/defender_o365 | HIGH | experimental | T1566.001 |
+| [`o365_mass_outbound_email_sender`](../rules/email/defender_o365/o365_mass_outbound_email_sender.yaral) | rules/email/defender_o365 | MEDIUM | experimental | T1534, T1048 |
+| [`o365_phish_delivered_to_inbox`](../rules/email/defender_o365/o365_phish_delivered_to_inbox.yaral) | rules/email/defender_o365 | HIGH | experimental | T1566.001, T1566.002 |
+| [`o365_risky_attachment_type_inbound`](../rules/email/defender_o365/o365_risky_attachment_type_inbound.yaral) | rules/email/defender_o365 | MEDIUM | experimental | T1566.001, T1027.006 |
 | [`ctm_admin_login_failures`](../rules/hsm/ciphertrust/ctm_admin_login_failures.yaral) | rules/hsm/ciphertrust | HIGH | experimental | T1110 |
 | [`ctm_admin_user_created`](../rules/hsm/ciphertrust/ctm_admin_user_created.yaral) | rules/hsm/ciphertrust | MEDIUM | experimental | T1136, T1098 |
 | [`ctm_key_destroyed_or_exported`](../rules/hsm/ciphertrust/ctm_key_destroyed_or_exported.yaral) | rules/hsm/ciphertrust | HIGH | experimental | T1485, T1552.004 |
@@ -287,11 +351,14 @@ Load [`navigator/attack-layer.json`](../navigator/attack-layer.json) into the
 | [`hsm_luna_partition_created_or_deleted`](../rules/hsm/thales_luna/hsm_luna_partition_created_or_deleted.yaral) | rules/hsm/thales_luna | HIGH | experimental | T1485 |
 | [`hsm_luna_repeated_login_failures`](../rules/hsm/thales_luna/hsm_luna_repeated_login_failures.yaral) | rules/hsm/thales_luna | HIGH | experimental | T1110.001 |
 | [`hsm_luna_zeroize_or_factory_reset`](../rules/hsm/thales_luna/hsm_luna_zeroize_or_factory_reset.yaral) | rules/hsm/thales_luna | CRITICAL | experimental | T1485 |
+| [`auth_admin_login_failures`](../rules/identity/auth_admin_login_failures.yaral) | rules/identity | MEDIUM | stable | T1110 |
 | [`auth_bruteforce_then_success`](../rules/identity/auth_bruteforce_then_success.yaral) | rules/identity | HIGH | stable | T1110.001, T1078 |
 | [`auth_builtin_admin_login`](../rules/identity/auth_builtin_admin_login.yaral) | rules/identity | MEDIUM | stable | T1078.001, T1078.003 |
 | [`auth_login_multiple_countries`](../rules/identity/auth_login_multiple_countries.yaral) | rules/identity | MEDIUM | stable | T1078 |
+| [`auth_password_changes_burst`](../rules/identity/auth_password_changes_burst.yaral) | rules/identity | MEDIUM | stable | T1098 |
 | [`auth_password_spray_single_source`](../rules/identity/auth_password_spray_single_source.yaral) | rules/identity | HIGH | stable | T1110.003 |
 | [`auth_service_account_interactive_login`](../rules/identity/auth_service_account_interactive_login.yaral) | rules/identity | MEDIUM | stable | T1078.002 |
+| [`auth_shared_account_many_hosts`](../rules/identity/auth_shared_account_many_hosts.yaral) | rules/identity | LOW | stable | T1078 |
 | [`auth_spray_then_success`](../rules/identity/auth_spray_then_success.yaral) | rules/identity | CRITICAL | stable | T1110.003, T1078 |
 | [`lnx_auditd_tampering`](../rules/linux/lnx_auditd_tampering.yaral) | rules/linux | HIGH | stable | T1562.012 |
 | [`lnx_base64_decode_exec`](../rules/linux/lnx_base64_decode_exec.yaral) | rules/linux | HIGH | stable | T1140, T1059.004 |
@@ -332,16 +399,20 @@ Load [`navigator/attack-layer.json`](../navigator/attack-layer.json) into the
 | [`fgt_sslvpn_bruteforce`](../rules/network/fortigate/fgt_sslvpn_bruteforce.yaral) | rules/network/fortigate | HIGH | experimental | T1110, T1133 |
 | [`fgt_sslvpn_exploit_attempt`](../rules/network/fortigate/fgt_sslvpn_exploit_attempt.yaral) | rules/network/fortigate | CRITICAL | stable | T1190 |
 | [`net_admin_ports_from_internet`](../rules/network/generic/net_admin_ports_from_internet.yaral) | rules/network/generic | HIGH | stable | T1133 |
+| [`net_cleartext_protocols_to_internet`](../rules/network/generic/net_cleartext_protocols_to_internet.yaral) | rules/network/generic | MEDIUM | stable | T1048.003, T1071 |
 | [`net_denied_spike_single_source`](../rules/network/generic/net_denied_spike_single_source.yaral) | rules/network/generic | MEDIUM | stable | T1595.001 |
 | [`net_dns_nxdomain_burst_dga`](../rules/network/generic/net_dns_nxdomain_burst_dga.yaral) | rules/network/generic | MEDIUM | stable | T1568.002 |
 | [`net_dns_to_external_resolver`](../rules/network/generic/net_dns_to_external_resolver.yaral) | rules/network/generic | MEDIUM | stable | T1071.004, T1572 |
 | [`net_dns_tunneling_long_subdomain`](../rules/network/generic/net_dns_tunneling_long_subdomain.yaral) | rules/network/generic | HIGH | stable | T1071.004, T1048.003 |
 | [`net_host_sweep_horizontal`](../rules/network/generic/net_host_sweep_horizontal.yaral) | rules/network/generic | MEDIUM | stable | T1046, T1018 |
+| [`net_icmp_tunneling_volume`](../rules/network/generic/net_icmp_tunneling_volume.yaral) | rules/network/generic | MEDIUM | stable | T1095, T1048 |
 | [`net_large_outbound_transfer`](../rules/network/generic/net_large_outbound_transfer.yaral) | rules/network/generic | HIGH | stable | T1048, T1041 |
+| [`net_outbound_blocked_many_destinations`](../rules/network/generic/net_outbound_blocked_many_destinations.yaral) | rules/network/generic | MEDIUM | stable | T1071, T1046 |
 | [`net_port_scan_vertical`](../rules/network/generic/net_port_scan_vertical.yaral) | rules/network/generic | MEDIUM | stable | T1046 |
 | [`net_rdp_from_internet`](../rules/network/generic/net_rdp_from_internet.yaral) | rules/network/generic | HIGH | stable | T1133, T1021.001 |
 | [`net_smb_to_internet`](../rules/network/generic/net_smb_to_internet.yaral) | rules/network/generic | HIGH | stable | T1048, T1187 |
 | [`net_tor_ports_outbound`](../rules/network/generic/net_tor_ports_outbound.yaral) | rules/network/generic | MEDIUM | stable | T1090.003 |
+| [`net_traffic_to_restricted_countries`](../rules/network/generic/net_traffic_to_restricted_countries.yaral) | rules/network/generic | LOW | stable | T1071 |
 | [`arcon_bulk_password_view`](../rules/pam/arcon/arcon_bulk_password_view.yaral) | rules/pam/arcon | HIGH | experimental | T1555 |
 | [`arcon_login_failures`](../rules/pam/arcon/arcon_login_failures.yaral) | rules/pam/arcon | HIGH | experimental | T1110 |
 | [`arcon_offhours_privileged_session`](../rules/pam/arcon/arcon_offhours_privileged_session.yaral) | rules/pam/arcon | MEDIUM | experimental | T1078 |
@@ -379,35 +450,49 @@ Load [`navigator/attack-layer.json`](../navigator/attack-layer.json) into the
 | [`win_accessibility_features_backdoor`](../rules/windows/win_accessibility_features_backdoor.yaral) | rules/windows | CRITICAL | stable | T1546.008 |
 | [`win_account_lockout_burst`](../rules/windows/win_account_lockout_burst.yaral) | rules/windows | HIGH | stable | T1110.003 |
 | [`win_ad_recon_commands`](../rules/windows/win_ad_recon_commands.yaral) | rules/windows | MEDIUM | stable | T1087.002, T1482 |
+| [`win_application_crash_burst`](../rules/windows/win_application_crash_burst.yaral) | rules/windows | LOW | experimental | T1203, T1190 |
 | [`win_archive_with_password`](../rules/windows/win_archive_with_password.yaral) | rules/windows | MEDIUM | stable | T1560.001 |
 | [`win_audit_policy_tampering`](../rules/windows/win_audit_policy_tampering.yaral) | rules/windows | HIGH | stable | T1562.002 |
+| [`win_backup_files_deleted`](../rules/windows/win_backup_files_deleted.yaral) | rules/windows | HIGH | stable | T1490, T1485 |
+| [`win_backup_or_security_services_stopped`](../rules/windows/win_backup_or_security_services_stopped.yaral) | rules/windows | HIGH | stable | T1489, T1562.001, T1490 |
 | [`win_bloodhound_collection`](../rules/windows/win_bloodhound_collection.yaral) | rules/windows | HIGH | stable | T1087.002, T1069.002 |
 | [`win_browser_credential_theft`](../rules/windows/win_browser_credential_theft.yaral) | rules/windows | HIGH | stable | T1555.003, T1539 |
+| [`win_browser_extension_side_loaded`](../rules/windows/win_browser_extension_side_loaded.yaral) | rules/windows | MEDIUM | stable | T1176, T1539 |
 | [`win_certutil_decode`](../rules/windows/win_certutil_decode.yaral) | rules/windows | MEDIUM | stable | T1140 |
 | [`win_cmstp_odbcconf_proxy`](../rules/windows/win_cmstp_odbcconf_proxy.yaral) | rules/windows | HIGH | stable | T1218.003, T1218.008 |
 | [`win_dcsync_tooling`](../rules/windows/win_dcsync_tooling.yaral) | rules/windows | CRITICAL | stable | T1003.006 |
 | [`win_defender_tampering_powershell`](../rules/windows/win_defender_tampering_powershell.yaral) | rules/windows | HIGH | stable | T1562.001 |
 | [`win_discovery_burst`](../rules/windows/win_discovery_burst.yaral) | rules/windows | MEDIUM | stable | T1082, T1033, T1016, T1057 |
 | [`win_execution_from_suspicious_folder`](../rules/windows/win_execution_from_suspicious_folder.yaral) | rules/windows | MEDIUM | stable | T1204.002, T1036.005 |
+| [`win_file_permission_weakening`](../rules/windows/win_file_permission_weakening.yaral) | rules/windows | MEDIUM | stable | T1222.001, T1564.001 |
 | [`win_firewall_disabled`](../rules/windows/win_firewall_disabled.yaral) | rules/windows | MEDIUM | stable | T1562.004 |
+| [`win_gpo_modified`](../rules/windows/win_gpo_modified.yaral) | rules/windows | MEDIUM | experimental | T1484.001 |
 | [`win_hidden_account_created`](../rules/windows/win_hidden_account_created.yaral) | rules/windows | HIGH | stable | T1136.001, T1564.002 |
 | [`win_inhibit_system_recovery`](../rules/windows/win_inhibit_system_recovery.yaral) | rules/windows | CRITICAL | stable | T1490 |
 | [`win_kerberoasting_tooling`](../rules/windows/win_kerberoasting_tooling.yaral) | rules/windows | HIGH | stable | T1558.003, T1558.004 |
+| [`win_lateral_network_logon_burst`](../rules/windows/win_lateral_network_logon_burst.yaral) | rules/windows | MEDIUM | stable | T1021.002, T1078 |
 | [`win_local_account_created`](../rules/windows/win_local_account_created.yaral) | rules/windows | MEDIUM | stable | T1136.001 |
 | [`win_local_admin_added_cmd`](../rules/windows/win_local_admin_added_cmd.yaral) | rules/windows | HIGH | stable | T1098.007 |
 | [`win_lolbin_remote_payload`](../rules/windows/win_lolbin_remote_payload.yaral) | rules/windows | HIGH | stable | T1218.010, T1218.005, T1218.011, T1105 |
 | [`win_lsass_credential_dump`](../rules/windows/win_lsass_credential_dump.yaral) | rules/windows | CRITICAL | stable | T1003.001 |
+| [`win_lsass_handle_opened`](../rules/windows/win_lsass_handle_opened.yaral) | rules/windows | HIGH | experimental | T1003.001 |
 | [`win_mass_file_modification`](../rules/windows/win_mass_file_modification.yaral) | rules/windows | CRITICAL | stable | T1486 |
 | [`win_msbuild_installutil_proxy`](../rules/windows/win_msbuild_installutil_proxy.yaral) | rules/windows | HIGH | stable | T1127.001, T1218.004, T1218.009 |
+| [`win_new_account_then_privileged_group`](../rules/windows/win_new_account_then_privileged_group.yaral) | rules/windows | HIGH | stable | T1136.002, T1098.007 |
 | [`win_new_credentials_logon`](../rules/windows/win_new_credentials_logon.yaral) | rules/windows | MEDIUM | experimental | T1550.002 |
 | [`win_ntds_dit_extraction`](../rules/windows/win_ntds_dit_extraction.yaral) | rules/windows | CRITICAL | stable | T1003.003 |
+| [`win_ntlmv1_logon`](../rules/windows/win_ntlmv1_logon.yaral) | rules/windows | LOW | experimental | T1557.001, T1550.002 |
+| [`win_obfuscated_command_line`](../rules/windows/win_obfuscated_command_line.yaral) | rules/windows | MEDIUM | stable | T1027, T1059.001, T1059.003 |
+| [`win_offensive_tooling`](../rules/windows/win_offensive_tooling.yaral) | rules/windows | MEDIUM | stable | T1087.002, T1003, T1046, T1570 |
 | [`win_office_spawns_shell`](../rules/windows/win_office_spawns_shell.yaral) | rules/windows | HIGH | stable | T1566.001, T1204.002 |
 | [`win_powershell_amsi_bypass`](../rules/windows/win_powershell_amsi_bypass.yaral) | rules/windows | HIGH | stable | T1562.001 |
 | [`win_powershell_download_cradle`](../rules/windows/win_powershell_download_cradle.yaral) | rules/windows | HIGH | stable | T1059.001, T1105 |
 | [`win_powershell_encoded_command`](../rules/windows/win_powershell_encoded_command.yaral) | rules/windows | MEDIUM | stable | T1059.001 |
 | [`win_powershell_suspicious_flags`](../rules/windows/win_powershell_suspicious_flags.yaral) | rules/windows | LOW | stable | T1059.001 |
+| [`win_print_volume_spike`](../rules/windows/win_print_volume_spike.yaral) | rules/windows | LOW | experimental | T1020 |
 | [`win_privileged_group_member_added`](../rules/windows/win_privileged_group_member_added.yaral) | rules/windows | HIGH | stable | T1098.007 |
 | [`win_psexec_remote_execution`](../rules/windows/win_psexec_remote_execution.yaral) | rules/windows | MEDIUM | stable | T1569.002, T1021.002 |
+| [`win_ransom_note_files`](../rules/windows/win_ransom_note_files.yaral) | rules/windows | HIGH | stable | T1486 |
 | [`win_rclone_exfiltration`](../rules/windows/win_rclone_exfiltration.yaral) | rules/windows | HIGH | stable | T1567.002 |
 | [`win_rdp_bruteforce`](../rules/windows/win_rdp_bruteforce.yaral) | rules/windows | HIGH | stable | T1110.001, T1021.001 |
 | [`win_rdp_enabled_via_registry`](../rules/windows/win_rdp_enabled_via_registry.yaral) | rules/windows | MEDIUM | stable | T1021.001, T1112 |
@@ -423,6 +508,8 @@ Load [`navigator/attack-layer.json`](../navigator/attack-layer.json) into the
 | [`win_sqlserver_spawns_shell`](../rules/windows/win_sqlserver_spawns_shell.yaral) | rules/windows | CRITICAL | stable | T1059.003, T1505.001 |
 | [`win_tunneling_tool`](../rules/windows/win_tunneling_tool.yaral) | rules/windows | HIGH | stable | T1572, T1090 |
 | [`win_usn_journal_deletion`](../rules/windows/win_usn_journal_deletion.yaral) | rules/windows | HIGH | stable | T1070 |
+| [`win_vulnerable_driver_loaded`](../rules/windows/win_vulnerable_driver_loaded.yaral) | rules/windows | HIGH | experimental | T1068, T1562.001, T1014 |
 | [`win_webserver_spawns_shell`](../rules/windows/win_webserver_spawns_shell.yaral) | rules/windows | CRITICAL | stable | T1505.003, T1190 |
+| [`win_webshell_file_written`](../rules/windows/win_webshell_file_written.yaral) | rules/windows | HIGH | stable | T1505.003, T1190 |
 | [`win_wmi_spawns_shell`](../rules/windows/win_wmi_spawns_shell.yaral) | rules/windows | HIGH | stable | T1047 |
 | [`win_wmic_remote_process_create`](../rules/windows/win_wmic_remote_process_create.yaral) | rules/windows | HIGH | stable | T1047 |

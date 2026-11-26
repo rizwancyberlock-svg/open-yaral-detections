@@ -1,0 +1,30 @@
+rule win_backup_or_security_services_stopped {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "net/sc/Stop-Service/taskkill targeting backup (Veeam, Acronis, Windows Backup, VSS, SQL writer), Exchange or security services. A ransomware precursor."
+    severity = "HIGH"
+    status = "stable"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Impact, Defense Evasion"
+    mitre_attack_technique = "T1489, T1562.001, T1490"
+    false_positives = "Planned backup maintenance."
+    reference = "https://attack.mitre.org/techniques/T1489/"
+    created = "2026-11-27"
+    version = "1.0"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.command_line = /((net1?|sc)(\.exe)?\s+(stop|delete|config)|stop-service|set-service|taskkill).*(veeam|acronis|wbengine|\bvss\b|sqlwriter|sqlserveragent|mssqlserver|backupexec|msexchange|windefend|\bsense\b|csagent|sentinelagent|sophos)/ nocase
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $process = $e.target.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}
