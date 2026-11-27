@@ -1,0 +1,33 @@
+rule entra_device_code_sign_in {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A user signed in with the OAuth device code flow - the flow abused by device code phishing, where the victim completes MFA and the attacker's device receives the tokens. Block the flow with Conditional Access and allowlist exceptions here."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Microsoft Entra ID"
+    data_source = "Entra ID audit & sign-in logs"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1528"
+    false_positives = "Azure CLI device-code logins and Teams Rooms devices. Requires the parser to keep authenticationProtocol / originalTransferMethod."
+    reference = "https://attack.mitre.org/techniques/T1528/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.metadata.product_name = /azure ad|entra/ nocase
+    (
+      $e.extensions.auth.auth_details = /devicecode/ nocase or
+      $e.additional.fields["authenticationProtocol"] = /devicecode/ nocase or
+      $e.additional.fields["originalTransferMethod"] = /devicecodeflow/ nocase
+    )
+
+  outcome:
+    $risk_score = 55
+    $target_user = $e.target.user.userid
+    $source_ip = $e.principal.ip
+    $application = $e.target.application
+
+  condition:
+    $e
+}

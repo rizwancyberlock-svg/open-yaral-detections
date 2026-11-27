@@ -1,0 +1,28 @@
+rule github_sensitive_org_change {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "GitHub repository visibility changed, deploy key or personal access token created, organization member added, or secret scanning / push protection disabled - exposure and persistence paths for source code and secrets."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "GitHub"
+    data_source = "GitHub audit log"
+    mitre_attack_tactic = "Persistence"
+    mitre_attack_technique = "T1098"
+    false_positives = "Planned open-source releases and onboarding with approval."
+    reference = "https://attack.mitre.org/techniques/T1098/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.vendor_name = /github/ nocase
+    $e.metadata.product_event_type = /^(repo\.access|public_key\.create|deploy_key\.create|personal_access_token\..*|org\.add_member|repository_secret_scanning.*disable.*|secret_scanning.*disable.*)$/ nocase
+
+  outcome:
+    $risk_score = 55
+    $actor = $e.principal.user.userid
+    $operation = $e.metadata.product_event_type
+    $repository = $e.target.resource.name
+
+  condition:
+    $e
+}

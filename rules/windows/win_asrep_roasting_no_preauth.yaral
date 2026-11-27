@@ -1,0 +1,32 @@
+rule win_asrep_roasting_no_preauth {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Three or more Kerberos TGTs issued without pre-authentication (4768, PreAuthType 0) to one client within an hour - AS-REP roasting with Rubeus asreproast or impacket GetNPUsers."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Windows"
+    data_source = "Windows Security event logs (WINEVTLOG)"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1558.004"
+    false_positives = "Legacy Kerberos clients for accounts intentionally configured without pre-auth. Requires the parser to keep PreAuthType in additional.fields."
+    reference = "https://attack.mitre.org/techniques/T1558/004/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_event_type = "4768"
+    $e.additional.fields["PreAuthType"] = "0"
+    $e.principal.ip = $src
+
+  match:
+    $src over 1h
+
+  outcome:
+    $risk_score = max(60)
+    $target_users = array_distinct($e.target.user.userid)
+    $domain_controllers = array_distinct($e.target.hostname)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 3
+}

@@ -1,0 +1,30 @@
+rule esxi_ssh_or_shell_enabled {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "VMware ESXi reported SSH or ESXi Shell enabled, or lockdown mode disabled - the first step of hypervisor ransomware before VMs are powered off and datastores encrypted."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "VMware ESXi"
+    data_source = "ESXi syslog (hostd, vobd, shell)"
+    mitre_attack_tactic = "Lateral Movement"
+    mitre_attack_technique = "T1021.004"
+    false_positives = "Vendor support or documented maintenance. SSH should be disabled again afterwards."
+    reference = "https://attack.mitre.org/techniques/T1021/004/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /esx|vmware/ nocase
+    (
+      $e.metadata.description = /SSH access has been enabled|ESXi Shell access has been enabled|TSM-SSH|lockdown mode (has been )?disabled/ nocase or
+      $e.security_result.summary = /SSH access has been enabled|ESXi Shell access has been enabled|TSM-SSH|lockdown mode (has been )?disabled/ nocase
+    )
+
+  outcome:
+    $risk_score = 75
+    $esxi_host = $e.principal.hostname
+    $actor = $e.principal.user.userid
+
+  condition:
+    $e
+}

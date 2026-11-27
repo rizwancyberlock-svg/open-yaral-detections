@@ -1,0 +1,34 @@
+rule esxi_mass_vm_power_off {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Five or more VM power-off / kill commands from the ESXi shell on one host within 30 minutes (vim-cmd vmsvc/power.off, esxcli vm process kill) - the step immediately before VMDK encryption."
+    severity = "CRITICAL"
+    status = "experimental"
+    platform = "VMware ESXi"
+    data_source = "ESXi syslog (hostd, vobd, shell)"
+    mitre_attack_tactic = "Impact"
+    mitre_attack_technique = "T1529"
+    false_positives = "Host evacuation scripts. Normal maintenance uses vMotion through vCenter."
+    reference = "https://attack.mitre.org/techniques/T1529/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /esx|vmware/ nocase
+    (
+      $e.metadata.description = /vmsvc\/power\.off|vm process kill/ nocase or
+      $e.target.process.command_line = /vmsvc\/power\.off|esxcli\s+vm\s+process\s+kill/ nocase
+    )
+    $e.principal.hostname = $host
+
+  match:
+    $host over 30m
+
+  outcome:
+    $risk_score = max(95)
+    $esxi_hosts = array_distinct($e.principal.hostname)
+    $event_count = count($e.metadata.id)
+
+  condition:
+    #e >= 5
+}

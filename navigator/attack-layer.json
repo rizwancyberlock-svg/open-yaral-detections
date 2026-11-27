@@ -93,6 +93,13 @@
       "showSubtechniques": true
     },
     {
+      "techniqueID": "T1021.004",
+      "score": 1,
+      "comment": "esxi_ssh_or_shell_enabled",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
       "techniqueID": "T1027",
       "score": 1,
       "comment": "win_obfuscated_command_line",
@@ -332,8 +339,8 @@
     },
     {
       "techniqueID": "T1078.004",
-      "score": 6,
-      "comment": "aws_root_account_usage, azure_elevate_access, entra_anonymous_ip_sign_in, entra_high_risk_signin, mdc_high_severity_workload_alert, mdca_activity_from_anonymous_proxy",
+      "score": 7,
+      "comment": "aws_root_account_usage, azure_elevate_access, entra_anonymous_ip_sign_in, entra_high_risk_signin, entra_sp_signin_resource_fanout, mdc_high_severity_workload_alert, mdca_activity_from_anonymous_proxy",
       "enabled": true,
       "showSubtechniques": true
     },
@@ -381,8 +388,8 @@
     },
     {
       "techniqueID": "T1098",
-      "score": 10,
-      "comment": "arcon_policy_or_role_change, auth_password_changes_burst, aws_login_profile_changed, azure_keyvault_deleted_or_policy_changed, azure_sql_destructive_or_privilege_statement, ctm_admin_user_created, cyberark_safe_permission_change, dam_privilege_grant, entra_sensitive_group_member_added, lnx_sudoers_or_group_escalation",
+      "score": 12,
+      "comment": "arcon_policy_or_role_change, auth_password_changes_burst, aws_login_profile_changed, azure_keyvault_deleted_or_policy_changed, azure_sql_destructive_or_privilege_statement, ctm_admin_user_created, cyberark_safe_permission_change, dam_privilege_grant, entra_sensitive_group_member_added, github_sensitive_org_change, lnx_sudoers_or_group_escalation, win_kerberos_delegation_modified",
       "enabled": true,
       "showSubtechniques": true
     },
@@ -549,8 +556,8 @@
     },
     {
       "techniqueID": "T1190",
-      "score": 20,
-      "comment": "azwaf_block_spike, azwaf_detection_mode_match, f5_asm_attack_passed_transparent, f5_asm_high_severity_violation, f5_bigip_management_exploit, fgt_ips_critical_attack, fgt_sslvpn_exploit_attempt, fweb_high_severity_attack, hd_waf_attack_spike, lnx_webserver_spawns_shell, web_command_injection, web_log4shell_jndi, web_path_traversal, web_sqli_attempt, web_ssrf_cloud_metadata, web_waf_block_spike, web_xss_attempt, win_application_crash_burst, win_webserver_spawns_shell, win_webshell_file_written",
+      "score": 21,
+      "comment": "azwaf_block_spike, azwaf_detection_mode_match, f5_asm_attack_passed_transparent, f5_asm_high_severity_violation, f5_bigip_management_exploit, fgt_ips_critical_attack, fgt_sslvpn_exploit_attempt, fweb_high_severity_attack, hd_waf_attack_spike, lnx_webserver_spawns_shell, mdc_ai_workload_threat_alert, web_command_injection, web_log4shell_jndi, web_path_traversal, web_sqli_attempt, web_ssrf_cloud_metadata, web_waf_block_spike, web_xss_attempt, win_application_crash_burst, win_webserver_spawns_shell, win_webshell_file_written",
       "enabled": true,
       "showSubtechniques": true
     },
@@ -579,6 +586,13 @@
       "techniqueID": "T1204.002",
       "score": 2,
       "comment": "win_execution_from_suspicious_folder, win_office_spawns_shell",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1213.003",
+      "score": 1,
+      "comment": "github_mass_repo_clone",
       "enabled": true,
       "showSubtechniques": true
     },
@@ -709,6 +723,13 @@
       "showSubtechniques": true
     },
     {
+      "techniqueID": "T1496.004",
+      "score": 1,
+      "comment": "aws_bedrock_model_access_or_logging_probe",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
       "techniqueID": "T1498",
       "score": 1,
       "comment": "hd_ddos_attack_detected",
@@ -752,8 +773,15 @@
     },
     {
       "techniqueID": "T1528",
-      "score": 3,
-      "comment": "azure_access_keys_harvesting, entra_app_consent_granted, entra_app_only_permission_granted",
+      "score": 4,
+      "comment": "azure_access_keys_harvesting, entra_app_consent_granted, entra_app_only_permission_granted, entra_device_code_sign_in",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1529",
+      "score": 1,
+      "comment": "esxi_mass_vm_power_off",
       "enabled": true,
       "showSubtechniques": true
     },
@@ -835,6 +863,13 @@
       "showSubtechniques": true
     },
     {
+      "techniqueID": "T1548.002",
+      "score": 1,
+      "comment": "win_uac_bypass_or_service_elevation",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
       "techniqueID": "T1548.003",
       "score": 1,
       "comment": "lnx_sudoers_or_group_escalation",
@@ -864,8 +899,8 @@
     },
     {
       "techniqueID": "T1552",
-      "score": 5,
-      "comment": "azure_access_keys_harvesting, azure_acr_credentials, azure_aks_admin_credentials, azure_storage_keys_listed, dam_credential_table_access",
+      "score": 6,
+      "comment": "azure_access_keys_harvesting, azure_acr_credentials, azure_ai_service_keys_or_deployment, azure_aks_admin_credentials, azure_storage_keys_listed, dam_credential_table_access",
       "enabled": true,
       "showSubtechniques": true
     },
@@ -962,8 +997,8 @@
     },
     {
       "techniqueID": "T1558.004",
-      "score": 1,
-      "comment": "win_kerberoasting_tooling",
+      "score": 2,
+      "comment": "win_asrep_roasting_no_preauth, win_kerberoasting_tooling",
       "enabled": true,
       "showSubtechniques": true
     },
@@ -1199,6 +1234,13 @@
       "showSubtechniques": true
     },
     {
+      "techniqueID": "T1649",
+      "score": 2,
+      "comment": "win_adcs_certificate_with_san, win_adcs_template_or_ca_security_changed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
       "techniqueID": "T1651",
       "score": 3,
       "comment": "aws_ssm_remote_command, azure_automation_or_logicapp_changed, azure_vm_run_command",
@@ -1226,7 +1268,7 @@
       "#08519c"
     ],
     "minValue": 0,
-    "maxValue": 20
+    "maxValue": 21
   },
   "legendItems": [],
   "showTacticRowBackground": true,

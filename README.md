@@ -4,7 +4,7 @@
 
 ### The largest open-source YARA-L 2.0 detection library for Google Security Operations
 
-**298 ATT&CK-mapped rules · 33 product areas · 7 dashboards · searchable web gallery · CI-linted detection-as-code**
+**312 ATT&CK-mapped rules · 35 product areas · 7 dashboards · searchable web gallery · CI-linted detection-as-code**
 
 [![Lint](https://github.com/rizwancyberlock-svg/open-yaral-detections/actions/workflows/lint.yml/badge.svg)](https://github.com/rizwancyberlock-svg/open-yaral-detections/actions/workflows/lint.yml)
 ![Rules](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frizwancyberlock-svg%2Fopen-yaral-detections%2Fmain%2Fdocs%2Frules.json&query=%24.stats.rules&label=rules&color=blue)
@@ -34,14 +34,14 @@ This library fixes three problems SOC teams describe again and again:
 
 | Area | Products | Rules |
 |---|---|---:|
-| 🪟 **Windows** | Sysmon, Security EventLog, any EDR process / file / registry telemetry | 66 |
+| 🪟 **Windows & Active Directory** | Sysmon, Security EventLog (incl. AD CS and Kerberos), any EDR process / file / registry telemetry | 71 |
 | 🐧 **Linux** | auditd, EDR, syslog | 21 |
 | 🔑 **Identity (vendor-neutral)** | Any IdP normalized to `USER_LOGIN` | 9 |
-| 🪪 **Entra ID** | Entra audit & sign-ins, ID Protection | 15 |
+| 🪪 **Entra ID** | Entra audit & sign-ins, ID Protection, service principals / AI agents | 17 |
 | 📧 **Microsoft 365 & Defender for Office 365** | Exchange Online, SharePoint/OneDrive, Teams, Purview DLP, MDO email | 17 |
-| 🛡️ **Microsoft Defender** | Defender for Cloud Apps, Defender for Cloud, Defender for Identity, Defender XDR | 9 |
-| ☁️ **Azure** | Activity Log, Azure DevOps | 22 |
-| ☁️ **AWS** | CloudTrail | 24 |
+| 🛡️ **Microsoft Defender** | Defender for Cloud Apps, Defender for Cloud (incl. AI threat protection), Defender for Identity, Defender XDR | 10 |
+| ☁️ **Azure** | Activity Log, Azure DevOps, Azure AI services | 23 |
+| ☁️ **AWS** | CloudTrail (incl. Amazon Bedrock) | 25 |
 | ☁️ **Google Cloud** | Cloud Audit Logs | 8 |
 | 🔥 **Firewalls & DNS** | FortiGate, Cisco ASA/FTD, Cisco Umbrella, generic NGFW/flow | 32 |
 | 🧬 **EDR / XDR** | CrowdStrike Falcon, SentinelOne, Microsoft Defender for Endpoint | 13 |
@@ -50,8 +50,10 @@ This library fixes three problems SOC teams describe again and again:
 | 📤 **DLP** | Symantec, Forcepoint, Purview, Netskope, Digital Guardian | 8 |
 | 🧰 **PAM** | CyberArk, ARCON, generic | 11 |
 | 🔐 **HSM / Key Management** | Thales Luna, Thales CipherTrust Manager | 9 |
+| 🖥️ **Virtualization** | VMware ESXi | 2 |
+| 🧑‍💻 **DevOps** | GitHub audit log | 2 |
 
-Status: **211 stable** (standard UDM fields from Google-maintained parsers) · **87 experimental** (depend on vendor/custom parser mappings - see [FIELD_MAPPING](docs/FIELD_MAPPING.md)).
+Status: **211 stable** (standard UDM fields from Google-maintained parsers) · **101 experimental** (depend on vendor/custom parser mappings - see [FIELD_MAPPING](docs/FIELD_MAPPING.md)).
 
 ### Highlights
 

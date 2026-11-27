@@ -1,0 +1,28 @@
+rule aws_bedrock_model_access_or_logging_probe {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Amazon Bedrock model access enabled (PutUseCaseForModelAccess, CreateFoundationModelAgreement, PutFoundationModelEntitlement) or invocation logging probed / deleted - the LLMjacking playbook for reselling paid model access with stolen keys."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "AWS"
+    data_source = "AWS CloudTrail"
+    mitre_attack_tactic = "Impact"
+    mitre_attack_technique = "T1496.004"
+    false_positives = "ML / platform team enabling models or configuring invocation logging with a change ticket."
+    reference = "https://attack.mitre.org/techniques/T1496/004/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.vendor_name = /amazon|aws/ nocase
+    $e.metadata.product_event_type = /^(PutUseCaseForModelAccess|CreateFoundationModelAgreement|PutFoundationModelEntitlement|GetModelInvocationLoggingConfiguration|DeleteModelInvocationLoggingConfiguration)$/
+
+  outcome:
+    $risk_score = 70
+    $actor = $e.principal.user.userid
+    $source_ip = $e.principal.ip
+    $operation = $e.metadata.product_event_type
+
+  condition:
+    $e
+}

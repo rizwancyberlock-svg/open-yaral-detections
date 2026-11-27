@@ -1,0 +1,32 @@
+rule github_mass_repo_clone {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "One identity cloned or downloaded 25 or more different GitHub repositories within an hour - source code exfiltration by a stolen token or a departing insider."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "GitHub"
+    data_source = "GitHub audit log"
+    mitre_attack_tactic = "Collection"
+    mitre_attack_technique = "T1213.003"
+    false_positives = "New engineers onboarding and CI identities. Exclude known automation accounts."
+    reference = "https://attack.mitre.org/techniques/T1213/003/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.vendor_name = /github/ nocase
+    $e.metadata.product_event_type = /^(git\.clone|repo\.download_zip)$/ nocase
+    $e.principal.user.userid = $actor
+
+  match:
+    $actor over 1h
+
+  outcome:
+    $risk_score = max(60)
+    $repositories = array_distinct($e.target.resource.name)
+    $repo_count = count_distinct($e.target.resource.name)
+    $source_ips = array_distinct($e.principal.ip)
+
+  condition:
+    $e and $repo_count >= 25
+}

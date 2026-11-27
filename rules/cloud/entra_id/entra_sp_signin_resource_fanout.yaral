@@ -1,0 +1,34 @@
+rule entra_sp_signin_resource_fanout {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "One service principal (automation, integration or AI agent) signed in to five or more different resources within an hour. Non-human identities are highly regular, so fan-out across resources suggests a leaked credential or a manipulated agent acting outside its scope."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Microsoft Entra ID"
+    data_source = "Entra ID audit & sign-in logs"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1078.004"
+    false_positives = "Broad integration apps (backup, CSPM, governance). Tune by application ID."
+    reference = "https://attack.mitre.org/techniques/T1078/004/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.event_type = "USER_LOGIN"
+    $e.metadata.product_name = /azure ad|entra/ nocase
+    $e.principal.user.attribute.roles.name = /service ?principal/ nocase
+    $e.principal.user.userid = $sp
+    $e.target.resource.name = $resource
+
+  match:
+    $sp over 1h
+
+  outcome:
+    $risk_score = max(55)
+    $resources = array_distinct($e.target.resource.name)
+    $source_ips = array_distinct($e.principal.ip)
+    $resource_count = count_distinct($e.target.resource.name)
+
+  condition:
+    $e and $resource_count >= 5
+}

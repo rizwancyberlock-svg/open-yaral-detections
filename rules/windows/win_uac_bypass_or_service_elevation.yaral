@@ -1,0 +1,36 @@
+rule win_uac_bypass_or_service_elevation {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "A shell or LOLBin launched by an auto-elevating Windows binary (fodhelper, computerdefaults, eventvwr, sdclt, wsreset, slui), or a SYSTEM shell spawned from an IIS / SQL service identity - UAC bypass or Potato-style token impersonation."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Windows"
+    data_source = "EDR / Sysmon / Windows Security event logs"
+    mitre_attack_tactic = "Privilege Escalation"
+    mitre_attack_technique = "T1548.002"
+    false_positives = "Support tools that elevate through documented methods and SQL Agent jobs. Allowlist exact command lines."
+    reference = "https://attack.mitre.org/techniques/T1548/002/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.event_type = "PROCESS_LAUNCH"
+    $e.target.process.file.full_path = /\\(cmd|powershell|pwsh|rundll32|mshta|regsvr32)\.exe$/ nocase
+    (
+      $e.principal.process.file.full_path = /\\(fodhelper|computerdefaults|eventvwr|sdclt|wsreset|slui)\.exe$/ nocase or
+      (
+        $e.principal.user.userid = /apppool|mssql|network service|local service/ nocase and
+        $e.target.user.userid = /^(system|nt authority\\system)$/ nocase
+      )
+    )
+
+  outcome:
+    $risk_score = 75
+    $principal_hostname = $e.principal.hostname
+    $principal_user = $e.principal.user.userid
+    $parent_process = $e.principal.process.file.full_path
+    $command_line = $e.target.process.command_line
+
+  condition:
+    $e
+}

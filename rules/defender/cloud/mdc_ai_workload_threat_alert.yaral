@@ -1,0 +1,30 @@
+rule mdc_ai_workload_threat_alert {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Defender for Cloud AI threat protection alert - jailbreak, prompt injection, credential theft or sensitive-data exposure on an AI deployment (MITRE ATLAS AML.T0051 / AML.T0057)."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Microsoft Defender for Cloud"
+    data_source = "Defender for Cloud alerts"
+    mitre_attack_tactic = "Initial Access"
+    mitre_attack_technique = "T1190"
+    false_positives = "Coordinated red-team testing of AI applications."
+    reference = "https://attack.mitre.org/techniques/T1190/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_name = /defender for cloud|azure security center|microsoft defender/ nocase
+    (
+      $e.security_result.rule_name = /jailbreak|prompt injection|sensitive data exposure|ai model|wallet attack|^AI\./ nocase or
+      $e.security_result.summary = /jailbreak|prompt injection|sensitive data exposure|ai model|wallet attack/ nocase
+    )
+
+  outcome:
+    $risk_score = 60
+    $alert = $e.security_result.rule_name
+    $resource = $e.target.resource.name
+
+  condition:
+    $e
+}

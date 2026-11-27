@@ -1,0 +1,31 @@
+rule win_adcs_certificate_with_san {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "AD CS received or issued a certificate request carrying a requester-supplied SAN (SAN:, upn=, dns=) - the ESC1 pattern that lets a normal user obtain a certificate as a Domain Admin. Requires CA auditing (4886/4887)."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Windows"
+    data_source = "Windows Security event logs (WINEVTLOG)"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1649"
+    false_positives = "Templates where the SAN legitimately equals the requester's own DNS name. Requires the parser to keep the request Attributes field (additional.fields or security_result.description)."
+    reference = "https://attack.mitre.org/techniques/T1649/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_event_type = /^(4886|4887)$/
+    (
+      $e.additional.fields["Attributes"] = /SAN:|upn=|dns=/ nocase or
+      $e.security_result.description = /SAN:|upn=|dns=/ nocase
+    )
+
+  outcome:
+    $risk_score = 80
+    $ca_host = $e.principal.hostname
+    $requester = $e.principal.user.userid
+    $target_user = $e.target.user.userid
+
+  condition:
+    $e
+}

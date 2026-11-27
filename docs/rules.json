@@ -1,10 +1,10 @@
 {
  "stats": {
-  "rules": 298,
+  "rules": 312,
   "stable": 211,
-  "experimental": 87,
-  "techniques": 173,
-  "areas": 33
+  "experimental": 101,
+  "techniques": 179,
+  "areas": 35
  },
  "rules": [
   {
@@ -24,6 +24,23 @@
     "T1526"
    ],
    "source": "rule aws_access_denied_enumeration {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"One principal hit access-denied on 10+ different API operations within 10 minutes - permission enumeration (Pacu, enumerate-iam) with stolen keys.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"AWS\"\n    data_source = \"AWS CloudTrail\"\n    mitre_attack_tactic = \"Discovery\"\n    mitre_attack_technique = \"T1580, T1526\"\n    false_positives = \"Misconfigured applications. Requires errorCode to be mapped to security_result.action = BLOCK.\"\n    reference = \"https://attack.mitre.org/techniques/T1580/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.vendor_name = /amazon|aws/ nocase\n    $e.security_result.action = \"BLOCK\"\n    $e.principal.user.userid = $actor\n    $e.metadata.product_event_type = $op\n\n  match:\n    $actor over 10m\n\n  outcome:\n    $risk_score = max(50)\n    $actors = array_distinct($e.principal.user.userid)\n    $operations = array_distinct($e.metadata.product_event_type)\n    $target_resources = array_distinct($e.target.resource.name)\n    $source_ips = array_distinct($e.principal.ip)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #op >= 10\n}\n"
+  },
+  {
+   "name": "aws_bedrock_model_access_or_logging_probe",
+   "path": "rules/cloud/aws/aws_bedrock_model_access_or_logging_probe.yaral",
+   "area": "cloud/aws",
+   "severity": "HIGH",
+   "status": "experimental",
+   "platform": "AWS",
+   "description": "Amazon Bedrock model access enabled (PutUseCaseForModelAccess, CreateFoundationModelAgreement, PutFoundationModelEntitlement) or invocation logging probed / deleted - the LLMjacking playbook for reselling paid model access with stolen keys.",
+   "false_positives": "ML / platform team enabling models or configuring invocation logging with a change ticket.",
+   "tactics": [
+    "Impact"
+   ],
+   "techniques": [
+    "T1496.004"
+   ],
+   "source": "rule aws_bedrock_model_access_or_logging_probe {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Amazon Bedrock model access enabled (PutUseCaseForModelAccess, CreateFoundationModelAgreement, PutFoundationModelEntitlement) or invocation logging probed / deleted - the LLMjacking playbook for reselling paid model access with stolen keys.\"\n    severity = \"HIGH\"\n    status = \"experimental\"\n    platform = \"AWS\"\n    data_source = \"AWS CloudTrail\"\n    mitre_attack_tactic = \"Impact\"\n    mitre_attack_technique = \"T1496.004\"\n    false_positives = \"ML / platform team enabling models or configuring invocation logging with a change ticket.\"\n    reference = \"https://attack.mitre.org/techniques/T1496/004/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.vendor_name = /amazon|aws/ nocase\n    $e.metadata.product_event_type = /^(PutUseCaseForModelAccess|CreateFoundationModelAgreement|PutFoundationModelEntitlement|GetModelInvocationLoggingConfiguration|DeleteModelInvocationLoggingConfiguration)$/\n\n  outcome:\n    $risk_score = 70\n    $actor = $e.principal.user.userid\n    $source_ip = $e.principal.ip\n    $operation = $e.metadata.product_event_type\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "aws_cloudtrail_tampering",
@@ -459,6 +476,23 @@
     "T1525"
    ],
    "source": "rule azure_acr_credentials {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Container registry admin credentials listed/regenerated or a repository token created. Registry write access lets an attacker poison images production pulls.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Microsoft Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Credential Access, Persistence\"\n    mitre_attack_technique = \"T1552, T1525\"\n    false_positives = \"Legacy CI using the admin user.\"\n    reference = \"https://attack.mitre.org/techniques/T1552/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /microsoft\\.containerregistry\\/registries\\/(listcredentials|regeneratecredential|generatecredentials)\\/action|microsoft\\.containerregistry\\/registries\\/tokens\\/write/ nocase\n\n  outcome:\n    $risk_score = 50\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "azure_ai_service_keys_or_deployment",
+   "path": "rules/cloud/azure/azure_ai_service_keys_or_deployment.yaral",
+   "area": "cloud/azure",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Azure",
+   "description": "Azure AI services (Azure OpenAI / AI Foundry) keys listed or regenerated, or a model deployment created. Keys bypass Entra ID and are stolen to resell model access (LLMjacking).",
+   "false_positives": "AI platform team deployments. Prefer Entra ID auth and disable local key auth.",
+   "tactics": [
+    "Credential Access"
+   ],
+   "techniques": [
+    "T1552"
+   ],
+   "source": "rule azure_ai_service_keys_or_deployment {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Azure AI services (Azure OpenAI / AI Foundry) keys listed or regenerated, or a model deployment created. Keys bypass Entra ID and are stolen to resell model access (LLMjacking).\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Azure\"\n    data_source = \"Azure Activity Log / resource logs\"\n    mitre_attack_tactic = \"Credential Access\"\n    mitre_attack_technique = \"T1552\"\n    false_positives = \"AI platform team deployments. Prefer Entra ID auth and disable local key auth.\"\n    reference = \"https://attack.mitre.org/techniques/T1552/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_event_type = /Microsoft\\.CognitiveServices\\/accounts\\/(listKeys|regenerateKey|deployments\\/write)/ nocase\n\n  outcome:\n    $risk_score = 50\n    $actor = $e.principal.user.userid\n    $source_ip = $e.principal.ip\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "azure_aks_admin_credentials",
@@ -910,6 +944,23 @@
    "source": "rule entra_conditional_access_changed {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"A Conditional Access policy was added, updated or deleted - can exempt attacker accounts from MFA.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Entra ID\"\n    data_source = \"Entra ID audit & sign-in logs\"\n    mitre_attack_tactic = \"Defense Evasion, Persistence\"\n    mitre_attack_technique = \"T1556.009\"\n    false_positives = \"Identity team changes - should follow change control.\"\n    reference = \"https://attack.mitre.org/techniques/T1556/009/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /^(Add|Update|Delete) conditional access policy$/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "entra_device_code_sign_in",
+   "path": "rules/cloud/entra_id/entra_device_code_sign_in.yaral",
+   "area": "cloud/entra_id",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Microsoft Entra ID",
+   "description": "A user signed in with the OAuth device code flow - the flow abused by device code phishing, where the victim completes MFA and the attacker's device receives the tokens. Block the flow with Conditional Access and allowlist exceptions here.",
+   "false_positives": "Azure CLI device-code logins and Teams Rooms devices. Requires the parser to keep authenticationProtocol / originalTransferMethod.",
+   "tactics": [
+    "Credential Access"
+   ],
+   "techniques": [
+    "T1528"
+   ],
+   "source": "rule entra_device_code_sign_in {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"A user signed in with the OAuth device code flow - the flow abused by device code phishing, where the victim completes MFA and the attacker's device receives the tokens. Block the flow with Conditional Access and allowlist exceptions here.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Microsoft Entra ID\"\n    data_source = \"Entra ID audit & sign-in logs\"\n    mitre_attack_tactic = \"Credential Access\"\n    mitre_attack_technique = \"T1528\"\n    false_positives = \"Azure CLI device-code logins and Teams Rooms devices. Requires the parser to keep authenticationProtocol / originalTransferMethod.\"\n    reference = \"https://attack.mitre.org/techniques/T1528/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.event_type = \"USER_LOGIN\"\n    $e.metadata.product_name = /azure ad|entra/ nocase\n    (\n      $e.extensions.auth.auth_details = /devicecode/ nocase or\n      $e.additional.fields[\"authenticationProtocol\"] = /devicecode/ nocase or\n      $e.additional.fields[\"originalTransferMethod\"] = /devicecodeflow/ nocase\n    )\n\n  outcome:\n    $risk_score = 55\n    $target_user = $e.target.user.userid\n    $source_ip = $e.principal.ip\n    $application = $e.target.application\n\n  condition:\n    $e\n}\n"
+  },
+  {
    "name": "entra_directory_role_assigned",
    "path": "rules/cloud/entra_id/entra_directory_role_assigned.yaral",
    "area": "cloud/entra_id",
@@ -1068,6 +1119,23 @@
     "T1098.001"
    ],
    "source": "rule entra_sp_credentials_added {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"New secret or certificate added to a service principal / app registration - the Solorigate-style backdoor.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Microsoft Entra ID\"\n    data_source = \"Entra ID audit & sign-in logs\"\n    mitre_attack_tactic = \"Persistence\"\n    mitre_attack_technique = \"T1098.001\"\n    false_positives = \"Secret rotation by app owners.\"\n    reference = \"https://attack.mitre.org/techniques/T1098/001/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.product_event_type = /^(Add service principal credentials|Update application . Certificates and secrets management)$/ nocase\n\n  outcome:\n    $risk_score = 75\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $target_resource = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "entra_sp_signin_resource_fanout",
+   "path": "rules/cloud/entra_id/entra_sp_signin_resource_fanout.yaral",
+   "area": "cloud/entra_id",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Microsoft Entra ID",
+   "description": "One service principal (automation, integration or AI agent) signed in to five or more different resources within an hour. Non-human identities are highly regular, so fan-out across resources suggests a leaked credential or a manipulated agent acting outside its scope.",
+   "false_positives": "Broad integration apps (backup, CSPM, governance). Tune by application ID.",
+   "tactics": [
+    "Initial Access"
+   ],
+   "techniques": [
+    "T1078.004"
+   ],
+   "source": "rule entra_sp_signin_resource_fanout {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"One service principal (automation, integration or AI agent) signed in to five or more different resources within an hour. Non-human identities are highly regular, so fan-out across resources suggests a leaked credential or a manipulated agent acting outside its scope.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Microsoft Entra ID\"\n    data_source = \"Entra ID audit & sign-in logs\"\n    mitre_attack_tactic = \"Initial Access\"\n    mitre_attack_technique = \"T1078.004\"\n    false_positives = \"Broad integration apps (backup, CSPM, governance). Tune by application ID.\"\n    reference = \"https://attack.mitre.org/techniques/T1078/004/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.event_type = \"USER_LOGIN\"\n    $e.metadata.product_name = /azure ad|entra/ nocase\n    $e.principal.user.attribute.roles.name = /service ?principal/ nocase\n    $e.principal.user.userid = $sp\n    $e.target.resource.name = $resource\n\n  match:\n    $sp over 1h\n\n  outcome:\n    $risk_score = max(55)\n    $resources = array_distinct($e.target.resource.name)\n    $source_ips = array_distinct($e.principal.ip)\n    $resource_count = count_distinct($e.target.resource.name)\n\n  condition:\n    $e and $resource_count >= 5\n}\n"
   },
   {
    "name": "entra_token_theft_risk_detection",
@@ -1688,6 +1756,23 @@
    "source": "rule dam_service_account_interactive_tool {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"An application/service DB account used from an interactive client tool (SSMS, sqlplus, DBeaver, Toad ...) - stolen application credentials used by a human.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"IBM Guardium DAM\"\n    data_source = \"IBM Guardium syslog (see docs/FIELD_MAPPING.md)\"\n    mitre_attack_tactic = \"Initial Access, Defense Evasion\"\n    mitre_attack_technique = \"T1078\"\n    false_positives = \"DBAs troubleshooting with app credentials (bad practice). Adjust account naming regex.\"\n    reference = \"https://attack.mitre.org/techniques/T1078/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_name = /guardium/ nocase\n    $e.principal.user.userid = /^(app|svc|srv)[_.-]/ nocase\n    $e.target.resource.attribute.labels[\"Source Program\"] = /(sqlplus|ssms|toad|dbeaver|sql ?developer|heidisql|navicat|datagrip|sqlcmd|management studio)/ nocase\n\n  outcome:\n    $risk_score = 50\n    $db_user = $e.principal.user.userid\n    $db_server = $e.target.hostname\n    $db_object = $e.target.resource.name\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "mdc_ai_workload_threat_alert",
+   "path": "rules/defender/cloud/mdc_ai_workload_threat_alert.yaral",
+   "area": "defender/cloud",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Microsoft Defender for Cloud",
+   "description": "Defender for Cloud AI threat protection alert - jailbreak, prompt injection, credential theft or sensitive-data exposure on an AI deployment (MITRE ATLAS AML.T0051 / AML.T0057).",
+   "false_positives": "Coordinated red-team testing of AI applications.",
+   "tactics": [
+    "Initial Access"
+   ],
+   "techniques": [
+    "T1190"
+   ],
+   "source": "rule mdc_ai_workload_threat_alert {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Defender for Cloud AI threat protection alert - jailbreak, prompt injection, credential theft or sensitive-data exposure on an AI deployment (MITRE ATLAS AML.T0051 / AML.T0057).\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Microsoft Defender for Cloud\"\n    data_source = \"Defender for Cloud alerts\"\n    mitre_attack_tactic = \"Initial Access\"\n    mitre_attack_technique = \"T1190\"\n    false_positives = \"Coordinated red-team testing of AI applications.\"\n    reference = \"https://attack.mitre.org/techniques/T1190/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_name = /defender for cloud|azure security center|microsoft defender/ nocase\n    (\n      $e.security_result.rule_name = /jailbreak|prompt injection|sensitive data exposure|ai model|wallet attack|^AI\\./ nocase or\n      $e.security_result.summary = /jailbreak|prompt injection|sensitive data exposure|ai model|wallet attack/ nocase\n    )\n\n  outcome:\n    $risk_score = 60\n    $alert = $e.security_result.rule_name\n    $resource = $e.target.resource.name\n\n  condition:\n    $e\n}\n"
+  },
+  {
    "name": "mdc_defender_plan_disabled",
    "path": "rules/defender/cloud/mdc_defender_plan_disabled.yaral",
    "area": "defender/cloud",
@@ -1743,6 +1828,40 @@
     "T1550"
    ],
    "source": "rule mdi_domain_compromise_alert {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Defender for Identity alerts that mean domain compromise - DCSync, forged/Golden tickets, Kerberoasting, pass-the-hash/ticket, DCShadow, NTLM relay, honeytoken use, skeleton key.\"\n    severity = \"CRITICAL\"\n    status = \"experimental\"\n    platform = \"Microsoft Defender for Identity\"\n    data_source = \"Defender for Identity alerts (Microsoft Graph security API)\"\n    mitre_attack_tactic = \"Credential Access, Lateral Movement\"\n    mitre_attack_technique = \"T1003.006, T1558, T1550\"\n    false_positives = \"Authorized penetration tests only.\"\n    reference = \"https://attack.mitre.org/techniques/T1003/006/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_name = /defender for identity|advanced threat protection/ nocase\n    (\n      $e.security_result.summary = /(dcsync|replication|golden ticket|forged|kerberoast|pass-the-hash|pass-the-ticket|dcshadow|ntlm relay|honeytoken|skeleton key|encryption downgrade)/ nocase or\n      $e.security_result.rule_name = /(dcsync|replication|golden ticket|forged|kerberoast|pass-the-hash|pass-the-ticket|dcshadow|ntlm relay|honeytoken|skeleton key|encryption downgrade)/ nocase\n    )\n    $e.principal.hostname = $host\n\n  match:\n    $host over 1h\n\n  outcome:\n    $risk_score = max(90)\n    $hosts = array_distinct($e.principal.hostname)\n    $users = array_distinct($e.principal.user.userid)\n    $threats = array_distinct($e.security_result.threat_name)\n    $rule_names = array_distinct($e.security_result.rule_name)\n    $summaries = array_distinct($e.security_result.summary)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "github_mass_repo_clone",
+   "path": "rules/devops/github/github_mass_repo_clone.yaral",
+   "area": "devops/github",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "GitHub",
+   "description": "One identity cloned or downloaded 25 or more different GitHub repositories within an hour - source code exfiltration by a stolen token or a departing insider.",
+   "false_positives": "New engineers onboarding and CI identities. Exclude known automation accounts.",
+   "tactics": [
+    "Collection"
+   ],
+   "techniques": [
+    "T1213.003"
+   ],
+   "source": "rule github_mass_repo_clone {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"One identity cloned or downloaded 25 or more different GitHub repositories within an hour - source code exfiltration by a stolen token or a departing insider.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"GitHub\"\n    data_source = \"GitHub audit log\"\n    mitre_attack_tactic = \"Collection\"\n    mitre_attack_technique = \"T1213.003\"\n    false_positives = \"New engineers onboarding and CI identities. Exclude known automation accounts.\"\n    reference = \"https://attack.mitre.org/techniques/T1213/003/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.vendor_name = /github/ nocase\n    $e.metadata.product_event_type = /^(git\\.clone|repo\\.download_zip)$/ nocase\n    $e.principal.user.userid = $actor\n\n  match:\n    $actor over 1h\n\n  outcome:\n    $risk_score = max(60)\n    $repositories = array_distinct($e.target.resource.name)\n    $repo_count = count_distinct($e.target.resource.name)\n    $source_ips = array_distinct($e.principal.ip)\n\n  condition:\n    $e and $repo_count >= 25\n}\n"
+  },
+  {
+   "name": "github_sensitive_org_change",
+   "path": "rules/devops/github/github_sensitive_org_change.yaral",
+   "area": "devops/github",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "GitHub",
+   "description": "GitHub repository visibility changed, deploy key or personal access token created, organization member added, or secret scanning / push protection disabled - exposure and persistence paths for source code and secrets.",
+   "false_positives": "Planned open-source releases and onboarding with approval.",
+   "tactics": [
+    "Persistence"
+   ],
+   "techniques": [
+    "T1098"
+   ],
+   "source": "rule github_sensitive_org_change {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"GitHub repository visibility changed, deploy key or personal access token created, organization member added, or secret scanning / push protection disabled - exposure and persistence paths for source code and secrets.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"GitHub\"\n    data_source = \"GitHub audit log\"\n    mitre_attack_tactic = \"Persistence\"\n    mitre_attack_technique = \"T1098\"\n    false_positives = \"Planned open-source releases and onboarding with approval.\"\n    reference = \"https://attack.mitre.org/techniques/T1098/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.vendor_name = /github/ nocase\n    $e.metadata.product_event_type = /^(repo\\.access|public_key\\.create|deploy_key\\.create|personal_access_token\\..*|org\\.add_member|repository_secret_scanning.*disable.*|secret_scanning.*disable.*)$/ nocase\n\n  outcome:\n    $risk_score = 55\n    $actor = $e.principal.user.userid\n    $operation = $e.metadata.product_event_type\n    $repository = $e.target.resource.name\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "dlp_email_to_personal_domain",
@@ -3690,6 +3809,40 @@
    "source": "rule pam_bypass_direct_admin_login {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Interactive / RDP login with an admin-named account (adm-, -adm, _admin) that did NOT come from a PAM jump host - PAM bypass. REQUIRES a reference list named pam_jump_hosts (CIDR) - create it before enabling.\"\n    severity = \"HIGH\"\n    status = \"experimental\"\n    platform = \"Any PAM solution\"\n    data_source = \"Windows / Linux authentication logs\"\n    mitre_attack_tactic = \"Initial Access, Defense Evasion\"\n    mitre_attack_technique = \"T1078.002\"\n    false_positives = \"Break-glass access. Adjust the admin naming regex to your convention.\"\n    reference = \"https://attack.mitre.org/techniques/T1078/002/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.event_type = \"USER_LOGIN\"\n    $e.security_result.action = \"ALLOW\"\n    $e.target.user.userid = /(^adm[_.-]|[_.-]adm$|_admin$|^admin[_.-])/ nocase\n    (\n      $e.extensions.auth.mechanism = \"INTERACTIVE\" or\n      $e.extensions.auth.mechanism = \"REMOTE_INTERACTIVE\"\n    )\n    not $e.principal.ip in cidr %pam_jump_hosts\n\n  outcome:\n    $risk_score = 75\n    $target_user = $e.target.user.userid\n    $principal_hostname = $e.principal.hostname\n    $target_hostname = $e.target.hostname\n    $product = $e.metadata.product_name\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "esxi_mass_vm_power_off",
+   "path": "rules/virtualization/esxi/esxi_mass_vm_power_off.yaral",
+   "area": "virtualization/esxi",
+   "severity": "CRITICAL",
+   "status": "experimental",
+   "platform": "VMware ESXi",
+   "description": "Five or more VM power-off / kill commands from the ESXi shell on one host within 30 minutes (vim-cmd vmsvc/power.off, esxcli vm process kill) - the step immediately before VMDK encryption.",
+   "false_positives": "Host evacuation scripts. Normal maintenance uses vMotion through vCenter.",
+   "tactics": [
+    "Impact"
+   ],
+   "techniques": [
+    "T1529"
+   ],
+   "source": "rule esxi_mass_vm_power_off {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Five or more VM power-off / kill commands from the ESXi shell on one host within 30 minutes (vim-cmd vmsvc/power.off, esxcli vm process kill) - the step immediately before VMDK encryption.\"\n    severity = \"CRITICAL\"\n    status = \"experimental\"\n    platform = \"VMware ESXi\"\n    data_source = \"ESXi syslog (hostd, vobd, shell)\"\n    mitre_attack_tactic = \"Impact\"\n    mitre_attack_technique = \"T1529\"\n    false_positives = \"Host evacuation scripts. Normal maintenance uses vMotion through vCenter.\"\n    reference = \"https://attack.mitre.org/techniques/T1529/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_name = /esx|vmware/ nocase\n    (\n      $e.metadata.description = /vmsvc\\/power\\.off|vm process kill/ nocase or\n      $e.target.process.command_line = /vmsvc\\/power\\.off|esxcli\\s+vm\\s+process\\s+kill/ nocase\n    )\n    $e.principal.hostname = $host\n\n  match:\n    $host over 30m\n\n  outcome:\n    $risk_score = max(95)\n    $esxi_hosts = array_distinct($e.principal.hostname)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #e >= 5\n}\n"
+  },
+  {
+   "name": "esxi_ssh_or_shell_enabled",
+   "path": "rules/virtualization/esxi/esxi_ssh_or_shell_enabled.yaral",
+   "area": "virtualization/esxi",
+   "severity": "HIGH",
+   "status": "experimental",
+   "platform": "VMware ESXi",
+   "description": "VMware ESXi reported SSH or ESXi Shell enabled, or lockdown mode disabled - the first step of hypervisor ransomware before VMs are powered off and datastores encrypted.",
+   "false_positives": "Vendor support or documented maintenance. SSH should be disabled again afterwards.",
+   "tactics": [
+    "Lateral Movement"
+   ],
+   "techniques": [
+    "T1021.004"
+   ],
+   "source": "rule esxi_ssh_or_shell_enabled {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"VMware ESXi reported SSH or ESXi Shell enabled, or lockdown mode disabled - the first step of hypervisor ransomware before VMs are powered off and datastores encrypted.\"\n    severity = \"HIGH\"\n    status = \"experimental\"\n    platform = \"VMware ESXi\"\n    data_source = \"ESXi syslog (hostd, vobd, shell)\"\n    mitre_attack_tactic = \"Lateral Movement\"\n    mitre_attack_technique = \"T1021.004\"\n    false_positives = \"Vendor support or documented maintenance. SSH should be disabled again afterwards.\"\n    reference = \"https://attack.mitre.org/techniques/T1021/004/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_name = /esx|vmware/ nocase\n    (\n      $e.metadata.description = /SSH access has been enabled|ESXi Shell access has been enabled|TSM-SSH|lockdown mode (has been )?disabled/ nocase or\n      $e.security_result.summary = /SSH access has been enabled|ESXi Shell access has been enabled|TSM-SSH|lockdown mode (has been )?disabled/ nocase\n    )\n\n  outcome:\n    $risk_score = 75\n    $esxi_host = $e.principal.hostname\n    $actor = $e.principal.user.userid\n\n  condition:\n    $e\n}\n"
+  },
+  {
    "name": "azwaf_bad_bot",
    "path": "rules/web/azure_waf/azwaf_bad_bot.yaral",
    "area": "web/azure_waf",
@@ -4144,6 +4297,40 @@
    "source": "rule win_ad_recon_commands {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Active Directory reconnaissance with built-in tools or AdFind - enumerating Domain Admins, domain controllers and trusts. Typical in the first hour of hands-on-keyboard intrusions.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Discovery\"\n    mitre_attack_technique = \"T1087.002, T1482\"\n    false_positives = \"Helpdesk and AD admins troubleshooting. Expect noise from IT jump hosts; tune by host.\"\n    reference = \"https://attack.mitre.org/techniques/T1087/002/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    $e.target.process.command_line = /(net1?(\\.exe)?\\s+group\\s+\"?(domain admins|enterprise admins|domain controllers)\"?.*\\/do(main)?|nltest(\\.exe)?\\s+\\/(domain_trusts|dclist|all_trusts)|dsquery(\\.exe)?\\s+(user|group|computer|\\*)|adfind(\\.exe)?|get-adcomputer\\s.*-filter\\s+\\*)/ nocase\n\n  outcome:\n    $risk_score = 50\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
   },
   {
+   "name": "win_adcs_certificate_with_san",
+   "path": "rules/windows/win_adcs_certificate_with_san.yaral",
+   "area": "windows",
+   "severity": "HIGH",
+   "status": "experimental",
+   "platform": "Windows",
+   "description": "AD CS received or issued a certificate request carrying a requester-supplied SAN (SAN:, upn=, dns=) - the ESC1 pattern that lets a normal user obtain a certificate as a Domain Admin. Requires CA auditing (4886/4887).",
+   "false_positives": "Templates where the SAN legitimately equals the requester's own DNS name. Requires the parser to keep the request Attributes field (additional.fields or security_result.description).",
+   "tactics": [
+    "Credential Access"
+   ],
+   "techniques": [
+    "T1649"
+   ],
+   "source": "rule win_adcs_certificate_with_san {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"AD CS received or issued a certificate request carrying a requester-supplied SAN (SAN:, upn=, dns=) - the ESC1 pattern that lets a normal user obtain a certificate as a Domain Admin. Requires CA auditing (4886/4887).\"\n    severity = \"HIGH\"\n    status = \"experimental\"\n    platform = \"Windows\"\n    data_source = \"Windows Security event logs (WINEVTLOG)\"\n    mitre_attack_tactic = \"Credential Access\"\n    mitre_attack_technique = \"T1649\"\n    false_positives = \"Templates where the SAN legitimately equals the requester's own DNS name. Requires the parser to keep the request Attributes field (additional.fields or security_result.description).\"\n    reference = \"https://attack.mitre.org/techniques/T1649/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_event_type = /^(4886|4887)$/\n    (\n      $e.additional.fields[\"Attributes\"] = /SAN:|upn=|dns=/ nocase or\n      $e.security_result.description = /SAN:|upn=|dns=/ nocase\n    )\n\n  outcome:\n    $risk_score = 80\n    $ca_host = $e.principal.hostname\n    $requester = $e.principal.user.userid\n    $target_user = $e.target.user.userid\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "win_adcs_template_or_ca_security_changed",
+   "path": "rules/windows/win_adcs_template_or_ca_security_changed.yaral",
+   "area": "windows",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Windows",
+   "description": "Certificate template or CA security settings changed (4882, 4890, 4899, 4900). Making a template enrollee-supplied-subject or widening enrollment rights creates an ESC1/ESC4 path to domain admin.",
+   "false_positives": "Planned PKI changes by the PKI team with a change ticket.",
+   "tactics": [
+    "Privilege Escalation"
+   ],
+   "techniques": [
+    "T1649"
+   ],
+   "source": "rule win_adcs_template_or_ca_security_changed {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Certificate template or CA security settings changed (4882, 4890, 4899, 4900). Making a template enrollee-supplied-subject or widening enrollment rights creates an ESC1/ESC4 path to domain admin.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Windows\"\n    data_source = \"Windows Security event logs (WINEVTLOG)\"\n    mitre_attack_tactic = \"Privilege Escalation\"\n    mitre_attack_technique = \"T1649\"\n    false_positives = \"Planned PKI changes by the PKI team with a change ticket.\"\n    reference = \"https://attack.mitre.org/techniques/T1649/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.vendor_name = \"Microsoft\"\n    $e.metadata.product_event_type = /^(4882|4890|4899|4900)$/\n\n  outcome:\n    $risk_score = 55\n    $ca_host = $e.principal.hostname\n    $actor = $e.principal.user.userid\n    $product_event_type = $e.metadata.product_event_type\n\n  condition:\n    $e\n}\n"
+  },
+  {
    "name": "win_application_crash_burst",
    "path": "rules/windows/win_application_crash_burst.yaral",
    "area": "windows",
@@ -4178,6 +4365,23 @@
     "T1560.001"
    ],
    "source": "rule win_archive_with_password {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"7-Zip / RAR creating a password-protected archive - data staging before exfiltration, hiding contents from DLP.\"\n    severity = \"MEDIUM\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Collection\"\n    mitre_attack_technique = \"T1560.001\"\n    false_positives = \"Users protecting files for email. Higher risk on servers.\"\n    reference = \"https://attack.mitre.org/techniques/T1560/001/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    $e.target.process.command_line = /((7z|7za|7zr)(\\.exe)?\\s+a\\s.*\\s-p\\S*|(rar|winrar)(\\.exe)?\\s+a\\s.*\\s-(hp|p)\\S*)/ nocase\n\n  outcome:\n    $risk_score = 50\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "win_asrep_roasting_no_preauth",
+   "path": "rules/windows/win_asrep_roasting_no_preauth.yaral",
+   "area": "windows",
+   "severity": "MEDIUM",
+   "status": "experimental",
+   "platform": "Windows",
+   "description": "Three or more Kerberos TGTs issued without pre-authentication (4768, PreAuthType 0) to one client within an hour - AS-REP roasting with Rubeus asreproast or impacket GetNPUsers.",
+   "false_positives": "Legacy Kerberos clients for accounts intentionally configured without pre-auth. Requires the parser to keep PreAuthType in additional.fields.",
+   "tactics": [
+    "Credential Access"
+   ],
+   "techniques": [
+    "T1558.004"
+   ],
+   "source": "rule win_asrep_roasting_no_preauth {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Three or more Kerberos TGTs issued without pre-authentication (4768, PreAuthType 0) to one client within an hour - AS-REP roasting with Rubeus asreproast or impacket GetNPUsers.\"\n    severity = \"MEDIUM\"\n    status = \"experimental\"\n    platform = \"Windows\"\n    data_source = \"Windows Security event logs (WINEVTLOG)\"\n    mitre_attack_tactic = \"Credential Access\"\n    mitre_attack_technique = \"T1558.004\"\n    false_positives = \"Legacy Kerberos clients for accounts intentionally configured without pre-auth. Requires the parser to keep PreAuthType in additional.fields.\"\n    reference = \"https://attack.mitre.org/techniques/T1558/004/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_event_type = \"4768\"\n    $e.additional.fields[\"PreAuthType\"] = \"0\"\n    $e.principal.ip = $src\n\n  match:\n    $src over 1h\n\n  outcome:\n    $risk_score = max(60)\n    $target_users = array_distinct($e.target.user.userid)\n    $domain_controllers = array_distinct($e.target.hostname)\n    $event_count = count($e.metadata.id)\n\n  condition:\n    #e >= 3\n}\n"
   },
   {
    "name": "win_audit_policy_tampering",
@@ -4503,6 +4707,23 @@
     "T1558.004"
    ],
    "source": "rule win_kerberoasting_tooling {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Kerberoasting / AS-REP roasting tooling on the command line (Rubeus, Invoke-Kerberoast, GetUserSPNs, setspn -Q */*).\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Credential Access\"\n    mitre_attack_technique = \"T1558.003, T1558.004\"\n    false_positives = \"Authorized penetration tests.\"\n    reference = \"https://attack.mitre.org/techniques/T1558/003/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    $e.target.process.command_line = /(rubeus(\\.exe)?\\s+(kerberoast|asreproast|asktgs)|invoke-kerberoast|getuserspns|setspn(\\.exe)?\\s+-(q|t)\\s+\\*\\/\\*)/ nocase\n\n  outcome:\n    $risk_score = 75\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "win_kerberos_delegation_modified",
+   "path": "rules/windows/win_kerberos_delegation_modified.yaral",
+   "area": "windows",
+   "severity": "HIGH",
+   "status": "experimental",
+   "platform": "Windows",
+   "description": "Directory change (5136) to msDS-AllowedToActOnBehalfOfOtherIdentity (resource-based constrained delegation) or msDS-AllowedToDelegateTo - lets the writer impersonate any user to the target computer.",
+   "false_positives": "AD administrators configuring delegation for documented applications. Requires Audit Directory Service Changes and the parser keeping AttributeLDAPDisplayName.",
+   "tactics": [
+    "Privilege Escalation"
+   ],
+   "techniques": [
+    "T1098"
+   ],
+   "source": "rule win_kerberos_delegation_modified {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Directory change (5136) to msDS-AllowedToActOnBehalfOfOtherIdentity (resource-based constrained delegation) or msDS-AllowedToDelegateTo - lets the writer impersonate any user to the target computer.\"\n    severity = \"HIGH\"\n    status = \"experimental\"\n    platform = \"Windows\"\n    data_source = \"Windows Security event logs (WINEVTLOG)\"\n    mitre_attack_tactic = \"Privilege Escalation\"\n    mitre_attack_technique = \"T1098\"\n    false_positives = \"AD administrators configuring delegation for documented applications. Requires Audit Directory Service Changes and the parser keeping AttributeLDAPDisplayName.\"\n    reference = \"https://attack.mitre.org/techniques/T1098/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.product_event_type = \"5136\"\n    (\n      $e.additional.fields[\"AttributeLDAPDisplayName\"] = /msDS-AllowedToActOnBehalfOfOtherIdentity|msDS-AllowedToDelegateTo/ nocase or\n      $e.target.resource.attribute.labels.value = /msDS-AllowedToActOnBehalfOfOtherIdentity|msDS-AllowedToDelegateTo/ nocase\n    )\n\n  outcome:\n    $risk_score = 80\n    $actor = $e.principal.user.userid\n    $dc = $e.principal.hostname\n    $target_object = $e.target.resource.name\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "win_lateral_network_logon_burst",
@@ -5172,6 +5393,23 @@
     "T1090"
    ],
    "source": "rule win_tunneling_tool {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"Tunneling / reverse proxy tools (ngrok, cloudflared, chisel, frp, plink -R, ligolo) used to expose internal hosts or bypass egress controls.\"\n    severity = \"HIGH\"\n    status = \"stable\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Command and Control\"\n    mitre_attack_technique = \"T1572, T1090\"\n    false_positives = \"Developers using ngrok. Should be blocked by policy on corporate endpoints.\"\n    reference = \"https://attack.mitre.org/techniques/T1572/\"\n    created = \"2026-11-27\"\n    version = \"1.0\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    (\n      $e.target.process.file.full_path = /\\\\(ngrok|cloudflared|chisel|frpc|plink|ligolo\\S*|gost|bore)\\.exe$/ nocase or\n      $e.target.process.command_line = /(ngrok(\\.exe)?\\s+(tcp|http|tls)\\s|cloudflared(\\.exe)?\\s+tunnel|chisel(\\.exe)?\\s+client|plink(\\.exe)?\\s.*\\s-R\\s)/ nocase\n    )\n\n  outcome:\n    $risk_score = 75\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $process = $e.target.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
+  },
+  {
+   "name": "win_uac_bypass_or_service_elevation",
+   "path": "rules/windows/win_uac_bypass_or_service_elevation.yaral",
+   "area": "windows",
+   "severity": "HIGH",
+   "status": "experimental",
+   "platform": "Windows",
+   "description": "A shell or LOLBin launched by an auto-elevating Windows binary (fodhelper, computerdefaults, eventvwr, sdclt, wsreset, slui), or a SYSTEM shell spawned from an IIS / SQL service identity - UAC bypass or Potato-style token impersonation.",
+   "false_positives": "Support tools that elevate through documented methods and SQL Agent jobs. Allowlist exact command lines.",
+   "tactics": [
+    "Privilege Escalation"
+   ],
+   "techniques": [
+    "T1548.002"
+   ],
+   "source": "rule win_uac_bypass_or_service_elevation {\n  meta:\n    author = \"Rizwan Ahmed\"\n    description = \"A shell or LOLBin launched by an auto-elevating Windows binary (fodhelper, computerdefaults, eventvwr, sdclt, wsreset, slui), or a SYSTEM shell spawned from an IIS / SQL service identity - UAC bypass or Potato-style token impersonation.\"\n    severity = \"HIGH\"\n    status = \"experimental\"\n    platform = \"Windows\"\n    data_source = \"EDR / Sysmon / Windows Security event logs\"\n    mitre_attack_tactic = \"Privilege Escalation\"\n    mitre_attack_technique = \"T1548.002\"\n    false_positives = \"Support tools that elevate through documented methods and SQL Agent jobs. Allowlist exact command lines.\"\n    reference = \"https://attack.mitre.org/techniques/T1548/002/\"\n    created = \"2026-11-27\"\n    version = \"0.1\"\n\n  events:\n    $e.metadata.event_type = \"PROCESS_LAUNCH\"\n    $e.target.process.file.full_path = /\\\\(cmd|powershell|pwsh|rundll32|mshta|regsvr32)\\.exe$/ nocase\n    (\n      $e.principal.process.file.full_path = /\\\\(fodhelper|computerdefaults|eventvwr|sdclt|wsreset|slui)\\.exe$/ nocase or\n      (\n        $e.principal.user.userid = /apppool|mssql|network service|local service/ nocase and\n        $e.target.user.userid = /^(system|nt authority\\\\system)$/ nocase\n      )\n    )\n\n  outcome:\n    $risk_score = 75\n    $principal_hostname = $e.principal.hostname\n    $principal_user = $e.principal.user.userid\n    $parent_process = $e.principal.process.file.full_path\n    $command_line = $e.target.process.command_line\n\n  condition:\n    $e\n}\n"
   },
   {
    "name": "win_usn_journal_deletion",

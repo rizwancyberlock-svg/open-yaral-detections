@@ -107,3 +107,31 @@ Alert-forwarding rules match `metadata.product_name`, `security_result.severity`
 ## Azure SQL auditing - `azure_sql_*`
 
 SQL audit events (SQLSecurityAuditEvents via diagnostic settings) are expected with the login outcome in `security_result.action`, the client in `principal.ip`, and the statement text in `target.process.command_line` or `target.resource.attribute.labels["statement"]`.
+
+## Windows event data fields (AD CS, Kerberos, directory changes)
+
+Several Active Directory rules read values that live in the Windows `EventData` block. Parsers differ in where they keep them, so these rules are `experimental`. Confirm your WINEVTLOG parser output, then adjust the field paths if needed.
+
+| Rule | Event | EventData field | UDM field used |
+|---|---|---|---|
+| `win_adcs_certificate_with_san` | 4886 / 4887 | `Attributes` | `additional.fields["Attributes"]` or `security_result.description` |
+| `win_asrep_roasting_no_preauth` | 4768 | `PreAuthType` | `additional.fields["PreAuthType"]` |
+| `win_kerberos_delegation_modified` | 5136 | `AttributeLDAPDisplayName` | `additional.fields["AttributeLDAPDisplayName"]` or `target.resource.attribute.labels` |
+
+## VMware ESXi
+
+| Concept | UDM field |
+|---|---|
+| ESXi host | `principal.hostname` |
+| hostd / vobd message text | `metadata.description` (or `security_result.summary`) |
+| Shell command (shell.log) | `target.process.command_line` |
+| Product | `metadata.product_name` contains `ESX` / `VMware` |
+
+## GitHub audit log
+
+| Concept | UDM field |
+|---|---|
+| Audit action (`git.clone`, `repo.access`, `org.add_member`) | `metadata.product_event_type` |
+| Actor | `principal.user.userid` |
+| Repository | `target.resource.name` |
+| Vendor | `metadata.vendor_name` = `GitHub` |

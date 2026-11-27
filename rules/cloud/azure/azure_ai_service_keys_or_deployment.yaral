@@ -1,0 +1,28 @@
+rule azure_ai_service_keys_or_deployment {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Azure AI services (Azure OpenAI / AI Foundry) keys listed or regenerated, or a model deployment created. Keys bypass Entra ID and are stolen to resell model access (LLMjacking)."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Azure"
+    data_source = "Azure Activity Log / resource logs"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "T1552"
+    false_positives = "AI platform team deployments. Prefer Entra ID auth and disable local key auth."
+    reference = "https://attack.mitre.org/techniques/T1552/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_event_type = /Microsoft\.CognitiveServices\/accounts\/(listKeys|regenerateKey|deployments\/write)/ nocase
+
+  outcome:
+    $risk_score = 50
+    $actor = $e.principal.user.userid
+    $source_ip = $e.principal.ip
+    $operation = $e.metadata.product_event_type
+    $target_resource = $e.target.resource.name
+
+  condition:
+    $e
+}

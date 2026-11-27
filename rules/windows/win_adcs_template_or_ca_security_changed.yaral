@@ -1,0 +1,28 @@
+rule win_adcs_template_or_ca_security_changed {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Certificate template or CA security settings changed (4882, 4890, 4899, 4900). Making a template enrollee-supplied-subject or widening enrollment rights creates an ESC1/ESC4 path to domain admin."
+    severity = "MEDIUM"
+    status = "experimental"
+    platform = "Windows"
+    data_source = "Windows Security event logs (WINEVTLOG)"
+    mitre_attack_tactic = "Privilege Escalation"
+    mitre_attack_technique = "T1649"
+    false_positives = "Planned PKI changes by the PKI team with a change ticket."
+    reference = "https://attack.mitre.org/techniques/T1649/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.vendor_name = "Microsoft"
+    $e.metadata.product_event_type = /^(4882|4890|4899|4900)$/
+
+  outcome:
+    $risk_score = 55
+    $ca_host = $e.principal.hostname
+    $actor = $e.principal.user.userid
+    $product_event_type = $e.metadata.product_event_type
+
+  condition:
+    $e
+}

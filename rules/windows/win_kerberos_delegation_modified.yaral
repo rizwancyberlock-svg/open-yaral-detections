@@ -1,0 +1,31 @@
+rule win_kerberos_delegation_modified {
+  meta:
+    author = "Rizwan Ahmed"
+    description = "Directory change (5136) to msDS-AllowedToActOnBehalfOfOtherIdentity (resource-based constrained delegation) or msDS-AllowedToDelegateTo - lets the writer impersonate any user to the target computer."
+    severity = "HIGH"
+    status = "experimental"
+    platform = "Windows"
+    data_source = "Windows Security event logs (WINEVTLOG)"
+    mitre_attack_tactic = "Privilege Escalation"
+    mitre_attack_technique = "T1098"
+    false_positives = "AD administrators configuring delegation for documented applications. Requires Audit Directory Service Changes and the parser keeping AttributeLDAPDisplayName."
+    reference = "https://attack.mitre.org/techniques/T1098/"
+    created = "2026-11-27"
+    version = "0.1"
+
+  events:
+    $e.metadata.product_event_type = "5136"
+    (
+      $e.additional.fields["AttributeLDAPDisplayName"] = /msDS-AllowedToActOnBehalfOfOtherIdentity|msDS-AllowedToDelegateTo/ nocase or
+      $e.target.resource.attribute.labels.value = /msDS-AllowedToActOnBehalfOfOtherIdentity|msDS-AllowedToDelegateTo/ nocase
+    )
+
+  outcome:
+    $risk_score = 80
+    $actor = $e.principal.user.userid
+    $dc = $e.principal.hostname
+    $target_object = $e.target.resource.name
+
+  condition:
+    $e
+}
