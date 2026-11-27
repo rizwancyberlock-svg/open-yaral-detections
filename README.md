@@ -143,7 +143,7 @@ meta:
 |---|---|
 | [siem-onboarding-kit](https://github.com/rizwancyberlock-svg/siem-onboarding-kit) | Onboard the log sources these rules need, and size them |
 | **open-yaral-detections** (you are here) | Detect in Google SecOps |
-| [sentinel-kql-detections](https://github.com/rizwancyberlock-svg/sentinel-kql-detections) | Detect in Microsoft Sentinel (191 validated KQL rules) |
+| [sentinel-kql-detections](https://github.com/rizwancyberlock-svg/sentinel-kql-detections) | Detect in Microsoft Sentinel (208 validated KQL rules) |
 | [soc-triage-playbooks](https://github.com/rizwancyberlock-svg/soc-triage-playbooks) | Investigate & respond to each alert |
 | [rosetta-siem](https://github.com/rizwancyberlock-svg/rosetta-siem) | Translate rules between YARA-L, KQL, SPL and AQL |
 
